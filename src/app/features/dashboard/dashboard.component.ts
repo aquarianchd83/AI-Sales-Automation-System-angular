@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable, forkJoin, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { catchError, map, shareReplay } from 'rxjs/operators';
 
 import { Subscription as BillingSubscription } from '../../core/models/billing.model';
 import {
@@ -10,7 +10,6 @@ import {
 } from '../../core/models/campaign.model';
 import {
   Conversation,
-  ConversationStatus,
   conversationStatusChipClass,
 } from '../../core/models/conversation.model';
 import { Handoff, HandoffStatus } from '../../core/models/handoff.model';
@@ -33,15 +32,13 @@ import { PLATFORM_FEATURES } from '../../core/models/wallet.model';
 import { UnlockCard, UnlockSuggestion } from './unlock-more/unlock-more.component';
 import { AuthService } from '../../core/services/auth.service';
 import { BillingService } from '../../core/services/billing.service';
-import { BookingService } from '../../core/services/booking.service';
 import { CampaignService } from '../../core/services/campaign.service';
 import { ConversationService } from '../../core/services/conversation.service';
-import { CustomerService } from '../../core/services/customer.service';
+import { DashboardCounts, DashboardService } from '../../core/services/dashboard.service';
 import { EntitlementsStore } from '../../core/services/entitlements.store';
 import { HandoffService } from '../../core/services/handoff.service';
 import { PublishedKnowledgeService } from '../../core/services/published-knowledge.service';
 import { LeadService } from '../../core/services/lead.service';
-import { MessageTemplateService } from '../../core/services/message-template.service';
 import { TenantSettingsService } from '../../core/services/tenant-settings.service';
 
 type Tone = 'teal' | 'indigo' | 'amber' | 'violet' | 'green' | 'rose' | 'blue' | 'grey';
@@ -135,9 +132,9 @@ const CAMPAIGN_SAMPLE_SIZE = 100;
 const QUOTA_WARNING_PERCENT = 80;
 
 /**
- * The tenant home screen. There is no dashboard endpoint for a tenant, so every widget is built
- * from the ordinary list endpoints — a one-row page is enough to read totalCount from the paged
- * envelope. Requests are split into three independent groups (overview, lead pipeline, account)
+ * The tenant home screen. Every count comes from one GET /dashboard/counts (cached on the server
+ * for 30 seconds per tenant); the short lists (recent conversations, handoffs, campaigns, top
+ * leads) come from the ordinary list endpoints. Requests are split into three independent groups (overview, lead pipeline, account)
  * so a slow or failing group doesn't hold the rest of the page hostage; every individual call
  * degrades to null rather than failing its group.
  */
@@ -203,22 +200,25 @@ export class DashboardComponent implements OnInit {
 
   constructor(
     private readonly auth: AuthService,
-    private readonly customers: CustomerService,
+    private readonly dashboard: DashboardService,
     private readonly conversations: ConversationService,
     private readonly handoffs: HandoffService,
     private readonly leads: LeadService,
     private readonly campaigns: CampaignService,
-    private readonly templates: MessageTemplateService,
     private readonly publishedKnowledge: PublishedKnowledgeService,
-    private readonly bookings: BookingService,
     private readonly tenantSettings: TenantSettingsService,
     private readonly billing: BillingService,
     private readonly entitlements: EntitlementsStore
   ) {}
 
   ngOnInit(): void {
-    this.loadOverview();
-    this.loadPipeline();
+    // One request for every count on the screen (it used to be fourteen list calls), shared by both groups below.
+    const counts$ = this.dashboard.getCounts().pipe(
+      catchError(() => of(null)),
+      shareReplay(1)
+    );
+    this.loadOverview(counts$);
+    this.loadPipeline(counts$);
     if (this.isTenantAdmin) {
       this.loadAccount();
     }
@@ -303,27 +303,28 @@ export class DashboardComponent implements OnInit {
     return this.checklist.filter((item) => item.done).length;
   }
 
-  private loadOverview(): void {
-    const page1 = { page: 1, pageSize: 1 };
+  private loadOverview(counts$: Observable<DashboardCounts | null>): void {
     forkJoin({
-      customers: this.total(this.customers.getPaged(page1)),
-      openConversations: this.total(this.conversations.getPaged(page1, ConversationStatus.Open)),
-      escalatedConversations: this.total(
-        this.conversations.getPaged(page1, ConversationStatus.Escalated)
-      ),
+      counts: counts$,
       recentConversations: this.safe(this.conversations.getPaged({ page: 1, pageSize: 5 })),
       pendingHandoffs: this.safe(
         this.handoffs.getPaged({ page: 1, pageSize: 5 }, HandoffStatus.Pending)
       ),
       campaigns: this.safe(this.campaigns.getPaged({ page: 1, pageSize: CAMPAIGN_SAMPLE_SIZE })),
-      templates: this.total(this.templates.getPaged(page1)),
-      // Still to happen or to be moved: a demo that is Done is no longer "scheduled".
-      demosScheduled: this.total(this.bookings.getPaged(page1, { outstanding: true })),
       publishedVersions: this.publishedKnowledge.get().pipe(
         map((o) => o.versions.length),
         catchError(() => of(null))
       ),
-    }).subscribe((overview) => {
+    }).subscribe(({ counts, ...lists }) => {
+      const overview: Overview = {
+        ...lists,
+        customers: counts?.customers ?? null,
+        openConversations: counts?.openConversations ?? null,
+        escalatedConversations: counts?.escalatedConversations ?? null,
+        templates: counts?.templates ?? null,
+        // Still to happen or to be moved: a demo that is Done is no longer "scheduled".
+        demosScheduled: counts?.demosScheduled ?? null,
+      };
       this.overview = overview;
       this.recentConversations = overview.recentConversations?.items ?? [];
       this.pendingHandoffs = overview.pendingHandoffs?.items ?? [];
@@ -333,17 +334,16 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  private loadPipeline(): void {
-    const page1 = { page: 1, pageSize: 1 };
+  private loadPipeline(counts$: Observable<DashboardCounts | null>): void {
     forkJoin({
       topLeads: this.safe(this.leads.getPaged({ page: 1, pageSize: 5 })),
-      stages: forkJoin(
-        LEAD_STAGE_ORDER.map((stage) => this.total(this.leads.getPaged(page1, stage)))
-      ),
-      bands: forkJoin(
-        BAND_ORDER.map((band) => this.total(this.leads.getPaged(page1, undefined, band)))
-      ),
-    }).subscribe((pipeline) => {
+      counts: counts$,
+    }).subscribe(({ topLeads, counts }) => {
+      const pipeline: Pipeline = {
+        topLeads,
+        stages: LEAD_STAGE_ORDER.map((stage) => counts?.leadStages?.[stage] ?? null),
+        bands: BAND_ORDER.map((band) => counts?.leadBands?.[band] ?? null),
+      };
       this.pipeline = pipeline;
       this.topLeads = pipeline.topLeads?.items ?? [];
 
@@ -553,13 +553,6 @@ export class DashboardComponent implements OnInit {
       }
     );
     return items.some((item) => !item.done) ? items : [];
-  }
-
-  private total(source: Observable<{ totalCount: number }>): Observable<number | null> {
-    return source.pipe(
-      map((page) => page.totalCount),
-      catchError(() => of(null))
-    );
   }
 
   private safe<T>(source: Observable<T>): Observable<T | null> {
