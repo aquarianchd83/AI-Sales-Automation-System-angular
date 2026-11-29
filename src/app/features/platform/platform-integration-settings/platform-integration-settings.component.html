@@ -69,16 +69,59 @@
           <div class="field-label">Runs on</div>
           <mat-button-toggle-group class="engine" formControlName="mode" [attr.aria-label]="channel.title + ' handling'">
             <mat-button-toggle value="Simulator"><mat-icon>science</mat-icon> Simulator</mat-button-toggle>
+            <mat-button-toggle value="Msg91" *ngIf="channel.key === 'consentSms'"><mat-icon>sms</mat-icon> MSG91</mat-button-toggle>
             <mat-button-toggle value="Api"><mat-icon>cloud</mat-icon> Third-party API</mat-button-toggle>
           </mat-button-toggle-group>
 
-          <div class="note" *ngIf="!isApi(channel.key)">
+          <div class="note" *ngIf="!isLiveProvider(channel.key)">
             <mat-icon>info</mat-icon>
             <span>
               The simulator answers on its own and nothing leaves the platform.
               {{ channel.key === 'consentSms' ? 'No real SMS is sent.' : 'About one number in four is reported as on a DND list.' }}
             </span>
           </div>
+
+          <ng-container *ngIf="isMsg91(channel.key)">
+            <div class="note" data-msg91-help>
+              <mat-icon>info</mat-icon>
+              <span>
+                One DLT registration (by the platform) covers every tenant: the tenant's name goes into the message as a variable.
+                At MSG91, create the template with these variables, matching your DLT template word for word:
+                <code>Hi ##name##! Would you like to learn how ##business## can help with ##product##? View the details and choose whether to receive WhatsApp follow-ups: ##link##</code>
+                Each SMS MSG91 accepts is charged to the tenant's wallet at the "Consent SMS" price on Credit costs.
+              </span>
+            </div>
+
+            <h3 class="sub-title">MSG91</h3>
+            <div class="field-grid">
+              <mat-form-field class="field">
+                <mat-label>Auth key</mat-label>
+                <input matInput type="password" autocomplete="new-password" formControlName="apiKey" [readonly]="removingKey(channel.key)" />
+                <mat-hint>{{ storedHint(channel.key) ? 'Stored: ' + storedHint(channel.key) + ' - leave blank to keep' : 'None stored' }}</mat-hint>
+              </mat-form-field>
+
+              <mat-form-field class="field">
+                <mat-label>Consent SMS template id</mat-label>
+                <input matInput formControlName="templateId" autocomplete="off" />
+                <mat-hint>From MSG91's SMS templates page (not the 19-digit DLT id).</mat-hint>
+                <mat-error>Letters and digits only.</mat-error>
+              </mat-form-field>
+
+              <mat-form-field class="field">
+                <mat-label>Reminder template id</mat-label>
+                <input matInput formControlName="reminderTemplateId" autocomplete="off" />
+                <mat-hint>Optional. Blank sends reminders with the consent SMS template.</mat-hint>
+                <mat-error>Letters and digits only.</mat-error>
+              </mat-form-field>
+
+              <mat-form-field class="field">
+                <mat-label>API address</mat-label>
+                <input matInput formControlName="apiUrl" autocomplete="off" placeholder="https://control.msg91.com/api/v5/flow" />
+                <mat-hint>Leave blank unless MSG91 tells you otherwise.</mat-hint>
+                <mat-error>Enter an https:// address.</mat-error>
+              </mat-form-field>
+            </div>
+          </ng-container>
 
           <ng-container *ngIf="isApi(channel.key)">
             <h3 class="sub-title">Connection</h3>
@@ -115,7 +158,9 @@
                 <mat-error>Use a timeout between 1 and 120 seconds.</mat-error>
               </mat-form-field>
             </div>
+          </ng-container>
 
+          <ng-container *ngIf="isLiveProvider(channel.key)">
             <mat-checkbox formControlName="removeApiKey" *ngIf="hasStoredKey(channel.key)">Remove the stored API key</mat-checkbox>
 
             <h3 class="sub-title">Try it</h3>
