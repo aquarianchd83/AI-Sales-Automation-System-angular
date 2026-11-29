@@ -88,6 +88,8 @@
                 One DLT registration (by the platform) covers every tenant: the tenant's name goes into the message as a variable.
                 At MSG91, create the template with these variables, matching your DLT template word for word:
                 <code>Hi ##name##! Would you like to learn how ##business## can help with ##product##? View the details and choose whether to receive WhatsApp follow-ups: ##link##</code>
+                On DLT, register name, business and product as <code>{{ '{' }}#var#{{ '}' }}</code> (up to 30 characters each) and the link as
+                <code>{{ '{' }}#url#{{ '}' }}</code>, with your consent page's domain whitelisted.
                 Each SMS MSG91 accepts is charged to the tenant's wallet at the "Consent SMS" price on Credit costs.
               </span>
             </div>
