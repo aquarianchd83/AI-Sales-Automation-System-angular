@@ -1051,17 +1051,23 @@ export interface DeliveryTestResult {
 /** How one outside service on the Integrations page is handled: by the built-in simulator or by a third-party API. */
 export type IntegrationMode = 'Simulator' | 'Api';
 
+/** What a channel runs on. MSG91 is offered for the consent SMS only (a DLT-registered template kept at MSG91). */
+export type IntegrationChannelMode = IntegrationMode | 'Msg91';
+
 /** The API key never comes back: only whether one is stored, plus its last four characters. */
 export interface IntegrationChannel {
-  mode: IntegrationMode;
+  mode: IntegrationChannelMode;
   apiUrl: string;
   apiKeyHeader: string;
   senderId: string;
   timeoutSeconds: number;
   hasApiKey: boolean;
   apiKeyHint: string | null;
-  /** The third-party API is selected and has an address and a key, so real calls go out. */
+  /** A provider is selected and has what it needs (address and key, or MSG91's key and template), so real calls go out. */
   isLive: boolean;
+  /** MSG91 only: the consent SMS template id, and the reminder's (empty: the same template). */
+  templateId?: string;
+  reminderTemplateId?: string;
 }
 
 /** GET /platform/integration-settings. */
@@ -1072,12 +1078,14 @@ export interface PlatformIntegrationSettings {
 
 /** One channel in the PUT / test body. `apiKey`: null keeps the stored one, '' clears it, text replaces it. */
 export interface IntegrationChannelRequest {
-  mode: IntegrationMode;
+  mode: IntegrationChannelMode;
   apiUrl: string;
   apiKey: string | null;
   apiKeyHeader: string;
   senderId: string;
   timeoutSeconds: number;
+  templateId?: string;
+  reminderTemplateId?: string;
 }
 
 export interface UpdatePlatformIntegrationSettingsRequest {

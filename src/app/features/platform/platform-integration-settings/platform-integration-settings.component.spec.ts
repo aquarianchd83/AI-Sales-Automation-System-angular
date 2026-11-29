@@ -273,6 +273,30 @@ describe('PlatformIntegrationSettingsComponent', () => {
     expect(notify.success).toHaveBeenCalled();
   });
 
+  it('offers MSG91 for the consent SMS only, with its template ids, and saves them', () => {
+    const { fixture, component } = create(
+      stored({ consentSms: channel({ mode: 'Msg91', hasApiKey: true, apiKeyHint: '••••5678', isLive: true, templateId: 'abc123', reminderTemplateId: '' }) })
+    );
+
+    expect(component.isMsg91('consentSms')).toBeTrue();
+    const root = open(fixture, 'consentSms');
+    expect(root.querySelector('[data-nav="consentSms"] .pill')?.textContent?.trim()).toBe('MSG91');
+    expect(root.querySelector('input[formcontrolname="templateId"]')).not.toBeNull();
+    expect(root.querySelector('input[formcontrolname="apiKeyHeader"]')).toBeNull();
+    expect(root.querySelector('[data-msg91-help]')?.textContent).toContain('##business##');
+    open(fixture, 'dndCheck');
+    expect(root.querySelector('[data-panel="dndCheck"]')?.textContent).not.toContain('MSG91');
+
+    component.form.controls.consentSms.controls.reminderTemplateId.setValue('def456');
+    component.form.controls.consentSms.controls.reminderTemplateId.markAsDirty();
+    component.save();
+    const sent = service.save.calls.mostRecent().args[0].consentSms;
+    expect(sent.mode).toBe('Msg91');
+    expect(sent.templateId).toBe('abc123');
+    expect(sent.reminderTemplateId).toBe('def456');
+    expect(sent.apiKey).toBeNull();
+  });
+
   it('refuses to save an address that is not https', () => {
     const { component } = create(stored());
 

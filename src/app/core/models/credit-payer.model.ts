@@ -9,6 +9,8 @@ export enum CreditScenario {
   ContentStudioVideoRender = 4,
   ProductKnowledgeReading = 5,
   ProductKnowledgeAnswering = 6,
+  /** A consent SMS a real SMS provider (MSG91) accepted. */
+  ConsentSms = 7,
 }
 
 /** Whose balance a credit comes out of. */

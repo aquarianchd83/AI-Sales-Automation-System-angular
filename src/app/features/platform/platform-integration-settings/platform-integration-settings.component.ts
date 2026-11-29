@@ -10,6 +10,7 @@ import {
   AiToolProvider,
   DeliveryTestResult,
   IntegrationChannel,
+  IntegrationChannelMode,
   IntegrationChannelRequest,
   IntegrationMode,
   PlatformAiFeatureSettings,
@@ -509,7 +510,7 @@ export class PlatformIntegrationSettingsComponent implements OnInit {
       return engine === 'Simulator' ? 'Simulator' : this.aiToolLabel(engine as AiToolProvider);
     }
     if (id === 'consentSms' || id === 'dndCheck') {
-      return this.isApi(id) ? 'API' : 'Simulator';
+      return this.isMsg91(id) ? 'MSG91' : this.isApi(id) ? 'API' : 'Simulator';
     }
     if (!this.isFeatureKey(id)) {
       return null;
@@ -636,6 +637,16 @@ export class PlatformIntegrationSettingsComponent implements OnInit {
 
   isApi(key: IntegrationChannelKey): boolean {
     return this.form.controls[key].controls.mode.value === 'Api';
+  }
+
+  /** MSG91 (consent SMS only): the wording is a DLT-registered template kept at MSG91; we send its id and the variables. */
+  isMsg91(key: IntegrationChannelKey): boolean {
+    return this.form.controls[key].controls.mode.value === 'Msg91';
+  }
+
+  /** A real provider is chosen (generic API or MSG91), so the key, the test and the remove box apply. */
+  isLiveProvider(key: IntegrationChannelKey): boolean {
+    return this.isApi(key) || this.isMsg91(key);
   }
 
   removingKey(key: IntegrationChannelKey): boolean {
@@ -807,8 +818,10 @@ export class PlatformIntegrationSettingsComponent implements OnInit {
 
   private channelGroup() {
     return this.fb.group({
-      mode: this.fb.control<IntegrationMode>('Simulator'),
+      mode: this.fb.control<IntegrationChannelMode>('Simulator'),
       apiUrl: ['', [Validators.pattern(/^https:\/\/\S+$/i)]],
+      templateId: ['', [Validators.pattern(/^[A-Za-z0-9]{0,64}$/)]],
+      reminderTemplateId: ['', [Validators.pattern(/^[A-Za-z0-9]{0,64}$/)]],
       apiKeyHeader: ['Authorization', [Validators.pattern(/^[A-Za-z0-9_-]*$/)]],
       senderId: '',
       timeoutSeconds: [15, [Validators.required, Validators.min(1), Validators.max(120)]],
@@ -827,6 +840,8 @@ export class PlatformIntegrationSettingsComponent implements OnInit {
       apiKeyHeader: raw.apiKeyHeader.trim() || 'Authorization',
       senderId: raw.senderId.trim(),
       timeoutSeconds: Number(raw.timeoutSeconds),
+      templateId: raw.templateId.trim(),
+      reminderTemplateId: raw.reminderTemplateId.trim(),
     };
   }
 
@@ -838,6 +853,8 @@ export class PlatformIntegrationSettingsComponent implements OnInit {
       apiKeyHeader: channel.apiKeyHeader,
       senderId: channel.senderId,
       timeoutSeconds: channel.timeoutSeconds,
+      templateId: channel.templateId ?? '',
+      reminderTemplateId: channel.reminderTemplateId ?? '',
       apiKey: '',
       removeApiKey: false,
     });
