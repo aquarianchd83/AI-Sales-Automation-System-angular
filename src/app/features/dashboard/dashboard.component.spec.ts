@@ -8,14 +8,12 @@ import { AuthService } from '../../core/services/auth.service';
 import { EntitlementsStore } from '../../core/services/entitlements.store';
 import { PlatformFeature } from '../../core/models/wallet.model';
 import { BillingService } from '../../core/services/billing.service';
-import { BookingService } from '../../core/services/booking.service';
 import { CampaignService } from '../../core/services/campaign.service';
 import { ConversationService } from '../../core/services/conversation.service';
-import { CustomerService } from '../../core/services/customer.service';
+import { DashboardService } from '../../core/services/dashboard.service';
 import { HandoffService } from '../../core/services/handoff.service';
 import { PublishedKnowledgeService } from '../../core/services/published-knowledge.service';
 import { LeadService } from '../../core/services/lead.service';
-import { MessageTemplateService } from '../../core/services/message-template.service';
 import { TenantSettingsService } from '../../core/services/tenant-settings.service';
 import { SharedModule } from '../../shared/shared.module';
 import { DashboardComponent } from './dashboard.component';
@@ -77,39 +75,33 @@ interface Setup {
 describe('DashboardComponent', () => {
   let fixture: ComponentFixture<DashboardComponent>;
   let tenantSettings: jasmine.SpyObj<TenantSettingsService>;
-  let bookings: { getPaged: jasmine.Spy };
+  let dashboard: { getCounts: jasmine.Spy };
 
   function create({ admin = true, fail = false, empty = false }: Setup = {}): string {
     const err = () => throwError(() => new Error('boom'));
     const pick = <T>(value: Observable<T>) => (fail ? err() : value);
 
-    const customers = { getPaged: () => pick(page([], empty ? 0 : 42)) };
-    const conversations = {
-      getPaged: (_q: unknown, status?: string) =>
+    dashboard = {
+      getCounts: jasmine.createSpy('getCounts').and.callFake(() =>
         pick(
-          status === 'Open'
-            ? page([], empty ? 0 : 7)
-            : status === 'Escalated'
-            ? page([], empty ? 0 : 2)
-            : page(empty ? [] : [conversation])
-        ),
+          of({
+            customers: empty ? 0 : 42,
+            openConversations: empty ? 0 : 7,
+            escalatedConversations: empty ? 0 : 2,
+            pendingHandoffs: empty ? 0 : 3,
+            templates: 0,
+            demosScheduled: empty ? 0 : 5,
+            totalLeads: empty ? 0 : 20,
+            leadStages: empty ? {} : STAGE_COUNTS,
+            leadBands: empty ? {} : BAND_COUNTS,
+          })
+        )
+      ),
     };
+    const conversations = { getPaged: () => pick(page(empty ? [] : [conversation])) };
     const handoffs = { getPaged: () => pick(page(empty ? [] : [handoff], empty ? 0 : 3)) };
-    const leads = {
-      getPaged: (_q: unknown, stage?: string, score?: string) =>
-        pick(
-          empty
-            ? page([], 0)
-            : stage
-            ? page([], STAGE_COUNTS[stage])
-            : score
-            ? page([], BAND_COUNTS[score])
-            : page([lead], 20)
-        ),
-    };
+    const leads = { getPaged: () => pick(empty ? page([], 0) : page([lead], 20)) };
     const campaignService = { getPaged: () => pick(page(empty ? [] : campaigns)) };
-    const templates = { getPaged: () => pick(page([], 0)) };
-    bookings = { getPaged: jasmine.createSpy('getPaged').and.callFake(() => pick(page([], empty ? 0 : 5))) };
     const publishedKnowledge = { get: () => pick(of({ versions: empty ? [] : [{ id: 'v1' }] })) };
     tenantSettings = jasmine.createSpyObj('TenantSettingsService', ['getUsage', 'getWhatsAppConfig']);
     tenantSettings.getUsage.and.returnValue(
@@ -127,13 +119,11 @@ describe('DashboardComponent', () => {
       imports: [SharedModule, NoopAnimationsModule, RouterTestingModule],
       providers: [
         { provide: AuthService, useValue: auth },
-        { provide: CustomerService, useValue: customers },
+        { provide: DashboardService, useValue: dashboard },
         { provide: ConversationService, useValue: conversations },
         { provide: HandoffService, useValue: handoffs },
         { provide: LeadService, useValue: leads },
         { provide: CampaignService, useValue: campaignService },
-        { provide: MessageTemplateService, useValue: templates },
-        { provide: BookingService, useValue: bookings },
         { provide: PublishedKnowledgeService, useValue: publishedKnowledge },
         { provide: TenantSettingsService, useValue: tenantSettings },
         { provide: BillingService, useValue: billing },
@@ -153,9 +143,8 @@ describe('DashboardComponent', () => {
     expect(tile).toBeDefined();
     expect((tile.textContent ?? '').replace(/\s+/g, ' ')).toContain('5');
     expect(tile.getAttribute('href')).toBe('/bookings');
-    // One row is enough: the count is the page's totalCount, and tests are not counted.
-    // Only what is not Done yet is counted.
-    expect(bookings.getPaged).toHaveBeenCalledWith({ page: 1, pageSize: 1 }, { outstanding: true });
+    // Every count on the screen comes from the one counts request (the API leaves out tests and Done bookings).
+    expect(dashboard.getCounts).toHaveBeenCalledTimes(1);
   });
 
   it('greets the user and renders every widget with data', () => {

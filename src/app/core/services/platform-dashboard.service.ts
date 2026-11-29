@@ -11,7 +11,8 @@ export class PlatformDashboardService {
 
   constructor(private readonly http: HttpClient) {}
 
-  get(): Observable<PlatformDashboard> {
-    return this.http.get<PlatformDashboard>(this.baseUrl);
+  /** The API keeps the answer for a minute; `refresh` (the screen's Refresh button) asks for fresh numbers. */
+  get(refresh = false): Observable<PlatformDashboard> {
+    return this.http.get<PlatformDashboard>(this.baseUrl, refresh ? { params: { refresh: 'true' } } : {});
   }
 }
