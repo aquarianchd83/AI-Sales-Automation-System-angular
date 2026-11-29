@@ -86,11 +86,11 @@ export class PlatformDashboardComponent implements OnInit {
     this.load();
   }
 
-  load(): void {
+  load(refresh = false): void {
     this.loading = true;
     this.failed = false;
     forkJoin({
-      dashboard: this.dashboardService.get(),
+      dashboard: this.dashboardService.get(refresh),
       // A refund-queue failure shouldn't blank the rest of the dashboard.
       refunds: this.refundService
         .getPaged({ page: 1, pageSize: this.refundPreviewSize, status: RefundStatus.Requested })
