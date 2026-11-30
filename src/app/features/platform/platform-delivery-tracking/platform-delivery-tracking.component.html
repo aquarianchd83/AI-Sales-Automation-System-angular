@@ -43,8 +43,7 @@
     <button type="button" class="card sent" (click)="showOnly('sent')"><b>{{ s.sentNoReceipt }}</b><span>Sent, receipt nahi aayi</span></button>
     <button type="button" class="card delivered" (click)="showOnly('delivered')"><b>{{ s.delivered }}</b><span>Delivered</span></button>
     <button type="button" class="card read" (click)="showOnly('read')"><b>{{ s.read }}</b><span>Read</span></button>
-    <button type="button" class="card failed" (click)="showOnly('failed')"><b>{{ s.failed }}</b><span>Failed</span></button>
-    <button type="button" class="card notsent" (click)="showOnly('notsent')"><b>{{ s.notSentYet }}</b><span>Customers, message gaya hi nahi</span></button>
+    <button type="button" class="card failed" (click)="showOnly('failed')"><b>{{ s.failed }}</b><span>Not delivered / failed</span></button>
   </div>
 
   <mat-card class="table-card">
