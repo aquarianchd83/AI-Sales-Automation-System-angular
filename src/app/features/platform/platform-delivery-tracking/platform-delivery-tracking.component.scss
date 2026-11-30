@@ -1,5 +1,6 @@
 .intro { margin: 0 0 12px; opacity: 0.75; }
-.filters { display: flex; gap: 12px; flex-wrap: wrap; padding: 16px; margin-bottom: 12px; }
+/* mat-card is a flex column by default, so the row direction must be set explicitly. */
+.filters { display: flex; flex-direction: row; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px; margin-bottom: 12px; }
 .filters mat-form-field { min-width: 170px; }
 .filters .search { flex: 1 1 220px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
