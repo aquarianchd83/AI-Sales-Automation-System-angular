@@ -10,11 +10,12 @@ import { SettingsService } from '../../../core/services/settings.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { PlatformWhatsAppSettingsService } from '../../../core/services/platform-whatsapp-settings.service';
 import { PlatformModeStore } from '../../../core/services/platform-mode.store';
+import { environment } from '../../../../environments/environment';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 
 /**
- * The Platform Admin Console's WhatsApp page: the number the PLATFORM sends tenant notices from (plan expiring, credits running out) -
- * never a tenant's own. Saved to the database only, the access token encrypted at rest and never shown again: a blank token field keeps the
+ * The Platform Admin Console's WhatsApp page, organised by Test and Live mode: each mode has its own Meta app (the one tenants connect through)
+ * and its own platform number (plan expiring, credits running out) - never a tenant's own. Saved to the database only, the access token encrypted at rest and never shown again: a blank token field keeps the
  * stored one and "Remove" clears it. The test sends Meta's own sample message from the SAVED number, so save first.
  */
 @Component({
@@ -34,33 +35,27 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
     /** The Meta App Secret of this number's webhooks (tenant replies on Tenant Conversations). Blank keeps the stored one. */
     appSecret: '',
     removeAppSecret: false,
+    /** This mode's Meta app. The secret and verify token are never shown again: blank keeps what is stored. */
+    metaAppId: ['', [Validators.pattern(/^\d{5,30}$/)]],
+    metaAppSecret: '',
+    embeddedSignupConfigId: ['', [Validators.pattern(/^\d{5,30}$/)]],
+    webhookVerifyToken: '',
+    embeddedSignupEnabled: true,
     apiVersion: ['v19.0', [Validators.required, Validators.pattern(/^v\d{1,2}\.\d{1,2}$/)]],
     apiBaseUrl: ['', [Validators.pattern(/^https:\/\/\S+$/i)]],
   });
 
-  /** The shared Meta app and webhook keys (the WhatsApp category of the System settings): which provider the platform runs, the app that receives
-   * every tenant's webhooks, and the simulator's failure rate. Saved on their own - a secret left blank keeps what is stored. */
+  /** The keys that are the same for Test and Live (the WhatsApp category of the System settings): which provider the platform runs and the
+   * simulator's failure rate. Saved on their own. */
   readonly appForm = this.fb.group({
     provider: '',
     simulatedFailureRatePercent: '',
-    appId: '',
-    appSecret: '',
-    webhookVerifyToken: '',
-    embeddedSignupConfigId: '',
-    embeddedSignupEnabled: true,
   });
   readonly appKeys: Record<string, string> = {
     provider: 'WhatsApp:Provider',
     simulatedFailureRatePercent: 'WhatsApp:SimulatedFailureRatePercent',
-    appId: 'WhatsApp:AppId',
-    appSecret: 'WhatsApp:AppSecret',
-    webhookVerifyToken: 'WhatsApp:WebhookVerifyToken',
-    embeddedSignupConfigId: 'WhatsApp:EmbeddedSignupConfigId',
-    embeddedSignupEnabled: 'WhatsApp:EmbeddedSignupEnabled',
   };
   appItems: Record<string, SettingItem> = {};
-  /** True once the shared Meta app keys have been read, so "what is missing" is never claimed from an empty page. */
-  appLoaded = false;
   savingApp = false;
 
   /** Where the test goes. Not part of the settings, so outside the form (and its "unsaved changes" state). */
@@ -136,6 +131,17 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
     return slot?.hasAccessToken ? slot.accessTokenHint ?? 'set' : null;
   }
 
+  /** What the editing mode already has stored for a secret: the last four characters, never the value. */
+  get storedMetaSecretHint(): string | null {
+    const k = this.editingSlot;
+    return k?.hasMetaAppSecret ? k.metaAppSecretHint ?? 'set' : null;
+  }
+
+  get storedVerifyTokenHint(): string | null {
+    const k = this.editingSlot;
+    return k?.hasWebhookVerifyToken ? k.webhookVerifyTokenHint ?? 'set' : null;
+  }
+
   /** Why a mode cannot be made active yet, or null. */
   modeBlocker(mode: WhatsAppMode): string | null {
     return this.slot(mode)?.isSaved ? null : `Save the ${this.label(mode)} phone number id and access token first.`;
@@ -151,7 +157,7 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
       return;
     }
     if (!this.form.pristine) {
-      this.notify.error(`Save or discard your changes to the ${this.label(this.editingMode)} number first, then open the ${this.label(mode)} one.`);
+      this.notify.error(`Save or discard your changes to ${this.label(this.editingMode)} mode first, then open ${this.label(mode)} mode.`);
       return;
     }
     this.editingMode = mode;
@@ -173,8 +179,8 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
     const data: ConfirmDialogData = {
       title: 'Switch to Live mode?',
       message:
-        'The platform will now send tenant notices from the Live WhatsApp number, so real tenants get real messages. ' +
-        'Your Test number stays saved and can be switched back to any time.',
+        'Tenants will now connect through your Live Meta app, and the platform will send tenant notices from the Live WhatsApp number, so real tenants get real messages. ' +
+        'Everything saved for Test stays as it is and can be switched back to any time.',
       confirmLabel: 'Switch to Live',
       destructive: true,
     };
@@ -195,7 +201,7 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
       .pipe(finalize(() => (this.savingMode = false)))
       .subscribe({
         next: (settings) => {
-          this.notify.success(`Now sending from the ${this.label(mode)} number. Your other number is unchanged.`);
+          this.notify.success(`Now using the ${this.label(mode)} Meta app and number. Everything saved for the other mode is unchanged.`);
           this.verifyResult = null;
           this.testResult = null;
           this.applyKeepingEdits(settings);
@@ -228,35 +234,42 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
       });
   }
 
-  /** A secret never arrives with a value; show only whether one is stored. */
-  appHint(control: string): string | null {
-    const item = this.appItems[control];
-    return item?.isSecret ? (item.hasValue ? item.valueHint || 'Currently set - leave blank to keep' : 'Not set') : null;
-  }
-
-  /** What "Connect with Meta" still needs before tenants can use it, from the SAVED values (not what is typed but unsaved). */
+  /** What "Connect with Meta" still needs in the mode in use, from the SAVED values (not what is typed but unsaved). */
   get signupMissing(): string[] {
-    const set = (control: string): boolean => {
-      const item = this.appItems[control];
-      return item?.isSecret ? !!item.hasValue : !!item?.value?.trim();
-    };
+    const k = this.slot(this.activeMode);
     return [
-      ['appId', 'App id'],
-      ['appSecret', 'App secret'],
-      ['embeddedSignupConfigId', 'Embedded Signup config id'],
+      [k?.metaAppId, 'App id'],
+      [k?.hasMetaAppSecret, 'App secret'],
+      [k?.embeddedSignupConfigId, 'Embedded Signup config id'],
     ]
-      .filter(([control]) => !set(control))
-      .map(([, label]) => label);
+      .filter(([value]) => !value)
+      .map(([, label]) => label as string);
   }
 
-  /** The saved on/off switch. On unless it was explicitly saved as "false" (the API treats an empty value the same way). */
+  /** The saved on/off switch. On unless it was explicitly saved as off. */
   get signupSwitchedOn(): boolean {
-    return (this.appItems['embeddedSignupEnabled']?.value ?? '').trim().toLowerCase() !== 'false';
+    return this.current?.embeddedSignupEnabled !== false;
   }
 
-  /** Tenants can use "Connect with Meta": switched on and every value it needs is saved. */
+  /** Tenants can use "Connect with Meta": switched on and the mode in use has everything it needs saved. */
   get signupAvailable(): boolean {
     return this.signupSwitchedOn && !this.signupMissing.length;
+  }
+
+  /** Where Meta sends WhatsApp events. One address serves both the Test and the Live app. */
+  get webhookUrl(): string {
+    const base = environment.apiBaseUrl;
+    const absolute = /^https?:\/\//i.test(base) ? base : `${window.location.origin}${base}`;
+    return `${absolute.replace(/\/+$/, '')}/webhooks/whatsapp`;
+  }
+
+  copyWebhookUrl(): void {
+    const done = () => this.notify.success('Webhook address copied.');
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(this.webhookUrl).then(done, () => this.notify.error('Could not copy. Select the address and copy it by hand.'));
+    } else {
+      this.notify.error('Could not copy. Select the address and copy it by hand.');
+    }
   }
 
   discard(): void {
@@ -275,7 +288,7 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
     const values: Record<string, string | null> = {};
     for (const [control, key] of Object.entries(this.appKeys)) {
       const c = this.appForm.get(control)!;
-      if (c.dirty && !(this.appItems[control]?.isSecret && !c.value)) {
+      if (c.dirty) {
         values[key] = String(c.value).trim();
       }
     }
@@ -296,7 +309,7 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
   }
 
   private applyApp(category: SettingCategory): void {
-    const reset: Record<string, string | boolean> = {};
+    const reset: Record<string, string> = {};
     this.appItems = {};
     for (const [control, key] of Object.entries(this.appKeys)) {
       const item = category.items.find((i) => i.key === key);
@@ -305,9 +318,7 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
       }
       reset[control] = item && !item.isSecret ? item.value ?? '' : '';
     }
-    reset['embeddedSignupEnabled'] = this.signupSwitchedOn;
     this.appForm.reset(reset);
-    this.appLoaded = true;
   }
 
   /** Nothing to save on either part of the page. */
@@ -417,6 +428,11 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
       apiVersion: raw.apiVersion.trim(),
       apiBaseUrl: raw.apiBaseUrl.trim(),
       mode: this.editingMode,
+      metaAppId: raw.metaAppId.trim(),
+      metaAppSecret: raw.metaAppSecret.trim() || null,
+      embeddedSignupConfigId: raw.embeddedSignupConfigId.trim(),
+      webhookVerifyToken: raw.webhookVerifyToken.trim() || null,
+      embeddedSignupEnabled: raw.embeddedSignupEnabled,
     };
   }
 
@@ -437,6 +453,11 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
       removeAccessToken: false,
       appSecret: '',
       removeAppSecret: false,
+      metaAppId: slot?.metaAppId ?? '',
+      metaAppSecret: '',
+      embeddedSignupConfigId: slot?.embeddedSignupConfigId ?? '',
+      webhookVerifyToken: '',
+      embeddedSignupEnabled: settings.embeddedSignupEnabled !== false,
       apiVersion: settings.apiVersion,
       apiBaseUrl: settings.apiBaseUrl,
     });

@@ -1,7 +1,7 @@
 <div class="page wa-page">
   <app-page-header
     title="Platform WhatsApp"
-    subtitle="Set up the Meta app tenants connect through, and the number the platform sends its own notices from."
+    subtitle="Set up the Meta app tenants connect through and the number the platform sends its own notices from, separately for Test and Live."
   ></app-page-header>
 
   <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
@@ -29,24 +29,21 @@
 
     <!-- Overview -->
     <div class="overview">
-      <div class="tile" [class.tile--ok]="appLoaded && signupAvailable" [class.tile--warn]="appLoaded && !signupAvailable">
+      <div class="tile" [class.tile--ok]="signupAvailable" [class.tile--warn]="!signupAvailable">
         <mat-icon class="tile__icon">{{ signupAvailable ? 'link' : 'link_off' }}</mat-icon>
         <div class="tile__body">
-          <span class="tile__label">Tenants · Connect with Meta</span>
-          <ng-container *ngIf="appLoaded">
-            <strong *ngIf="signupAvailable">"Connect with Meta" is available to tenants</strong>
-            <strong *ngIf="!signupAvailable">"Connect with Meta" is switched off for tenants</strong>
-            <p class="muted" *ngIf="!signupSwitchedOn">
-              Turned off with the switch in <em>Tenant WhatsApp Configuration</em> below. Tenants see a short "not available yet" note.
-            </p>
-            <p class="muted" *ngIf="signupSwitchedOn && signupMissing.length">
-              Still needed in <em>Tenant WhatsApp Configuration</em> below: {{ signupMissing.join(', ') }}. Tenants see a short "not available yet" note until then.
-            </p>
-            <p class="muted" *ngIf="signupAvailable">
-              A tenant only enters their WhatsApp number and presses Connect with Meta; everything else is set up for them.
-            </p>
-          </ng-container>
-          <p class="muted" *ngIf="!appLoaded">Checking…</p>
+          <span class="tile__label">Tenants · Connect with Meta ({{ label(activeMode) }} app)</span>
+          <strong *ngIf="signupAvailable">"Connect with Meta" is available to tenants</strong>
+          <strong *ngIf="!signupAvailable">"Connect with Meta" is switched off for tenants</strong>
+          <p class="muted" *ngIf="!signupSwitchedOn">
+            Turned off with the switch in the Meta app card below. Tenants see a short "not available yet" note.
+          </p>
+          <p class="muted" *ngIf="signupSwitchedOn && signupMissing.length">
+            Still needed in the {{ label(activeMode) }} Meta app: {{ signupMissing.join(', ') }}. Tenants see a short "not available yet" note until then.
+          </p>
+          <p class="muted" *ngIf="signupAvailable">
+            A tenant only enters their WhatsApp number and presses Connect with Meta; everything else is set up for them.
+          </p>
         </div>
       </div>
 
@@ -71,43 +68,118 @@
       </div>
     </div>
 
+    <!-- Test / Live -->
+    <h3 class="section-label" id="wa-mode-label">Test and Live</h3>
+    <div class="mode-cards" role="tablist" aria-labelledby="wa-mode-label">
+      <div
+        class="mode-card"
+        *ngFor="let m of modes"
+        [class.mode-card--editing]="editingMode === m"
+        [class.mode-card--active]="activeMode === m"
+        [class.mode-card--live]="m === 'live'"
+      >
+        <button
+          type="button"
+          class="mode-card__main"
+          role="tab"
+          [attr.aria-selected]="editingMode === m"
+          [attr.data-edit]="m"
+          (click)="selectEditing(m)"
+        >
+          <span class="mode-card__icon"><mat-icon>{{ m === 'live' ? 'bolt' : 'science' }}</mat-icon></span>
+          <span class="mode-card__text">
+            <strong>{{ label(m) }} mode</strong>
+            <ng-container *ngIf="slot(m) as k">
+              <span class="mode-card__status" [class.mode-card__status--ok]="k.isMetaAppSaved" [attr.data-app]="m">
+                <mat-icon>{{ k.isMetaAppSaved ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                {{ k.isMetaAppSaved ? 'Meta app saved · ' + k.metaAppId : 'Meta app not complete yet' }}
+              </span>
+              <span class="mode-card__status" [class.mode-card__status--ok]="k.isSaved" [attr.data-slot]="m">
+                <mat-icon>{{ k.isSaved ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                {{ k.isSaved ? 'Number saved · ' + k.phoneNumberId : 'Number not saved yet' }}
+              </span>
+            </ng-container>
+          </span>
+          <span class="mode-card__badge" *ngIf="activeMode === m" [attr.data-active]="m">In use</span>
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          class="mode-card__use"
+          *ngIf="activeMode !== m"
+          [attr.data-mode]="m"
+          [disabled]="savingMode || !!modeBlocker(m)"
+          [matTooltip]="modeBlocker(m) ?? ''"
+          (click)="chooseActiveMode(m)"
+        >
+          Use {{ label(m) }} mode
+        </button>
+      </div>
+    </div>
+    <p class="muted small mode-note">
+      The mode marked "In use" decides which Meta app tenants connect through and which number the platform sends notices from.
+      Test and Live are saved separately - switching never changes the other one.
+      <ng-container *ngIf="editingMode !== activeMode">
+        You are editing {{ label(editingMode) }} mode; saving it does not switch modes.
+      </ng-container>
+    </p>
+
     <!-- 1. Meta app -->
-    <mat-card class="wa-card" [formGroup]="appForm">
+    <mat-card class="wa-card">
       <header class="card-head">
         <span class="card-head__icon"><mat-icon>hub</mat-icon></span>
         <div>
-          <h2>Tenant WhatsApp Configuration</h2>
+          <h2>1. {{ label(editingMode) }} Meta app - Connect with Meta</h2>
           <p class="muted">
-            The one Meta app shared by every tenant. Tenants sign in to it with "Connect with Meta", and their WhatsApp webhooks arrive here.
+            The {{ label(editingMode) }} Meta app that tenants sign in to with "Connect with Meta". Their WhatsApp events arrive through it.
             Switch it off to pause "Connect with Meta" for all tenants without losing the values below.
           </p>
         </div>
         <mat-slide-toggle class="card-head__toggle" formControlName="embeddedSignupEnabled" color="primary">
-          {{ appForm.controls.embeddedSignupEnabled.value ? 'On' : 'Off' }}
+          {{ form.controls.embeddedSignupEnabled.value ? 'On' : 'Off' }}
         </mat-slide-toggle>
       </header>
 
       <div class="field-grid">
         <mat-form-field class="field">
           <mat-label>App id</mat-label>
-          <input matInput formControlName="appId" autocomplete="off" />
+          <input matInput formControlName="metaAppId" autocomplete="off" inputmode="numeric" />
           <mat-hint>Public. From the app's dashboard on Meta.</mat-hint>
+          <mat-error>Enter the numeric app id (digits only).</mat-error>
         </mat-form-field>
         <mat-form-field class="field">
           <mat-label>App secret</mat-label>
-          <input matInput type="password" formControlName="appSecret" autocomplete="new-password" />
-          <mat-hint>{{ appHint('appSecret') }}</mat-hint>
+          <input matInput type="password" formControlName="metaAppSecret" autocomplete="new-password" />
+          <mat-hint>{{ storedMetaSecretHint ? 'Stored: ' + storedMetaSecretHint + ' - leave blank to keep' : 'Not saved yet' }}</mat-hint>
         </mat-form-field>
         <mat-form-field class="field">
           <mat-label>Embedded Signup config id</mat-label>
           <input matInput formControlName="embeddedSignupConfigId" autocomplete="off" inputmode="numeric" />
           <mat-hint>From the app's WhatsApp Embedded Signup configuration. With the app id and secret, it turns on "Connect with Meta".</mat-hint>
+          <mat-error>Enter the numeric config id (digits only).</mat-error>
         </mat-form-field>
         <mat-form-field class="field">
           <mat-label>Webhook verify token</mat-label>
           <input matInput type="password" formControlName="webhookVerifyToken" autocomplete="new-password" />
-          <mat-hint>{{ appHint('webhookVerifyToken') }}</mat-hint>
+          <mat-hint>{{ storedVerifyTokenHint ? 'Stored: ' + storedVerifyTokenHint + ' - leave blank to keep' : 'Not saved yet' }}</mat-hint>
         </mat-form-field>
+      </div>
+
+      <div class="webhook-box">
+        <mat-icon>podcasts</mat-icon>
+        <div>
+          <strong>Webhook address for Meta</strong>
+          <p class="muted small">
+            In the {{ label(editingMode) }} app's WhatsApp settings on Meta, set the callback URL to the address below and use the verify token above.
+            The same address works for both the Test and the Live app.
+          </p>
+          <div class="webhook-box__url">
+            <code>{{ webhookUrl }}</code>
+            <button mat-icon-button type="button" (click)="copyWebhookUrl()" aria-label="Copy the webhook address" matTooltip="Copy">
+              <mat-icon>content_copy</mat-icon>
+            </button>
+          </div>
+        </div>
       </div>
     </mat-card>
 
@@ -116,7 +188,7 @@
       <header class="card-head">
         <span class="card-head__icon"><mat-icon>chat</mat-icon></span>
         <div>
-          <h2>Platform Notice Template Configuration</h2>
+          <h2>2. {{ label(editingMode) }} number - platform notices</h2>
           <p class="muted">
             The WhatsApp account the platform uses to send and manage its own notice templates - plan expiring, credits running out, refunds.
             This is the platform's account, not a tenant's. Take the ids from Meta's WhatsApp Manager (API setup) and use a permanent System User
@@ -126,57 +198,6 @@
         <mat-slide-toggle class="card-head__toggle" formControlName="enabled" color="primary">Send notices on WhatsApp</mat-slide-toggle>
       </header>
 
-      <h3 class="section-label" id="wa-mode-label">Which number sends the notices?</h3>
-      <div class="mode-cards" role="tablist" aria-labelledby="wa-mode-label">
-        <div
-          class="mode-card"
-          *ngFor="let m of modes"
-          [class.mode-card--editing]="editingMode === m"
-          [class.mode-card--active]="activeMode === m"
-          [class.mode-card--live]="m === 'live'"
-        >
-          <button
-            type="button"
-            class="mode-card__main"
-            role="tab"
-            [attr.aria-selected]="editingMode === m"
-            [attr.data-edit]="m"
-            (click)="selectEditing(m)"
-          >
-            <span class="mode-card__icon"><mat-icon>{{ m === 'live' ? 'bolt' : 'science' }}</mat-icon></span>
-            <span class="mode-card__text">
-              <strong>{{ label(m) }} number</strong>
-              <ng-container *ngIf="slot(m) as k">
-                <span class="mode-card__status" [class.mode-card__status--ok]="k.isSaved" [attr.data-slot]="m">
-                  <mat-icon>{{ k.isSaved ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
-                  {{ k.isSaved ? 'Saved · ' + k.phoneNumberId : 'Not saved yet' }}
-                </span>
-              </ng-container>
-            </span>
-            <span class="mode-card__badge" *ngIf="activeMode === m" [attr.data-active]="m">In use</span>
-          </button>
-          <button
-            mat-stroked-button
-            type="button"
-            class="mode-card__use"
-            *ngIf="activeMode !== m"
-            [attr.data-mode]="m"
-            [disabled]="savingMode || !!modeBlocker(m)"
-            [matTooltip]="modeBlocker(m) ?? ''"
-            (click)="chooseActiveMode(m)"
-          >
-            Use this number for notices
-          </button>
-        </div>
-      </div>
-      <p class="muted small mode-note">
-        Test and Live numbers are saved separately - switching never changes the other one.
-        <ng-container *ngIf="editingMode !== activeMode">
-          You are editing the {{ label(editingMode) }} number; saving it does not switch modes.
-        </ng-container>
-      </p>
-
-      <h3 class="section-label">{{ label(editingMode) }} number details</h3>
       <div class="field-grid">
         <mat-form-field class="field">
           <mat-label>Phone number id</mat-label>
@@ -199,13 +220,12 @@
           <mat-error>Enter the numeric id (digits only).</mat-error>
         </mat-form-field>
 
-
         <mat-form-field class="field">
           <mat-label>App secret (for tenant replies)</mat-label>
           <input matInput type="password" autocomplete="new-password" formControlName="appSecret" [readonly]="form.controls.removeAppSecret.value" />
           <mat-hint>
             Proves tenant replies on Tenant Conversations really came from Meta.
-            {{ editingSlot?.hasAppSecret ? 'Stored: ' + (editingSlot?.appSecretHint || 'set') + ' - leave blank to keep.' : 'Empty uses the shared Meta app secret below.' }}
+            {{ editingSlot?.hasAppSecret ? 'Stored: ' + (editingSlot?.appSecretHint || 'set') + ' - leave blank to keep.' : 'Empty uses the ' + label(editingMode) + ' Meta app secret above.' }}
           </mat-hint>
         </mat-form-field>
 
@@ -217,14 +237,14 @@
       </div>
 
       <mat-checkbox formControlName="removeAccessToken" *ngIf="editingSlot?.hasAccessToken">Remove the stored access token</mat-checkbox>
-      <mat-checkbox formControlName="removeAppSecret" *ngIf="editingSlot?.hasAppSecret">Remove the stored app secret (use the shared Meta app secret)</mat-checkbox>
+      <mat-checkbox formControlName="removeAppSecret" *ngIf="editingSlot?.hasAppSecret">Remove the stored app secret (use the Meta app secret above)</mat-checkbox>
     </mat-card>
 
     <!-- 3. Advanced -->
     <mat-expansion-panel class="wa-card wa-panel" [formGroup]="appForm">
       <mat-expansion-panel-header>
         <mat-panel-title><mat-icon>tune</mat-icon> Advanced</mat-panel-title>
-        <mat-panel-description>Provider, API version and address - leave as they are unless Meta tells you otherwise</mat-panel-description>
+        <mat-panel-description>Provider, API version and address, the same for Test and Live - leave as they are unless Meta tells you otherwise</mat-panel-description>
       </mat-expansion-panel-header>
 
       <div class="field-grid">
@@ -258,7 +278,7 @@
           <span class="card-head__icon"><mat-icon>verified</mat-icon></span>
           <div>
             <h2>Verify the connection</h2>
-            <p class="muted">Asks Meta whether the saved phone number id, access token and Business Account id work. Nothing is sent to anyone.</p>
+            <p class="muted">Asks Meta whether the saved phone number id, access token and Business Account id of the mode in use work. Nothing is sent to anyone.</p>
           </div>
         </header>
         <div class="test-row">
