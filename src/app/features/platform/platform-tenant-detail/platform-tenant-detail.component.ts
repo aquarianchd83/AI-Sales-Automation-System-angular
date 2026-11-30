@@ -60,6 +60,9 @@ export class PlatformTenantDetailComponent implements OnInit {
   readonly timezoneControl = new FormControl<string | null>(null);
   readonly countryControl = new FormControl<string | null>(null);
   readonly stateControl = new FormControl<string>('', { nonNullable: true });
+  readonly nameControl = new FormControl<string>('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200)] });
+  editingName = false;
+  savingName = false;
   readonly notificationEmailControl = new FormControl<string>('', { nonNullable: true, validators: [Validators.email, Validators.maxLength(256)] });
 
   tenant: PlatformTenantDetail | null = null;
@@ -345,6 +348,40 @@ export class PlatformTenantDetailComponent implements OnInit {
   /** Where this tenant's notices are emailed now: the address set here, otherwise the owner's. */
   get effectiveNotificationEmail(): string | null {
     return this.tenant?.billingAlertEmail || this.tenant?.ownerEmail || null;
+  }
+
+  startEditName(): void {
+    this.nameControl.setValue(this.tenant?.name ?? '');
+    this.nameControl.markAsPristine();
+    this.editingName = true;
+  }
+
+  cancelEditName(): void {
+    this.editingName = false;
+  }
+
+  /** Renames the tenant. The tenant's own Admin can do the same from Business profile (Company name). */
+  saveName(): void {
+    const name = this.nameControl.value.trim();
+    if (!name || this.nameControl.invalid || this.savingName) {
+      this.nameControl.markAsTouched();
+      return;
+    }
+    if (name === this.tenant?.name) {
+      this.editingName = false;
+      return;
+    }
+    this.savingName = true;
+    this.tenants
+      .updateName(this.tenantId, name)
+      .pipe(finalize(() => (this.savingName = false)))
+      .subscribe((profile) => {
+        if (this.tenant) {
+          this.tenant = { ...this.tenant, name: profile.companyName };
+        }
+        this.editingName = false;
+        this.notify.success(`Name changed to ${profile.companyName}.`);
+      });
   }
 
   /** Saves the address, or clears it when the box is empty so notices go to the owner again. */

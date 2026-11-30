@@ -199,6 +199,40 @@ mat-slide-toggle {
   }
 }
 
+.name-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  max-width: 100%;
+
+  h3 {
+    overflow-wrap: anywhere;
+  }
+}
+
+.name-edit {
+  flex: none;
+  color: #64748b;
+}
+
+.name-editor {
+  width: 100%;
+  margin: 8px 0 4px;
+  text-align: left;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.name-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
 .summary-avatar {
   display: grid;
   place-items: center;

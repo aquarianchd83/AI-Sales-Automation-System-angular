@@ -31,4 +31,13 @@ describe('PlatformTenantService notification email', () => {
     expect(req.request.body).toEqual({ email: null });
     req.flush({ billingAlertEmail: null, ownerEmail: 'owner@acme.test' });
   });
+
+  it('renames the tenant with the trimmed name', () => {
+    service.updateName('t1', '  Bansal Traders ').subscribe();
+
+    const req = http.expectOne((r) => r.url.endsWith('/platform/tenants/t1/name'));
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({ name: 'Bansal Traders' });
+    req.flush({ companyName: 'Bansal Traders' });
+  });
 });
