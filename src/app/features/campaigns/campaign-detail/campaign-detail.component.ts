@@ -28,6 +28,7 @@ import {
   canStopCampaign,
   formatStepTypeName,
   isAwaitingNextStep,
+  describeForceResult,
   isLastStep,
   nextStepNumber,
 } from '../../../core/models/campaign.model';
@@ -502,17 +503,8 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
       .pipe(finalize(() => this.forcingIds.delete(busyKey)))
       .subscribe({
         next: (result) => {
-          if (result.considered === 0) {
-            this.notify.info('Nobody is waiting for a next step.');
-          } else if (result.sent === 0) {
-            this.notify.error(
-              `Nothing was sent (${result.skipped} skipped, ${result.failed} failed). Check the customer is opted in, ` +
-                'the step has an approved template and you have quota left.'
-            );
-          } else {
-            const rest = result.considered - result.sent;
-            this.notify.success(`Sent ${result.sent} message${result.sent === 1 ? '' : 's'}${rest ? `, ${rest} not sent` : ''}.`);
-          }
+          const outcome = describeForceResult(result);
+          this.notify[outcome.kind](outcome.message);
           // Sending a step moves progress, delivery and the audience rows, but not the campaign record itself,
           // so it is not refetched here.
           this.refreshProgress();

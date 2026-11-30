@@ -57,6 +57,7 @@ import { NotificationService, Toast } from '../../services/notification.service'
       }
       .toast-message {
         flex: 1 1 auto;
+        white-space: pre-line;
         overflow-wrap: anywhere;
       }
       .toast-dismiss {

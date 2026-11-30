@@ -577,6 +577,39 @@ export interface ResendFailedResult {
   sent: number;
   failed: number;
   skipped: number;
+  /** One plain-language line per customer that was skipped or failed (force next step only). */
+  reasons?: string[];
+}
+
+/** What a "send next step now" run did, in plain words for a non-technical user, and how loudly to say it. */
+export function describeForceResult(result: ResendFailedResult): { kind: 'success' | 'info' | 'error'; message: string } {
+  if (result.considered === 0) {
+    return { kind: 'info', message: 'Nobody is waiting for their next message right now, so there was nothing to send.' };
+  }
+  const notSent = result.considered - result.sent;
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  if (notSent === 0) {
+    return { kind: 'success', message: `Done! ${plural(result.sent, 'message')} sent.` };
+  }
+
+  const headline =
+    result.sent === 0
+      ? notSent === 1
+        ? 'The message was not sent.'
+        : `None of the ${notSent} messages were sent.`
+      : `${plural(result.sent, 'message')} sent. ${plural(notSent, 'message')} could not be sent yet.`;
+
+  // Same reason for many customers reads once, with how many it affects.
+  const counts = new Map<string, number>();
+  for (const reason of result.reasons ?? []) {
+    counts.set(reason, (counts.get(reason) ?? 0) + 1);
+  }
+  const lines = [...counts.entries()].map(([reason, n]) => (n > 1 ? `• ${reason} (${n} customers)` : `• ${reason}`));
+  const why = lines.length
+    ? `Why:\n${lines.join('\n')}`
+    : 'Please check that the customer has given permission, the step has an approved WhatsApp template, and you have message credits left.';
+
+  return { kind: result.sent === 0 ? 'error' : 'info', message: `${headline}\n${why}` };
 }
 
 /** "Received" means the phone got it: Delivered or Read. Sent only means WhatsApp accepted it. */
