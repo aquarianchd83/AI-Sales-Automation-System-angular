@@ -101,7 +101,7 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
 
   private audienceQuery: PagedQuery = { page: 1, pageSize: DEFAULT_PAGE_SIZE };
   /** Customer ids (or ALL_FORCING) with a force-next-step call in flight, so one slow send only disables its own button. */
-  private readonly forcingIds = new Set<string>();
+  readonly forcingIds = new Set<string>();
   private readonly reloadAudience$ = new Subject<void>();
   private readonly destroy$ = new Subject<void>();
 

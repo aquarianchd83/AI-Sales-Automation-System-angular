@@ -2,7 +2,12 @@ import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, S
 import { Subject, forkJoin, of } from 'rxjs';
 import { catchError, finalize, map, switchMap, takeUntil } from 'rxjs/operators';
 
-import { CampaignAudienceMember, CampaignStep, campaignCustomerStatusDescription } from '../../../core/models/campaign.model';
+import {
+  CampaignAudienceMember,
+  CampaignStep,
+  campaignCustomerStatusDescription,
+  isAwaitingNextStep,
+} from '../../../core/models/campaign.model';
 import {
   PipelineStage,
   buildPipelineStages,
@@ -32,8 +37,14 @@ export class CampaignPipelineComponent implements OnInit, OnChanges, OnDestroy {
   @Input() steps: CampaignStep[] = [];
   /** Bump to refetch (the detail page does when progress reloads). */
   @Input() refreshToken = 0;
-  /** A card was clicked — the detail page opens that customer's journey. */
+  /** Whether the campaign's status allows sending a next step early (same rule as the Classic list). */
+  @Input() canForceNext = false;
+  /** Customer ids whose next step is being sent right now, so their button stays disabled meanwhile. */
+  @Input() forcingIds: ReadonlySet<string> = new Set<string>();
+  /** A card's history button was clicked — the detail page opens that customer's journey. */
   @Output() memberSelected = new EventEmitter<CampaignAudienceMember>();
+  /** A card's "send next step now" button was clicked. */
+  @Output() forceNext = new EventEmitter<CampaignAudienceMember>();
 
   stages: PipelineStage[] = [];
   loading = true;
@@ -50,6 +61,10 @@ export class CampaignPipelineComponent implements OnInit, OnChanges, OnDestroy {
   private members: CampaignAudienceMember[] = [];
 
   constructor(private readonly campaigns: CampaignService) {}
+
+  canForceMember(member: CampaignAudienceMember): boolean {
+    return this.canForceNext && isAwaitingNextStep(member.status);
+  }
 
   ngOnInit(): void {
     this.load$

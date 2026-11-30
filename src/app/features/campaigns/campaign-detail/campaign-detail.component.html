@@ -157,7 +157,10 @@
       [campaignId]="c.id"
       [steps]="c.steps"
       [refreshToken]="deliveryRefresh"
+      [canForceNext]="canForceNext"
+      [forcingIds]="forcingIds"
       (memberSelected)="showCustomerHistory($event)"
+      (forceNext)="forceNextStepFor($event)"
     ></app-campaign-pipeline>
 
     <mat-card class="audience-card" *ngIf="view === 'classic'">
