@@ -362,7 +362,52 @@
     <aside class="side">
       <mat-card class="section summary">
         <span class="summary-avatar">{{ initials(tenant.name) }}</span>
-        <h3>{{ tenant.name }}</h3>
+        <ng-container *ngIf="!editingName; else nameEditor">
+          <div class="name-row">
+            <h3>{{ tenant.name }}</h3>
+            <button
+              mat-icon-button
+              type="button"
+              class="name-edit"
+              matTooltip="Change name"
+              aria-label="Change tenant name"
+              data-testid="edit-tenant-name"
+              (click)="startEditName()"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+          </div>
+        </ng-container>
+        <ng-template #nameEditor>
+          <div class="name-editor">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Tenant name</mat-label>
+              <input
+                matInput
+                [formControl]="nameControl"
+                maxlength="200"
+                data-testid="tenant-name-input"
+                (keydown.enter)="saveName()"
+                (keydown.escape)="cancelEditName()"
+              />
+              <mat-hint>Only the name changes. Sign-in and data stay the same.</mat-hint>
+              <mat-error>Enter a name.</mat-error>
+            </mat-form-field>
+            <div class="name-editor-actions">
+              <button mat-button type="button" (click)="cancelEditName()" [disabled]="savingName">Cancel</button>
+              <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                data-testid="save-tenant-name"
+                [disabled]="savingName || nameControl.invalid"
+                (click)="saveName()"
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </ng-template>
         <p class="muted">{{ tenant.ownerEmail || tenant.slug }}</p>
         <span class="role-chip">{{ statusLabels[tenant.status] }}</span>
 

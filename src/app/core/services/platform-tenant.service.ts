@@ -90,6 +90,11 @@ export class PlatformTenantService {
     return this.http.put<TenantProfile>(`${this.baseUrl}/${id}/timezone`, request);
   }
 
+  /** Renames a tenant. Same column the tenant's own Admin edits as Company name in Business profile. The slug stays the same. Audited. */
+  updateName(id: string, name: string): Observable<TenantProfile> {
+    return this.http.put<TenantProfile>(`${this.baseUrl}/${id}/name`, { name: name.trim() });
+  }
+
   /** Sets or clears where this tenant's notices (quota, billing, bookings...) are emailed. Empty clears it: they go to the owner's address again. Audited. */
   updateNotificationEmail(id: string, email: string | null): Observable<TenantNotificationEmail> {
     const request: UpdateTenantNotificationEmailRequest = { email: email?.trim() || null };

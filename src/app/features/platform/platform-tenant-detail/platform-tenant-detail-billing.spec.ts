@@ -88,13 +88,17 @@ describe('PlatformTenantDetailComponent billing cards', () => {
     const dialog = { open: jasmine.createSpy('open').and.returnValue({ afterClosed: () => of(true) }) };
     const notify = { success: jasmine.createSpy('success'), error: jasmine.createSpy('error'), info: jasmine.createSpy('info') };
     const tenant = { ...TENANT };
+    const tenants = {
+      getById: () => of(tenant),
+      updateName: jasmine.createSpy('updateName').and.callFake((_id: string, name: string) => of({ companyName: name })),
+    };
 
     TestBed.configureTestingModule({
       declarations: [PlatformTenantDetailComponent, TenantProviderStubComponent],
       imports: [SharedModule, NoopAnimationsModule, RouterTestingModule],
       providers: [
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => TENANT_ID } } } },
-        { provide: PlatformTenantService, useValue: { getById: () => of(tenant) } },
+        { provide: PlatformTenantService, useValue: tenants },
         { provide: PlatformBillingService, useValue: { getPlans: () => of([]) } },
         { provide: PlatformJobService, useValue: { getForTenant: () => of(null) } },
         { provide: PlatformTenantConfigService, useValue: { getWhatsAppConfig: () => of(null), getConfigOverrides: () => of([]) } },
@@ -113,7 +117,7 @@ describe('PlatformTenantDetailComponent billing cards', () => {
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     const card = (title: string) => Array.from(root.querySelectorAll('mat-card, mat-expansion-panel')).find((c) => (c.querySelector('h3, mat-panel-title')?.textContent ?? '').includes(title)) as HTMLElement;
-    return { fixture, root, refunds, dialog, notify, tenant, card };
+    return { fixture, root, refunds, dialog, notify, tenant, tenants, card };
   }
 
   const text = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -320,5 +324,25 @@ describe('PlatformTenantDetailComponent billing cards', () => {
 
     expect(balance).toBeTruthy();
     expect(parseFloat(getComputedStyle(balance).fontSize)).toBeGreaterThanOrEqual(24);
+  });
+
+  it('lets the platform admin rename the tenant from the side card', () => {
+    const { fixture, root, tenants, notify } = setup();
+
+    (root.querySelector('[data-testid=edit-tenant-name]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const input = root.querySelector('[data-testid=tenant-name-input]') as HTMLInputElement;
+    expect(input.value).toBe('Confianza IT Solutions');
+
+    input.value = '  Confianza Tech  ';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (root.querySelector('[data-testid=save-tenant-name]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(tenants.updateName).toHaveBeenCalledWith(TENANT_ID, 'Confianza Tech');
+    expect(notify.success).toHaveBeenCalledWith('Name changed to Confianza Tech.');
+    expect(root.querySelector('[data-testid=tenant-name-input]')).toBeNull();
+    expect(text(root.querySelector('.name-row h3'))).toBe('Confianza Tech');
   });
 });
