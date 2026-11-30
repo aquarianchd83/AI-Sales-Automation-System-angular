@@ -57,14 +57,8 @@
 
         <div class="stage-empty muted" *ngIf="!stage.members.length">No customers here</div>
 
-        <button
-          type="button"
-          class="lead-card"
-          *ngFor="let m of visibleMembers(stage); trackBy: trackMember"
-          [matTooltip]="statusDescription(m.status)"
-          (click)="memberSelected.emit(m)"
-        >
-          <span class="lead-name">{{ displayName(m) }}</span>
+        <div class="lead-card" *ngFor="let m of visibleMembers(stage); trackBy: trackMember">
+          <span class="lead-name" [matTooltip]="statusDescription(m.status)">{{ displayName(m) }}</span>
           <span class="muted lead-phone" *ngIf="displayName(m) !== m.phoneNumberE164">{{ m.phoneNumberE164 }}</span>
           <span class="lead-line" *ngIf="m.lastMessageSentAt">Last message {{ m.lastMessageSentAt | zonedDate: 'dd MMM yyyy, HH:mm' }}</span>
           <span class="lead-line lead-line--overdue" *ngIf="isOverdue(m)">
@@ -74,7 +68,31 @@
             Next follow-up {{ m.nextFollowUpDueAt | zonedDate: 'dd MMM yyyy, HH:mm' }}
           </span>
           <span class="lead-line muted" *ngIf="m.stoppedReason">{{ m.stoppedReason }}</span>
-        </button>
+          <div class="lead-actions">
+            <button
+              mat-icon-button
+              type="button"
+              class="lead-history"
+              matTooltip="Consent and campaign history"
+              aria-label="Consent and campaign history"
+              (click)="memberSelected.emit(m)"
+            >
+              <mat-icon>history</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              class="lead-force"
+              *ngIf="canForceMember(m)"
+              [disabled]="forcingIds.has(m.customerId)"
+              matTooltip="Send this customer their next message now"
+              aria-label="Send next step now"
+              (click)="forceNext.emit(m)"
+            >
+              <mat-icon>fast_forward</mat-icon>
+            </button>
+          </div>
+        </div>
 
         <button type="button" class="show-more" *ngIf="hiddenCount(stage) as hidden" (click)="showMore(stage)">
           Show {{ hidden }} more

@@ -163,18 +163,23 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 10px;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  padding: 10px 10px 2px;
   background: #fff;
   border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: 8px;
 
   &:hover,
-  &:focus-visible {
+  &:focus-within {
     border-color: #1e88e5;
   }
+}
+
+.lead-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
 }
 
 .lead-name {

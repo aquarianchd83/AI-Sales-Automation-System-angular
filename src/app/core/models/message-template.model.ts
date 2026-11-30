@@ -239,6 +239,41 @@ export function templateCategoryInfo(category: string): TemplateCategoryInfo | n
   return TEMPLATE_CATEGORY_INFO[category as TemplateCategory] ?? null;
 }
 
+/** TemplateSyncResultDto — POST /message-templates/sync (every template at once, Admin only). */
+export interface TemplateSyncResult {
+  pushCandidateCount: number;
+  createdCount: number;
+  updatedCount: number;
+  pushFailures: { templateId: string; whatsAppTemplateName: string; errorMessage: string }[];
+  remoteTemplateCount: number;
+  matchedCount: number;
+  statusUpdatedCount: number;
+  unmatchedRemoteTemplateNames: string[];
+}
+
+/** A "Sync all" result in plain words for a non-technical user. */
+export function describeTemplateSyncAll(result: TemplateSyncResult): { kind: 'success' | 'error'; message: string } {
+  const plural = (n: number) => `${n} template${n === 1 ? '' : 's'}`;
+  const done: string[] = [];
+  if (result.createdCount > 0) {
+    done.push(`${plural(result.createdCount)} sent to WhatsApp for review.`);
+  }
+  if (result.statusUpdatedCount > 0) {
+    done.push(`${plural(result.statusUpdatedCount)} got a new status from WhatsApp.`);
+  }
+  if (result.pushFailures.length === 0) {
+    const summary = done.length ? done.join(' ') : 'Everything was already up to date.';
+    return { kind: 'success', message: `All templates are synced with WhatsApp. ${summary}` };
+  }
+  const failures = result.pushFailures.map((f) => `• ${f.whatsAppTemplateName}: ${f.errorMessage}`);
+  return {
+    kind: 'error',
+    message:
+      `${done.length ? done.join(' ') + ' ' : ''}WhatsApp did not accept ${plural(result.pushFailures.length)}:\n` +
+      `${failures.join('\n')}\nEdit these templates to fix the problem, then click Sync on their row.`,
+  };
+}
+
 /** MessageTemplateSyncOneResultDto — POST /message-templates/{id}/sync. */
 export interface MessageTemplateSyncOneResult {
   template: MessageTemplate;

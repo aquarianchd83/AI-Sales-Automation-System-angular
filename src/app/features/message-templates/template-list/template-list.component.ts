@@ -19,6 +19,7 @@ import {
   MessageTemplate,
   TEMPLATE_RULE_GROUPS,
   WhatsAppTemplateStatus,
+  describeTemplateSyncAll,
   templateCategoryInfo,
   templateStatusChipClass,
 } from '../../../core/models/message-template.model';
@@ -74,6 +75,7 @@ export class TemplateListComponent implements OnInit, OnDestroy {
   private query: PagedQuery = { page: 1, pageSize: DEFAULT_PAGE_SIZE };
   /** Template ids with a Sync in flight, so one slow sync only disables its own row's button. */
   private readonly syncing = new Set<string>();
+  syncingAll = false;
   private readonly reload$ = new Subject<void>();
   private readonly destroy$ = new Subject<void>();
 
@@ -137,6 +139,24 @@ export class TemplateListComponent implements OnInit, OnDestroy {
   /** The create form, pre-filled from this template - how to "change" what Meta will not let you change on the original. */
   duplicate(template: MessageTemplate): void {
     this.openForm({ mode: 'duplicate', template });
+  }
+
+  /** Syncs every template with Meta at once (the same run the hourly job does). */
+  syncAll(): void {
+    this.syncingAll = true;
+    this.templates
+      .syncAll()
+      .pipe(finalize(() => (this.syncingAll = false)))
+      .subscribe({
+        next: (result) => {
+          const outcome = describeTemplateSyncAll(result);
+          this.notify[outcome.kind](outcome.message);
+          this.reload$.next();
+        },
+        error: () => {
+          // ErrorInterceptor toasts it.
+        },
+      });
   }
 
   isSyncing(template: MessageTemplate): boolean {

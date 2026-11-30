@@ -97,14 +97,34 @@ describe('CampaignPipelineComponent', () => {
     expect(fixture.componentInstance.visibleMembers(queued).length).toBe(8);
   });
 
-  it('emits the clicked customer', () => {
+  it('emits the customer whose history button was clicked', () => {
     fixture.detectChanges();
     flushPage([member(1, CampaignCustomerStatus.Pending)]);
     const selected: CampaignAudienceMember[] = [];
     fixture.componentInstance.memberSelected.subscribe((m) => selected.push(m));
 
-    (fixture.nativeElement.querySelector('.lead-card') as HTMLButtonElement).click();
+    (fixture.nativeElement.querySelector('.lead-history') as HTMLButtonElement).click();
 
     expect(selected.map((m) => m.customerId)).toEqual(['c1']);
+  });
+
+  it('offers send-next-step only to customers awaiting one, when the campaign allows it', () => {
+    fixture.componentInstance.canForceNext = true;
+    fixture.detectChanges();
+    flushPage([member(1, CampaignCustomerStatus.Pending), member(2, CampaignCustomerStatus.Completed)]);
+    const forced: CampaignAudienceMember[] = [];
+    fixture.componentInstance.forceNext.subscribe((m) => forced.push(m));
+
+    const buttons = fixture.nativeElement.querySelectorAll('.lead-force') as NodeListOf<HTMLButtonElement>;
+    expect(buttons.length).toBe(1);
+    buttons[0].click();
+    expect(forced.map((m) => m.customerId)).toEqual(['c1']);
+  });
+
+  it('hides send-next-step when the campaign does not allow it', () => {
+    fixture.detectChanges();
+    flushPage([member(1, CampaignCustomerStatus.Pending)]);
+
+    expect(fixture.nativeElement.querySelector('.lead-force')).toBeNull();
   });
 });

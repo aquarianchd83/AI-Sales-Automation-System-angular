@@ -240,20 +240,6 @@ table.mat-mdc-table {
   }
 }
 
-/* Snackbar variants used by NotificationService. The MDC snackbar keeps its label
-   inside a shadow-ish subtree, so the surface colour is set on the container. */
-.snack-success .mdc-snackbar__surface {
-  background-color: #1e7e34 !important;
-}
-
-.snack-error .mdc-snackbar__surface {
-  background-color: #b3261e !important;
-}
-
-.snack-info .mdc-snackbar__surface {
-  background-color: #37474f !important;
-}
-
 /* Opt-in status chips */
 .status-chip {
   display: inline-block;
