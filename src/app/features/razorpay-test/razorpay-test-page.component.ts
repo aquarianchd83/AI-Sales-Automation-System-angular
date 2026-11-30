@@ -20,6 +20,7 @@ import {
 import { NotificationService } from '../../core/services/notification.service';
 import { RazorpayCheckoutService } from '../../core/services/razorpay-checkout.service';
 import { RazorpayTestService } from '../../core/services/razorpay-test.service';
+import { PlatformModeStore } from '../../core/services/platform-mode.store';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 
 /** One line of the live log of the current payment. */
@@ -63,7 +64,19 @@ export class RazorpayTestPageComponent implements OnInit, OnDestroy {
   /** Refund amount for the selected order, in rupees; blank refunds what is left. */
   readonly refundAmount = new FormControl<number | null>(null, [Validators.min(0.01)]);
 
-  settings: RazorpaySettings | null = null;
+  private current: RazorpaySettings | null = null;
+
+  /** Every assignment also tells the menu which mode is active, so its TEST / LIVE chip changes the moment the mode does. */
+  get settings(): RazorpaySettings | null {
+    return this.current;
+  }
+
+  set settings(value: RazorpaySettings | null) {
+    this.current = value;
+    if (value) {
+      this.modeStore.setRazorpay(value.activeMode ?? value.mode);
+    }
+  }
   orders: RazorpayOrder[] = [];
   events: RazorpayWebhookEvent[] = [];
   loading = true;
@@ -90,7 +103,8 @@ export class RazorpayTestPageComponent implements OnInit, OnDestroy {
     private readonly api: RazorpayTestService,
     private readonly checkout: RazorpayCheckoutService,
     private readonly notify: NotificationService,
-    private readonly dialog: MatDialog
+    private readonly dialog: MatDialog,
+    private readonly modeStore: PlatformModeStore
   ) {}
 
   readonly modes: RazorpayMode[] = ['test', 'live'];

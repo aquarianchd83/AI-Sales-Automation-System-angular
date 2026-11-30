@@ -9,6 +9,7 @@ import { SettingCategory, SettingItem } from '../../../core/models/settings.mode
 import { SettingsService } from '../../../core/services/settings.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { PlatformWhatsAppSettingsService } from '../../../core/services/platform-whatsapp-settings.service';
+import { PlatformModeStore } from '../../../core/services/platform-mode.store';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 
 /**
@@ -85,7 +86,8 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
     private readonly settings: PlatformWhatsAppSettingsService,
     private readonly systemSettings: SettingsService,
     private readonly notify: NotificationService,
-    private readonly dialog: MatDialog
+    private readonly dialog: MatDialog,
+    private readonly modeStore: PlatformModeStore
   ) {}
 
   ngOnInit(): void {
@@ -206,6 +208,7 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
 
   /** Takes in new server state without touching what is typed in the form. */
   private applyKeepingEdits(settings: PlatformWhatsAppSettings): void {
+    this.modeStore.setWhatsApp(settings.activeMode ?? 'test');
     if (this.form.pristine) {
       this.apply(settings);
     } else {
@@ -418,6 +421,7 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
   }
 
   private apply(settings: PlatformWhatsAppSettings): void {
+    this.modeStore.setWhatsApp(settings.activeMode ?? 'test');
     const first = this.current === null;
     this.current = settings;
     if (first) {

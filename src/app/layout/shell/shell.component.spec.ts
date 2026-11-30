@@ -21,6 +21,7 @@ import { TenantProfileService } from '../../core/services/tenant-profile.service
 import { SharedModule } from '../../shared/shared.module';
 import { EntitlementsStore } from '../../core/services/entitlements.store';
 import { PlatformFeature } from '../../core/models/wallet.model';
+import { PlatformModeStore } from '../../core/services/platform-mode.store';
 import { ShellComponent } from './shell.component';
 
 describe('ShellComponent sidenav', () => {
@@ -584,5 +585,24 @@ describe('ShellComponent sidenav', () => {
     const root = render(['Admin']);
 
     expect(root.querySelector('[data-testid="nav-approve-/follow-ups"]')?.textContent?.trim()).toBe('2 to approve');
+  });
+
+  it('shows a TEST or LIVE chip beside Platform WhatsApp and Razorpay for a platform admin, and follows a mode change', () => {
+    const fixture = createFixture(['PlatformSuperAdmin']);
+    const store = TestBed.inject(PlatformModeStore);
+    const chip = (route: string) => (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="nav-mode-${route}"]`);
+
+    expect(chip('/platform/whatsapp-settings')).toBeNull();
+
+    store.setWhatsApp('test');
+    store.setRazorpay('live');
+    fixture.detectChanges();
+    expect(chip('/platform/whatsapp-settings')?.textContent?.trim()).toBe('TEST');
+    expect(chip('/platform/razorpay-test')?.textContent?.trim()).toBe('LIVE');
+    expect(chip('/platform/razorpay-test')?.classList).toContain('nav-mode-chip--live');
+
+    store.setWhatsApp('live');
+    fixture.detectChanges();
+    expect(chip('/platform/whatsapp-settings')?.textContent?.trim()).toBe('LIVE');
   });
 });

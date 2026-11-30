@@ -7,6 +7,7 @@ import { filter, finalize, map, shareReplay, switchMap, takeUntil } from 'rxjs/o
 
 import { AuthService } from '../../core/services/auth.service';
 import { LeadFollowUpService } from '../../core/services/lead-follow-up.service';
+import { PlatformMode, PlatformModeStore } from '../../core/services/platform-mode.store';
 import { AppRole, REPORT_ROLES, User } from '../../core/models/user.model';
 import { Announcement, PLATFORM_ADMIN_ROLES, PlatformNotification, platformNotificationRoute } from '../../core/models/platform.model';
 import { AccountRecoveryService } from '../../core/services/account-recovery.service';
@@ -55,6 +56,8 @@ interface NavItem {
   quotaKey?: string;
   /** Shows "N to approve" beside the entry while the AI has follow-up suggestions waiting for a person. */
   approveChip?: boolean;
+  /** Shows "TEST" or "LIVE" beside the entry: the mode its settings are in (PlatformModeStore). */
+  modeChip?: 'whatsApp' | 'razorpay';
 }
 
 /** A labelled group of nav items. `label` null renders the items with no heading. */
@@ -258,7 +261,7 @@ export class ShellComponent implements OnInit, OnDestroy {
       // The platform's own WhatsApp: the number tenant notices are sent from, the template behind each notice, and the images they show.
       label: 'WhatsApp Notices',
       items: [
-        { label: 'Platform WhatsApp', icon: 'chat', route: '/platform/whatsapp-settings', roles: [] },
+        { label: 'Platform WhatsApp', icon: 'chat', route: '/platform/whatsapp-settings', roles: [], modeChip: 'whatsApp' },
         { label: 'WhatsApp Provider', icon: 'swap_horiz', route: '/platform/whatsapp-provider', roles: [] },
         { label: 'Notice Templates', icon: 'description', route: '/platform/notice-templates', roles: [] },
         { label: 'Notice Media', icon: 'perm_media', route: '/platform/notice-media', roles: [] },
@@ -287,7 +290,7 @@ export class ShellComponent implements OnInit, OnDestroy {
         { label: 'Features', icon: 'toggle_on', route: '/platform/features', roles: [] },
         { label: 'Integrations', icon: 'hub', route: '/platform/integration-settings', roles: [] },
         { label: 'Simulator Dummy Data', icon: 'dataset', route: '/platform/simulator-data', roles: [] },
-        { label: 'Razorpay', icon: 'science', route: '/platform/razorpay-test', roles: [] },
+        { label: 'Razorpay', icon: 'science', route: '/platform/razorpay-test', roles: [], modeChip: 'razorpay' },
         { label: 'Meta Ads', icon: 'ads_click', route: '/settings/meta-ads', roles: [] },
       ],
     },
@@ -379,6 +382,13 @@ export class ShellComponent implements OnInit, OnDestroy {
   followUpsToApprove = 0;
 
   /** "2 to approve", for the entry that asks for it, only while something is waiting. */
+  /** Test / Live mode the platform's WhatsApp number or Razorpay keys are in, for the chip beside their entries. */
+  modes: { whatsApp: PlatformMode | null; razorpay: PlatformMode | null } = { whatsApp: null, razorpay: null };
+
+  modeChip(item: NavItem): PlatformMode | null {
+    return item.modeChip ? this.modes[item.modeChip] : null;
+  }
+
   approveChip(item: NavItem): string | null {
     return item.approveChip && this.followUpsToApprove > 0 ? `${this.followUpsToApprove} to approve` : null;
   }
@@ -687,6 +697,12 @@ export class ShellComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.updateHeading(this.router.url);
     this.refreshFollowUpsToApprove();
+    if (this.isPlatformSuperAdmin) {
+      const modeStore = this.injector.get(PlatformModeStore);
+      modeStore.whatsApp$.pipe(takeUntil(this.destroy$)).subscribe((m) => (this.modes = { ...this.modes, whatsApp: m }));
+      modeStore.razorpay$.pipe(takeUntil(this.destroy$)).subscribe((m) => (this.modes = { ...this.modes, razorpay: m }));
+      modeStore.load();
+    }
     if (!this.isPlatformSuperAdmin) {
       // Approving or dismissing a suggestion changes the count, so it is read again straight away rather than on the next page change.
       this.injector.get(LeadFollowUpService).changed$?.pipe(takeUntil(this.destroy$)).subscribe(() => this.refreshFollowUpsToApprove());
