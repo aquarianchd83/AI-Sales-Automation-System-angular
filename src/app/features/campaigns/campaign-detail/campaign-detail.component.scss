@@ -194,6 +194,23 @@ dd {
   font-size: 12px;
 }
 
+.view-switch .spacer {
+  flex: 1 1 auto;
+}
+
+.view-switch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+// Selected view tab: dark green fill with white text, so the active view is obvious.
+.view-switch .mat-button-toggle-checked {
+  background-color: #166534;
+  color: #ffffff;
+}
+
 .end-note {
   margin-top: 4px;
   font-size: 12px;

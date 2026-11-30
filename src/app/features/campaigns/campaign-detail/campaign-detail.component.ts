@@ -367,6 +367,8 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
         if (changed) {
           this.reload();
           this.reloadAudience$.next();
+          // The pipeline view has no audience list, so refresh progress/delivery for it to show the new members.
+          this.refreshProgress();
         }
       });
   }

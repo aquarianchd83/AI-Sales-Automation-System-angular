@@ -125,6 +125,31 @@
       <span class="muted view-switch-note" *ngIf="view === 'pipeline'">
         Preview: the audience list and progress counts are hidden here and unchanged in Classic view.
       </span>
+      <ng-container *ngIf="view === 'pipeline'">
+        <span class="spacer"></span>
+        <div class="view-switch-actions">
+          <button
+            mat-stroked-button
+            type="button"
+            *ngIf="canForceNext"
+            [disabled]="isForcingAll"
+            matTooltip="Send everyone still Pending or awaiting a follow-up their next message right now, without waiting for its delay"
+            (click)="forceNextStepForAll()"
+          >
+            <mat-icon>fast_forward</mat-icon>
+            {{ isForcingAll ? 'Sending…' : 'Send next step now' }}
+          </button>
+          <button
+            mat-button
+            type="button"
+            [disabled]="!canSetAudienceNow"
+            (click)="setAudience()"
+          >
+            <mat-icon>group_add</mat-icon>
+            Add audience
+          </button>
+        </div>
+      </ng-container>
     </div>
 
     <app-campaign-pipeline
