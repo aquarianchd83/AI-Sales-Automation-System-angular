@@ -1,13 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { finalize } from 'rxjs/operators';
 
 import { DeliveryTestResult } from '../../../core/models/platform.model';
-import { PlatformWhatsAppSettings, UpdatePlatformWhatsAppSettingsRequest } from '../../../core/models/platform-whatsapp.model';
+import { PlatformWhatsAppSettings, PlatformWhatsAppSlot, UpdatePlatformWhatsAppSettingsRequest, WhatsAppMode } from '../../../core/models/platform-whatsapp.model';
 import { SettingCategory, SettingItem } from '../../../core/models/settings.model';
 import { SettingsService } from '../../../core/services/settings.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { PlatformWhatsAppSettingsService } from '../../../core/services/platform-whatsapp-settings.service';
+import { PlatformModeStore } from '../../../core/services/platform-mode.store';
+import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 
 /**
  * The Platform Admin Console's WhatsApp page: the number the PLATFORM sends tenant notices from (plan expiring, credits running out) -
@@ -64,6 +67,10 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
   readonly testTo = this.fb.control('', [Validators.pattern(/^\s*\+[0-9 ()-]{8,20}\s*$/)]);
 
   current: PlatformWhatsAppSettings | null = null;
+  readonly modes: WhatsAppMode[] = ['test', 'live'];
+  /** Which mode's number the form below is showing and saving. Starts on the active mode. */
+  editingMode: WhatsAppMode = 'test';
+  savingMode = false;
   loading = true;
   loadFailed = false;
   saving = false;
@@ -78,7 +85,9 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
     private readonly fb: NonNullableFormBuilder,
     private readonly settings: PlatformWhatsAppSettingsService,
     private readonly systemSettings: SettingsService,
-    private readonly notify: NotificationService
+    private readonly notify: NotificationService,
+    private readonly dialog: MatDialog,
+    private readonly modeStore: PlatformModeStore
   ) {}
 
   ngOnInit(): void {
@@ -90,9 +99,121 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
     });
   }
 
+  get activeMode(): WhatsAppMode {
+    return this.current?.activeMode ?? 'test';
+  }
+
+  slot(mode: WhatsAppMode): PlatformWhatsAppSlot | undefined {
+    const c = this.current;
+    const saved = mode === 'live' ? c?.live : c?.test;
+    if (saved || !c) {
+      return saved;
+    }
+    // An older server answers without the two saved numbers: what it sends is the one number there is.
+    return mode !== this.activeMode
+      ? undefined
+      : {
+          mode,
+          phoneNumberId: c.phoneNumberId,
+          whatsAppBusinessAccountId: c.whatsAppBusinessAccountId,
+          displayPhoneNumber: c.displayPhoneNumber ?? '',
+          hasAccessToken: c.hasAccessToken,
+          accessTokenHint: c.accessTokenHint,
+          hasAppSecret: !!c.hasAppSecret,
+          appSecretHint: c.appSecretHint ?? null,
+          isSaved: !!c.phoneNumberId && c.hasAccessToken,
+        };
+  }
+
+  /** The saved number the form is showing. */
+  get editingSlot(): PlatformWhatsAppSlot | undefined {
+    return this.slot(this.editingMode);
+  }
+
   /** The last four characters of the stored token, never the value. */
   get storedTokenHint(): string | null {
-    return this.current?.hasAccessToken ? this.current.accessTokenHint ?? 'set' : null;
+    const slot = this.editingSlot;
+    return slot?.hasAccessToken ? slot.accessTokenHint ?? 'set' : null;
+  }
+
+  /** Why a mode cannot be made active yet, or null. */
+  modeBlocker(mode: WhatsAppMode): string | null {
+    return this.slot(mode)?.isSaved ? null : `Save the ${this.label(mode)} phone number id and access token first.`;
+  }
+
+  label(mode: WhatsAppMode): string {
+    return mode === 'live' ? 'Live' : 'Test';
+  }
+
+  /** Opens the other mode's number in the form. Unsaved typing is never thrown away silently. */
+  selectEditing(mode: WhatsAppMode): void {
+    if (mode === this.editingMode) {
+      return;
+    }
+    if (!this.form.pristine) {
+      this.notify.error(`Save or discard your changes to the ${this.label(this.editingMode)} number first, then open the ${this.label(mode)} one.`);
+      return;
+    }
+    this.editingMode = mode;
+    this.verifyResult = null;
+    this.testResult = null;
+    if (this.current) {
+      this.apply(this.current);
+    }
+  }
+
+  chooseActiveMode(mode: WhatsAppMode): void {
+    if (this.savingMode || mode === this.activeMode || this.modeBlocker(mode)) {
+      return;
+    }
+    if (mode === 'test') {
+      this.applyActiveMode(mode);
+      return;
+    }
+    const data: ConfirmDialogData = {
+      title: 'Switch to Live mode?',
+      message:
+        'The platform will now send tenant notices from the Live WhatsApp number, so real tenants get real messages. ' +
+        'Your Test number stays saved and can be switched back to any time.',
+      confirmLabel: 'Switch to Live',
+      destructive: true,
+    };
+    this.dialog
+      .open(ConfirmDialogComponent, { data, width: '460px' })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          this.applyActiveMode(mode);
+        }
+      });
+  }
+
+  private applyActiveMode(mode: WhatsAppMode): void {
+    this.savingMode = true;
+    this.settings
+      .setActiveMode(mode)
+      .pipe(finalize(() => (this.savingMode = false)))
+      .subscribe({
+        next: (settings) => {
+          this.notify.success(`Now sending from the ${this.label(mode)} number. Your other number is unchanged.`);
+          this.verifyResult = null;
+          this.testResult = null;
+          this.applyKeepingEdits(settings);
+        },
+        error: () => {
+          // ErrorInterceptor toasts it.
+        },
+      });
+  }
+
+  /** Takes in new server state without touching what is typed in the form. */
+  private applyKeepingEdits(settings: PlatformWhatsAppSettings): void {
+    this.modeStore.setWhatsApp(settings.activeMode ?? 'test');
+    if (this.form.pristine) {
+      this.apply(settings);
+    } else {
+      this.current = settings;
+    }
   }
 
   load(): void {
@@ -209,8 +330,9 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
     }
 
     const request = this.buildRequest();
-    const hasToken = request.accessToken === null ? !!this.current?.hasAccessToken : request.accessToken !== '';
-    if (request.enabled && (!request.phoneNumberId || !hasToken)) {
+    const hasToken = request.accessToken === null ? !!this.editingSlot?.hasAccessToken : request.accessToken !== '';
+    // The server checks the other mode too; this is only the quick message for the number being edited.
+    if (request.enabled && this.editingMode === this.activeMode && (!request.phoneNumberId || !hasToken)) {
       this.notify.error('Enter the phone number id and the access token before turning the platform WhatsApp number on.');
       return;
     }
@@ -294,16 +416,23 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
       appSecret: raw.removeAppSecret ? '' : raw.appSecret.trim() || null,
       apiVersion: raw.apiVersion.trim(),
       apiBaseUrl: raw.apiBaseUrl.trim(),
+      mode: this.editingMode,
     };
   }
 
   private apply(settings: PlatformWhatsAppSettings): void {
+    this.modeStore.setWhatsApp(settings.activeMode ?? 'test');
+    const first = this.current === null;
     this.current = settings;
+    if (first) {
+      this.editingMode = this.activeMode;
+    }
+    const slot = this.editingSlot;
     this.form.reset({
       enabled: settings.enabled,
-      phoneNumberId: settings.phoneNumberId,
-      displayPhoneNumber: settings.displayPhoneNumber ?? '',
-      whatsAppBusinessAccountId: settings.whatsAppBusinessAccountId,
+      phoneNumberId: slot?.phoneNumberId ?? settings.phoneNumberId,
+      displayPhoneNumber: slot?.displayPhoneNumber ?? settings.displayPhoneNumber ?? '',
+      whatsAppBusinessAccountId: slot?.whatsAppBusinessAccountId ?? settings.whatsAppBusinessAccountId,
       accessToken: '',
       removeAccessToken: false,
       appSecret: '',

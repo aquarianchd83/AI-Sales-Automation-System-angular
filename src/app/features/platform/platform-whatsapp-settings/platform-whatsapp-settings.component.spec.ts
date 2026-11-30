@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 
-import { PlatformWhatsAppSettings } from '../../../core/models/platform-whatsapp.model';
+import { PlatformWhatsAppSettings, PlatformWhatsAppSlot } from '../../../core/models/platform-whatsapp.model';
 import { SettingItem } from '../../../core/models/settings.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import { PlatformWhatsAppSettingsService } from '../../../core/services/platform-whatsapp-settings.service';
@@ -31,7 +31,7 @@ describe('PlatformWhatsAppSettingsComponent', () => {
     ({ key, isSecret: false, hasValue: false, value: '', ...over } as SettingItem);
 
   const create = (settings: PlatformWhatsAppSettings, appItems: SettingItem[] = []) => {
-    service = jasmine.createSpyObj('PlatformWhatsAppSettingsService', ['get', 'save', 'test']);
+    service = jasmine.createSpyObj('PlatformWhatsAppSettingsService', ['get', 'save', 'test', 'setActiveMode']);
     service.get.and.returnValue(of(settings));
     service.save.and.callFake(() => of(settings));
     notify = jasmine.createSpyObj('NotificationService', ['success', 'error', 'info']);
@@ -177,5 +177,65 @@ describe('PlatformWhatsAppSettingsComponent', () => {
     fixture.detectChanges();
     expect(service.test.calls.mostRecent().args[0]).toBe('+919876543210');
     expect(text()).toContain("Sent Meta's sample message");
+  });
+
+  const slot = (mode: 'test' | 'live', over: Partial<PlatformWhatsAppSlot> = {}): PlatformWhatsAppSlot => ({
+    mode,
+    phoneNumberId: '',
+    whatsAppBusinessAccountId: '',
+    displayPhoneNumber: '',
+    hasAccessToken: false,
+    accessTokenHint: null,
+    hasAppSecret: false,
+    appSecretHint: null,
+    isSaved: false,
+    ...over,
+  });
+
+  it('shows a saved chip per mode and edits one mode without touching the other', () => {
+    const test = slot('test', { phoneNumberId: '111111111', hasAccessToken: true, accessTokenHint: '••••1111', isSaved: true });
+    const live = slot('live', { phoneNumberId: '222222222', hasAccessToken: true, accessTokenHint: '••••2222', isSaved: true });
+    const { component, text } = create(stored({ activeMode: 'test', test, live, phoneNumberId: '111111111' }));
+
+    expect(text()).toContain('Saved · 111111111');
+    expect(text()).toContain('Saved · 222222222');
+
+    component.selectEditing('live');
+    expect(component.form.controls.phoneNumberId.value).toBe('222222222');
+    expect(component.storedTokenHint).toBe('••••2222');
+
+    component.form.controls.phoneNumberId.setValue('333333333');
+    component.form.markAsDirty();
+    component.save();
+    expect(service.save).toHaveBeenCalledWith(jasmine.objectContaining({ mode: 'live', phoneNumberId: '333333333', accessToken: null }));
+  });
+
+  it('refuses to switch the edited number while changes are unsaved', () => {
+    const test = slot('test', { phoneNumberId: '111111111', hasAccessToken: true, isSaved: true });
+    const { component } = create(stored({ activeMode: 'test', test, live: slot('live') }));
+
+    component.form.controls.phoneNumberId.setValue('999999999');
+    component.form.markAsDirty();
+    component.selectEditing('live');
+
+    expect(component.editingMode).toBe('test');
+    expect(notify.error).toHaveBeenCalled();
+  });
+
+  it('cannot make a mode active until its number is saved, and switches to Test without asking', () => {
+    const test = slot('test', { phoneNumberId: '111111111', hasAccessToken: true, isSaved: true });
+    const live = slot('live', { phoneNumberId: '222222222', hasAccessToken: true, isSaved: true });
+    const { component } = create(stored({ activeMode: 'live', test, live, phoneNumberId: '222222222' }));
+    service.setActiveMode.and.returnValue(of(stored({ activeMode: 'test', test, live, phoneNumberId: '111111111' })));
+
+    component.chooseActiveMode('test');
+    expect(service.setActiveMode).toHaveBeenCalledWith('test');
+    expect(component.activeMode).toBe('test');
+
+    TestBed.resetTestingModule();
+    const empty = create(stored({ activeMode: 'test', test, live: slot('live') }));
+    expect(empty.component.modeBlocker('live')).toContain('Save the Live phone number id');
+    empty.component.chooseActiveMode('live');
+    expect(service.setActiveMode).not.toHaveBeenCalled();
   });
 });

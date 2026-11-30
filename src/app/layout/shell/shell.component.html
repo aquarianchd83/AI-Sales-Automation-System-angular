@@ -49,6 +49,13 @@
                   <mat-icon class="nav-lock" aria-hidden="true">lock</mat-icon>
                 </ng-container>
                 <span class="nav-approve-chip" *ngIf="approveChip(item) as approve" [attr.data-testid]="'nav-approve-' + item.route">{{ approve }}</span>
+                <span
+                  class="nav-mode-chip"
+                  [class.nav-mode-chip--live]="mode === 'live'"
+                  *ngIf="modeChip(item) as mode"
+                  [attr.data-testid]="'nav-mode-' + item.route"
+                  >{{ mode === 'live' ? 'LIVE' : 'TEST' }}</span
+                >
                 <span class="nav-trial-chip" *ngIf="trialChip(item) as chip" [attr.data-testid]="'nav-trial-' + item.route">{{ chip }}</span>
               </a>
               </ng-container>

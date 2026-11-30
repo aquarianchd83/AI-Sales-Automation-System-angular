@@ -54,11 +54,11 @@
         <mat-icon class="tile__icon">{{ current?.isConfigured ? 'notifications_active' : 'notifications_off' }}</mat-icon>
         <div class="tile__body">
           <span class="tile__label">Platform · Notices to tenants</span>
-          <strong *ngIf="current?.isConfigured">Tenant notices can be sent on WhatsApp</strong>
-          <strong *ngIf="!current?.isConfigured && current?.hasAccessToken && !current?.enabled">
+          <strong *ngIf="current?.isConfigured">Tenant notices can be sent on WhatsApp ({{ label(activeMode) }} number)</strong>
+          <strong *ngIf="!current?.isConfigured && slot(activeMode)?.hasAccessToken && !current?.enabled">
             The platform WhatsApp number is switched off - notices go by email and in-app only
           </strong>
-          <strong *ngIf="!current?.isConfigured && !(current?.hasAccessToken && !current?.enabled)">
+          <strong *ngIf="!current?.isConfigured && !(slot(activeMode)?.hasAccessToken && !current?.enabled)">
             No platform WhatsApp number is set up - notices go by email and in-app only
           </strong>
           <p class="muted" *ngIf="current?.isConfigured && !current?.canManageTemplates">
@@ -126,6 +126,57 @@
         <mat-slide-toggle class="card-head__toggle" formControlName="enabled" color="primary">Send notices on WhatsApp</mat-slide-toggle>
       </header>
 
+      <h3 class="section-label" id="wa-mode-label">Which number sends the notices?</h3>
+      <div class="mode-cards" role="tablist" aria-labelledby="wa-mode-label">
+        <div
+          class="mode-card"
+          *ngFor="let m of modes"
+          [class.mode-card--editing]="editingMode === m"
+          [class.mode-card--active]="activeMode === m"
+          [class.mode-card--live]="m === 'live'"
+        >
+          <button
+            type="button"
+            class="mode-card__main"
+            role="tab"
+            [attr.aria-selected]="editingMode === m"
+            [attr.data-edit]="m"
+            (click)="selectEditing(m)"
+          >
+            <span class="mode-card__icon"><mat-icon>{{ m === 'live' ? 'bolt' : 'science' }}</mat-icon></span>
+            <span class="mode-card__text">
+              <strong>{{ label(m) }} number</strong>
+              <ng-container *ngIf="slot(m) as k">
+                <span class="mode-card__status" [class.mode-card__status--ok]="k.isSaved" [attr.data-slot]="m">
+                  <mat-icon>{{ k.isSaved ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                  {{ k.isSaved ? 'Saved · ' + k.phoneNumberId : 'Not saved yet' }}
+                </span>
+              </ng-container>
+            </span>
+            <span class="mode-card__badge" *ngIf="activeMode === m" [attr.data-active]="m">In use</span>
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            class="mode-card__use"
+            *ngIf="activeMode !== m"
+            [attr.data-mode]="m"
+            [disabled]="savingMode || !!modeBlocker(m)"
+            [matTooltip]="modeBlocker(m) ?? ''"
+            (click)="chooseActiveMode(m)"
+          >
+            Use this number for notices
+          </button>
+        </div>
+      </div>
+      <p class="muted small mode-note">
+        Test and Live numbers are saved separately - switching never changes the other one.
+        <ng-container *ngIf="editingMode !== activeMode">
+          You are editing the {{ label(editingMode) }} number; saving it does not switch modes.
+        </ng-container>
+      </p>
+
+      <h3 class="section-label">{{ label(editingMode) }} number details</h3>
       <div class="field-grid">
         <mat-form-field class="field">
           <mat-label>Phone number id</mat-label>
@@ -148,24 +199,25 @@
           <mat-error>Enter the numeric id (digits only).</mat-error>
         </mat-form-field>
 
+
+        <mat-form-field class="field">
+          <mat-label>App secret (for tenant replies)</mat-label>
+          <input matInput type="password" autocomplete="new-password" formControlName="appSecret" [readonly]="form.controls.removeAppSecret.value" />
+          <mat-hint>
+            Proves tenant replies on Tenant Conversations really came from Meta.
+            {{ editingSlot?.hasAppSecret ? 'Stored: ' + (editingSlot?.appSecretHint || 'set') + ' - leave blank to keep.' : 'Empty uses the shared Meta app secret below.' }}
+          </mat-hint>
+        </mat-form-field>
+
         <mat-form-field class="field field--wide">
           <mat-label>Access token</mat-label>
           <input matInput type="password" autocomplete="new-password" formControlName="accessToken" [readonly]="form.controls.removeAccessToken.value" />
           <mat-hint>{{ storedTokenHint ? 'Stored: ' + storedTokenHint + ' - leave blank to keep' : 'None stored' }}</mat-hint>
         </mat-form-field>
-
-        <mat-form-field class="field field--wide">
-          <mat-label>App secret (for tenant replies)</mat-label>
-          <input matInput type="password" autocomplete="new-password" formControlName="appSecret" [readonly]="form.controls.removeAppSecret.value" />
-          <mat-hint>
-            Proves tenant replies on Tenant Conversations really came from Meta.
-            {{ current?.hasAppSecret ? 'Stored: ' + (current?.appSecretHint || 'set') + ' - leave blank to keep.' : 'Empty uses the shared Meta app secret below.' }}
-          </mat-hint>
-        </mat-form-field>
       </div>
 
-      <mat-checkbox formControlName="removeAccessToken" *ngIf="current?.hasAccessToken">Remove the stored access token</mat-checkbox>
-      <mat-checkbox formControlName="removeAppSecret" *ngIf="current?.hasAppSecret">Remove the stored app secret (use the shared Meta app secret)</mat-checkbox>
+      <mat-checkbox formControlName="removeAccessToken" *ngIf="editingSlot?.hasAccessToken">Remove the stored access token</mat-checkbox>
+      <mat-checkbox formControlName="removeAppSecret" *ngIf="editingSlot?.hasAppSecret">Remove the stored app secret (use the shared Meta app secret)</mat-checkbox>
     </mat-card>
 
     <!-- 3. Advanced -->
