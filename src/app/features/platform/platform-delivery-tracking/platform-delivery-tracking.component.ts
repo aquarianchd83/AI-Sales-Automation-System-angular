@@ -62,6 +62,8 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
   private pageIndex = 1;
   private pageSize = 50;
   private readonly reload$ = new Subject<void>();
+  private readonly summaryQuery$ = new Subject<DeliveryTrackingQuery>();
+  private readonly campaignsFor$ = new Subject<string>();
   private readonly destroy$ = new Subject<void>();
 
   constructor(
@@ -74,16 +76,30 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
       .getPaged({ page: 1, pageSize: 200 })
       .pipe(catchError(() => of(null)), takeUntil(this.destroy$))
       .subscribe((result) => (this.tenants = result?.items ?? []));
-    this.loadCampaigns();
 
     this.searchControl.valueChanges.pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(() => this.filtersChanged());
+
+    // switchMap drops an older summary/campaign response when a newer request starts, so cards and options never show stale data.
+    this.summaryQuery$
+      .pipe(
+        switchMap((query) => this.tracking.summary(query).pipe(catchError(() => of(null)))),
+        takeUntil(this.destroy$),
+      )
+      .subscribe((s) => (this.summary = s));
+    this.campaignsFor$
+      .pipe(
+        switchMap((tenantId) => this.tracking.campaigns(tenantId || undefined).pipe(catchError(() => of([])))),
+        takeUntil(this.destroy$),
+      )
+      .subscribe((c) => (this.campaigns = c));
+    this.loadCampaigns();
 
     this.reload$
       .pipe(
         switchMap(() => {
           this.loading = true;
           const query = this.buildQuery();
-          this.tracking.summary(query).pipe(catchError(() => of(null)), takeUntil(this.destroy$)).subscribe((s) => (this.summary = s));
+          this.summaryQuery$.next(query);
           return this.tracking.list(query).pipe(
             catchError(() => of<DeliveryTrackingPage>({ items: [], total: 0, page: 1, pageSize: this.pageSize })),
             finalize(() => (this.loading = false)),
@@ -146,10 +162,7 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
   }
 
   private loadCampaigns(): void {
-    this.tracking
-      .campaigns(this.tenantId || undefined)
-      .pipe(catchError(() => of([])), takeUntil(this.destroy$))
-      .subscribe((c) => (this.campaigns = c));
+    this.campaignsFor$.next(this.tenantId);
   }
 
   private buildQuery(): DeliveryTrackingQuery {
