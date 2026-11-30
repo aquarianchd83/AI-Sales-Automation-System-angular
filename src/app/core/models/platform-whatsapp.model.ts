@@ -16,6 +16,27 @@ export interface PlatformWhatsAppSettings {
   appSecretHint?: string | null;
   /** The number itself (+91...), for the "message us first" link on Tenant Conversations. Verify fills it in. */
   displayPhoneNumber?: string;
+  /** Which saved number the platform sends from. The fields above describe that one. */
+  activeMode?: WhatsAppMode;
+  /** Both saved numbers. Secrets only as "stored?" plus the last four characters. */
+  test?: PlatformWhatsAppSlot;
+  live?: PlatformWhatsAppSlot;
+}
+
+export type WhatsAppMode = 'test' | 'live';
+
+/** One mode's saved number. */
+export interface PlatformWhatsAppSlot {
+  mode: WhatsAppMode;
+  phoneNumberId: string;
+  whatsAppBusinessAccountId: string;
+  displayPhoneNumber: string;
+  hasAccessToken: boolean;
+  accessTokenHint: string | null;
+  hasAppSecret: boolean;
+  appSecretHint: string | null;
+  /** Phone number id and access token saved - enough to send from this mode. */
+  isSaved: boolean;
 }
 
 /** accessToken: null keeps the stored one, '' clears it, anything else replaces it. */
@@ -30,6 +51,8 @@ export interface UpdatePlatformWhatsAppSettingsRequest {
   appSecret?: string | null;
   /** null keeps the stored one. */
   displayPhoneNumber?: string | null;
+  /** Whose number this is. Omitted means the active mode. Only that mode's saved values change. */
+  mode?: WhatsAppMode;
 }
 
 export type PlatformTemplateStatus = 'Pending' | 'Approved' | 'Rejected';

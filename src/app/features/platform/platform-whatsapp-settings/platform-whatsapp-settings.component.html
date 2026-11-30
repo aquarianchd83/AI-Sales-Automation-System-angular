@@ -54,11 +54,11 @@
         <mat-icon class="tile__icon">{{ current?.isConfigured ? 'notifications_active' : 'notifications_off' }}</mat-icon>
         <div class="tile__body">
           <span class="tile__label">Platform · Notices to tenants</span>
-          <strong *ngIf="current?.isConfigured">Tenant notices can be sent on WhatsApp</strong>
-          <strong *ngIf="!current?.isConfigured && current?.hasAccessToken && !current?.enabled">
+          <strong *ngIf="current?.isConfigured">Tenant notices can be sent on WhatsApp ({{ label(activeMode) }} number)</strong>
+          <strong *ngIf="!current?.isConfigured && slot(activeMode)?.hasAccessToken && !current?.enabled">
             The platform WhatsApp number is switched off - notices go by email and in-app only
           </strong>
-          <strong *ngIf="!current?.isConfigured && !(current?.hasAccessToken && !current?.enabled)">
+          <strong *ngIf="!current?.isConfigured && !(slot(activeMode)?.hasAccessToken && !current?.enabled)">
             No platform WhatsApp number is set up - notices go by email and in-app only
           </strong>
           <p class="muted" *ngIf="current?.isConfigured && !current?.canManageTemplates">
@@ -126,6 +126,61 @@
         <mat-slide-toggle class="card-head__toggle" formControlName="enabled" color="primary">Send notices on WhatsApp</mat-slide-toggle>
       </header>
 
+      <section class="active-mode" aria-labelledby="wa-active-mode-label">
+        <div class="active-mode__label" id="wa-active-mode-label">
+          Active mode
+          <span class="mode" [class.mode--live]="activeMode === 'live'" id="wa-active-mode-chip">{{ activeMode }} mode active</span>
+        </div>
+        <div class="muted small">
+          Notices to tenants are sent from the number of the active mode. Test and Live numbers are saved separately - switching never changes the other one.
+        </div>
+        <div class="seg" role="radiogroup" aria-labelledby="wa-active-mode-label">
+          <button
+            type="button"
+            *ngFor="let m of modes"
+            class="seg__option"
+            [class.seg__option--on]="activeMode === m"
+            [class.seg__option--live]="m === 'live'"
+            role="radio"
+            [attr.aria-checked]="activeMode === m"
+            [attr.data-mode]="m"
+            [disabled]="savingMode || (activeMode !== m && !!modeBlocker(m))"
+            [matTooltip]="activeMode !== m ? modeBlocker(m) ?? '' : ''"
+            (click)="chooseActiveMode(m)"
+          >
+            <mat-icon>{{ m === 'live' ? 'bolt' : 'science' }}</mat-icon>
+            {{ label(m) }}
+          </button>
+        </div>
+        <div class="slot-status">
+          <span class="slot" *ngFor="let m of modes" [attr.data-slot]="m">
+            <ng-container *ngIf="slot(m) as k">
+              <mat-icon [class.ok]="k.isSaved" [class.no]="!k.isSaved">{{ k.isSaved ? 'check_circle' : 'error_outline' }}</mat-icon>
+              {{ label(m) }} number {{ k.isSaved ? 'saved (' + k.phoneNumberId + ')' : 'not saved' }}
+            </ng-container>
+          </span>
+        </div>
+      </section>
+
+      <div class="edit-tabs" role="tablist" aria-label="Which number to edit">
+        <button
+          type="button"
+          *ngFor="let m of modes"
+          role="tab"
+          class="edit-tabs__tab"
+          [class.edit-tabs__tab--on]="editingMode === m"
+          [attr.aria-selected]="editingMode === m"
+          [attr.data-edit]="m"
+          (click)="selectEditing(m)"
+        >
+          {{ label(m) }} number
+          <span class="tab-badge" *ngIf="activeMode === m">active</span>
+        </button>
+      </div>
+      <p class="muted small edit-note" *ngIf="editingMode !== activeMode" role="note">
+        You are editing the {{ label(editingMode) }} number. Saving it does not switch modes - use Active mode above when you are ready.
+      </p>
+
       <div class="field-grid">
         <mat-form-field class="field">
           <mat-label>Phone number id</mat-label>
@@ -159,13 +214,13 @@
           <input matInput type="password" autocomplete="new-password" formControlName="appSecret" [readonly]="form.controls.removeAppSecret.value" />
           <mat-hint>
             Proves tenant replies on Tenant Conversations really came from Meta.
-            {{ current?.hasAppSecret ? 'Stored: ' + (current?.appSecretHint || 'set') + ' - leave blank to keep.' : 'Empty uses the shared Meta app secret below.' }}
+            {{ editingSlot?.hasAppSecret ? 'Stored: ' + (editingSlot?.appSecretHint || 'set') + ' - leave blank to keep.' : 'Empty uses the shared Meta app secret below.' }}
           </mat-hint>
         </mat-form-field>
       </div>
 
-      <mat-checkbox formControlName="removeAccessToken" *ngIf="current?.hasAccessToken">Remove the stored access token</mat-checkbox>
-      <mat-checkbox formControlName="removeAppSecret" *ngIf="current?.hasAppSecret">Remove the stored app secret (use the shared Meta app secret)</mat-checkbox>
+      <mat-checkbox formControlName="removeAccessToken" *ngIf="editingSlot?.hasAccessToken">Remove the stored access token</mat-checkbox>
+      <mat-checkbox formControlName="removeAppSecret" *ngIf="editingSlot?.hasAppSecret">Remove the stored app secret (use the shared Meta app secret)</mat-checkbox>
     </mat-card>
 
     <!-- 3. Advanced -->

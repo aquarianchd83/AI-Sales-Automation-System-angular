@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { DeliveryTestResult } from '../models/platform.model';
-import { PlatformWhatsAppSettings, UpdatePlatformWhatsAppSettingsRequest } from '../models/platform-whatsapp.model';
+import { PlatformWhatsAppSettings, UpdatePlatformWhatsAppSettingsRequest, WhatsAppMode } from '../models/platform-whatsapp.model';
 
 @Injectable({ providedIn: 'root' })
 export class PlatformWhatsAppSettingsService {
@@ -19,6 +19,11 @@ export class PlatformWhatsAppSettingsService {
   /** Takes effect on the next request, no restart. accessToken: null keeps, '' clears, text replaces. */
   save(request: UpdatePlatformWhatsAppSettingsRequest): Observable<PlatformWhatsAppSettings> {
     return this.http.put<PlatformWhatsAppSettings>(this.baseUrl, request);
+  }
+
+  /** Switches between the Test and Live number. Both saved numbers stay exactly as they are. */
+  setActiveMode(mode: WhatsAppMode): Observable<PlatformWhatsAppSettings> {
+    return this.http.put<PlatformWhatsAppSettings>(`${this.baseUrl}/mode`, { mode });
   }
 
   /** Asks Meta about the SAVED number, token and Business Account id without sending any message. Always answers 200. */

@@ -278,3 +278,162 @@ mat-checkbox {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+// ---- Test / Live mode ----------------------------------------------------------------------------------------------------
+
+.mode {
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  background: #e3f4e6;
+  color: #1b5e20;
+
+  &--live {
+    background: #fdeaea;
+    color: #8c1d18;
+  }
+}
+
+.active-mode {
+  margin: 12px 0 8px;
+  padding: 12px;
+  border: 1px solid $line;
+  border-radius: 8px;
+
+  &__label {
+    font-weight: 600;
+  }
+}
+
+.small {
+  font-size: 12px;
+}
+
+.seg {
+  display: flex;
+  margin: 10px 0 8px;
+  border: 1px solid rgba(0, 0, 0, 0.24);
+  border-radius: 6px;
+  overflow: hidden;
+
+  &__option {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 500;
+    color: inherit;
+    cursor: pointer;
+
+    & + & {
+      border-left: 1px solid rgba(0, 0, 0, 0.24);
+    }
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #3f51b5;
+      outline-offset: -2px;
+    }
+
+    &--on {
+      background: #3f51b5;
+      color: #fff;
+      opacity: 1 !important;
+    }
+
+    &--on#{&}--live {
+      background: #c62828;
+    }
+  }
+}
+
+.slot-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #f3f4f6;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+
+  mat-icon {
+    flex: none;
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .ok {
+    color: $ok;
+  }
+
+  .no {
+    color: $warn;
+  }
+}
+
+.edit-tabs {
+  display: flex;
+  margin: 12px 0 8px;
+  border-bottom: 1px solid $line;
+
+  &__tab {
+    flex: 1;
+    min-height: 44px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    font: inherit;
+    font-weight: 500;
+    color: inherit;
+    cursor: pointer;
+
+    &--on {
+      color: #00796b;
+      border-bottom-color: #00796b;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #3f51b5;
+      outline-offset: -2px;
+    }
+  }
+}
+
+.tab-badge {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  background: #3f51b5;
+  color: #fff;
+}
+
+.edit-note {
+  margin: 0 0 12px;
+}
