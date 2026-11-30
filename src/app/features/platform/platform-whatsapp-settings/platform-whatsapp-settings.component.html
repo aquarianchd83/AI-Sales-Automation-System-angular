@@ -126,61 +126,57 @@
         <mat-slide-toggle class="card-head__toggle" formControlName="enabled" color="primary">Send notices on WhatsApp</mat-slide-toggle>
       </header>
 
-      <section class="active-mode" aria-labelledby="wa-active-mode-label">
-        <div class="active-mode__label" id="wa-active-mode-label">
-          Active mode
-          <span class="mode" [class.mode--live]="activeMode === 'live'" id="wa-active-mode-chip">{{ activeMode }} mode active</span>
-        </div>
-        <div class="muted small">
-          Notices to tenants are sent from the number of the active mode. Test and Live numbers are saved separately - switching never changes the other one.
-        </div>
-        <div class="seg" role="radiogroup" aria-labelledby="wa-active-mode-label">
+      <h3 class="section-label" id="wa-mode-label">Which number sends the notices?</h3>
+      <div class="mode-cards" role="tablist" aria-labelledby="wa-mode-label">
+        <div
+          class="mode-card"
+          *ngFor="let m of modes"
+          [class.mode-card--editing]="editingMode === m"
+          [class.mode-card--active]="activeMode === m"
+          [class.mode-card--live]="m === 'live'"
+        >
           <button
             type="button"
-            *ngFor="let m of modes"
-            class="seg__option"
-            [class.seg__option--on]="activeMode === m"
-            [class.seg__option--live]="m === 'live'"
-            role="radio"
-            [attr.aria-checked]="activeMode === m"
+            class="mode-card__main"
+            role="tab"
+            [attr.aria-selected]="editingMode === m"
+            [attr.data-edit]="m"
+            (click)="selectEditing(m)"
+          >
+            <span class="mode-card__icon"><mat-icon>{{ m === 'live' ? 'bolt' : 'science' }}</mat-icon></span>
+            <span class="mode-card__text">
+              <strong>{{ label(m) }} number</strong>
+              <ng-container *ngIf="slot(m) as k">
+                <span class="mode-card__status" [class.mode-card__status--ok]="k.isSaved" [attr.data-slot]="m">
+                  <mat-icon>{{ k.isSaved ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                  {{ k.isSaved ? 'Saved · ' + k.phoneNumberId : 'Not saved yet' }}
+                </span>
+              </ng-container>
+            </span>
+            <span class="mode-card__badge" *ngIf="activeMode === m" [attr.data-active]="m">In use</span>
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            class="mode-card__use"
+            *ngIf="activeMode !== m"
             [attr.data-mode]="m"
-            [disabled]="savingMode || (activeMode !== m && !!modeBlocker(m))"
-            [matTooltip]="activeMode !== m ? modeBlocker(m) ?? '' : ''"
+            [disabled]="savingMode || !!modeBlocker(m)"
+            [matTooltip]="modeBlocker(m) ?? ''"
             (click)="chooseActiveMode(m)"
           >
-            <mat-icon>{{ m === 'live' ? 'bolt' : 'science' }}</mat-icon>
-            {{ label(m) }}
+            Use this number for notices
           </button>
         </div>
-        <div class="slot-status">
-          <span class="slot" *ngFor="let m of modes" [attr.data-slot]="m">
-            <ng-container *ngIf="slot(m) as k">
-              <mat-icon [class.ok]="k.isSaved" [class.no]="!k.isSaved">{{ k.isSaved ? 'check_circle' : 'error_outline' }}</mat-icon>
-              {{ label(m) }} number {{ k.isSaved ? 'saved (' + k.phoneNumberId + ')' : 'not saved' }}
-            </ng-container>
-          </span>
-        </div>
-      </section>
-
-      <div class="edit-tabs" role="tablist" aria-label="Which number to edit">
-        <button
-          type="button"
-          *ngFor="let m of modes"
-          role="tab"
-          class="edit-tabs__tab"
-          [class.edit-tabs__tab--on]="editingMode === m"
-          [attr.aria-selected]="editingMode === m"
-          [attr.data-edit]="m"
-          (click)="selectEditing(m)"
-        >
-          {{ label(m) }} number
-          <span class="tab-badge" *ngIf="activeMode === m">active</span>
-        </button>
       </div>
-      <p class="muted small edit-note" *ngIf="editingMode !== activeMode" role="note">
-        You are editing the {{ label(editingMode) }} number. Saving it does not switch modes - use Active mode above when you are ready.
+      <p class="muted small mode-note">
+        Test and Live numbers are saved separately - switching never changes the other one.
+        <ng-container *ngIf="editingMode !== activeMode">
+          You are editing the {{ label(editingMode) }} number; saving it does not switch modes.
+        </ng-container>
       </p>
 
+      <h3 class="section-label">{{ label(editingMode) }} number details</h3>
       <div class="field-grid">
         <mat-form-field class="field">
           <mat-label>Phone number id</mat-label>
@@ -203,19 +199,20 @@
           <mat-error>Enter the numeric id (digits only).</mat-error>
         </mat-form-field>
 
-        <mat-form-field class="field field--wide">
-          <mat-label>Access token</mat-label>
-          <input matInput type="password" autocomplete="new-password" formControlName="accessToken" [readonly]="form.controls.removeAccessToken.value" />
-          <mat-hint>{{ storedTokenHint ? 'Stored: ' + storedTokenHint + ' - leave blank to keep' : 'None stored' }}</mat-hint>
-        </mat-form-field>
 
-        <mat-form-field class="field field--wide">
+        <mat-form-field class="field">
           <mat-label>App secret (for tenant replies)</mat-label>
           <input matInput type="password" autocomplete="new-password" formControlName="appSecret" [readonly]="form.controls.removeAppSecret.value" />
           <mat-hint>
             Proves tenant replies on Tenant Conversations really came from Meta.
             {{ editingSlot?.hasAppSecret ? 'Stored: ' + (editingSlot?.appSecretHint || 'set') + ' - leave blank to keep.' : 'Empty uses the shared Meta app secret below.' }}
           </mat-hint>
+        </mat-form-field>
+
+        <mat-form-field class="field field--wide">
+          <mat-label>Access token</mat-label>
+          <input matInput type="password" autocomplete="new-password" formControlName="accessToken" [readonly]="form.controls.removeAccessToken.value" />
+          <mat-hint>{{ storedTokenHint ? 'Stored: ' + storedTokenHint + ' - leave blank to keep' : 'None stored' }}</mat-hint>
         </mat-form-field>
       </div>
 

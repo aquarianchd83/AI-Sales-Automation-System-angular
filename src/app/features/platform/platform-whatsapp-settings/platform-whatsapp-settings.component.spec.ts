@@ -197,8 +197,8 @@ describe('PlatformWhatsAppSettingsComponent', () => {
     const live = slot('live', { phoneNumberId: '222222222', hasAccessToken: true, accessTokenHint: '••••2222', isSaved: true });
     const { component, text } = create(stored({ activeMode: 'test', test, live, phoneNumberId: '111111111' }));
 
-    expect(text()).toContain('Test number saved (111111111)');
-    expect(text()).toContain('Live number saved (222222222)');
+    expect(text()).toContain('Saved · 111111111');
+    expect(text()).toContain('Saved · 222222222');
 
     component.selectEditing('live');
     expect(component.form.controls.phoneNumberId.value).toBe('222222222');
