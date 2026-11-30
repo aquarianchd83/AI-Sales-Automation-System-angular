@@ -322,6 +322,7 @@ describe('ShellComponent sidenav', () => {
       'campaignAnnouncements',
       'forward_to_inboxTenant Notifications',
       'forumTenant Conversations',
+      'mark_chat_readDelivery Tracking',
       'menu_bookKnowledge Base', // platform knowledge: stays
       'quizStudio Questionnaires',
       'movieVideo Requests',

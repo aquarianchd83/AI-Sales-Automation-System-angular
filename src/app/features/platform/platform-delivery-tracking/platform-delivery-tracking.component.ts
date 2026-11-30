@@ -1,0 +1,180 @@
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormControl } from '@angular/forms';
+import { PageEvent } from '@angular/material/paginator';
+import { Subject, of } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, finalize, switchMap, takeUntil } from 'rxjs/operators';
+
+import {
+  DeliveryTrackingCampaignOption,
+  DeliveryTrackingPage,
+  DeliveryTrackingQuery,
+  DeliveryTrackingRow,
+  DeliveryTrackingSummary,
+} from '../../../core/models/platform-delivery-tracking.model';
+import { PlatformTenantListItem } from '../../../core/models/platform.model';
+import { PlatformDeliveryTrackingService } from '../../../core/services/platform-delivery-tracking.service';
+import { PlatformTenantService } from '../../../core/services/platform-tenant.service';
+
+interface StatusChip {
+  label: string;
+  cls: string;
+}
+
+/** Platform admin: which campaign WhatsApp messages went out, whether they reached the customer, and if not why and where they are stuck. */
+@Component({
+  selector: 'app-platform-delivery-tracking',
+  templateUrl: './platform-delivery-tracking.component.html',
+  styleUrls: ['./platform-delivery-tracking.component.scss'],
+})
+export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
+  readonly displayedColumns = ['time', 'campaign', 'customer', 'message', 'status', 'why'];
+  readonly statusOptions = [
+    { value: '', label: 'All' },
+    { value: 'notdelivered', label: 'Not delivered (all kinds)' },
+    { value: 'failed', label: 'Failed' },
+    { value: 'sent', label: 'Sent, no receipt yet' },
+    { value: 'queued', label: 'Waiting to be sent' },
+    { value: 'notsent', label: 'Never sent (customers waiting)' },
+    { value: 'delivered', label: 'Delivered' },
+    { value: 'read', label: 'Read' },
+  ];
+  readonly rangeOptions = [
+    { value: 1, label: 'Last 24 hours' },
+    { value: 7, label: 'Last 7 days' },
+    { value: 30, label: 'Last 30 days' },
+    { value: 0, label: 'All time' },
+  ];
+  readonly pageSizeOptions = [25, 50, 100];
+
+  readonly searchControl = new FormControl<string>('', { nonNullable: true });
+  tenants: PlatformTenantListItem[] = [];
+  campaigns: DeliveryTrackingCampaignOption[] = [];
+  tenantId = '';
+  campaignId = '';
+  status = '';
+  rangeDays = 7;
+
+  page: DeliveryTrackingPage = { items: [], total: 0, page: 1, pageSize: 50 };
+  summary: DeliveryTrackingSummary | null = null;
+  loading = true;
+  expanded: DeliveryTrackingRow | null = null;
+
+  private pageIndex = 1;
+  private pageSize = 50;
+  private readonly reload$ = new Subject<void>();
+  private readonly summaryQuery$ = new Subject<DeliveryTrackingQuery>();
+  private readonly campaignsFor$ = new Subject<string>();
+  private readonly destroy$ = new Subject<void>();
+
+  constructor(
+    private readonly tracking: PlatformDeliveryTrackingService,
+    private readonly tenantService: PlatformTenantService,
+  ) {}
+
+  ngOnInit(): void {
+    this.tenantService
+      .getPaged({ page: 1, pageSize: 200 })
+      .pipe(catchError(() => of(null)), takeUntil(this.destroy$))
+      .subscribe((result) => (this.tenants = result?.items ?? []));
+
+    this.searchControl.valueChanges.pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(() => this.filtersChanged());
+
+    // switchMap drops an older summary/campaign response when a newer request starts, so cards and options never show stale data.
+    this.summaryQuery$
+      .pipe(
+        switchMap((query) => this.tracking.summary(query).pipe(catchError(() => of(null)))),
+        takeUntil(this.destroy$),
+      )
+      .subscribe((s) => (this.summary = s));
+    this.campaignsFor$
+      .pipe(
+        switchMap((tenantId) => this.tracking.campaigns(tenantId || undefined).pipe(catchError(() => of([])))),
+        takeUntil(this.destroy$),
+      )
+      .subscribe((c) => (this.campaigns = c));
+    this.loadCampaigns();
+
+    this.reload$
+      .pipe(
+        switchMap(() => {
+          this.loading = true;
+          const query = this.buildQuery();
+          this.summaryQuery$.next(query);
+          return this.tracking.list(query).pipe(
+            catchError(() => of<DeliveryTrackingPage>({ items: [], total: 0, page: 1, pageSize: this.pageSize })),
+            finalize(() => (this.loading = false)),
+          );
+        }),
+        takeUntil(this.destroy$),
+      )
+      .subscribe((page) => (this.page = page));
+    this.reload$.next();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  onTenantChanged(): void {
+    this.campaignId = '';
+    this.loadCampaigns();
+    this.filtersChanged();
+  }
+
+  filtersChanged(): void {
+    this.pageIndex = 1;
+    this.expanded = null;
+    this.reload$.next();
+  }
+
+  onPage(event: PageEvent): void {
+    this.pageIndex = event.pageIndex + 1;
+    this.pageSize = event.pageSize;
+    this.reload$.next();
+  }
+
+  /** Clicking a summary card shows just those messages. */
+  showOnly(status: string): void {
+    this.status = status;
+    this.filtersChanged();
+  }
+
+  toggle(row: DeliveryTrackingRow): void {
+    this.expanded = this.expanded?.id === row.id ? null : row;
+  }
+
+  chip(row: DeliveryTrackingRow): StatusChip {
+    switch (row.status) {
+      case 'Read':
+        return { label: 'Read', cls: 'read' };
+      case 'Delivered':
+        return { label: 'Delivered', cls: 'delivered' };
+      case 'Sent':
+        return { label: 'Sent', cls: 'sent' };
+      case 'Queued':
+        return { label: 'Waiting', cls: 'queued' };
+      case 'Failed':
+        return { label: 'Failed', cls: 'failed' };
+      default:
+        return { label: 'Not sent', cls: 'notsent' };
+    }
+  }
+
+  private loadCampaigns(): void {
+    this.campaignsFor$.next(this.tenantId);
+  }
+
+  private buildQuery(): DeliveryTrackingQuery {
+    const from = this.rangeDays > 0 ? new Date(Date.now() - this.rangeDays * 86_400_000).toISOString() : undefined;
+    return {
+      tenantId: this.tenantId || undefined,
+      campaignId: this.campaignId || undefined,
+      status: this.status || undefined,
+      from,
+      search: this.searchControl.value || undefined,
+      page: this.pageIndex,
+      pageSize: this.pageSize,
+    };
+  }
+}
