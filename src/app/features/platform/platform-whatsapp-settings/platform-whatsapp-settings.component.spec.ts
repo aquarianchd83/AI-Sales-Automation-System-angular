@@ -69,51 +69,108 @@ describe('PlatformWhatsAppSettingsComponent', () => {
     expect(create(stored({ isConfigured: false, enabled: false, canManageTemplates: false })).text()).toContain('switched off');
   });
 
-  it('names what is still missing for tenants to use Connect with Meta', () => {
-    const { component, text } = create(stored(), [
-      item('WhatsApp:AppId', { value: '123' }),
-      item('WhatsApp:AppSecret', { isSecret: true, hasValue: true }),
-    ]);
+  const metaSlot = (mode: 'test' | 'live', over: Partial<PlatformWhatsAppSlot> = {}): PlatformWhatsAppSlot => ({
+    mode,
+    phoneNumberId: '',
+    whatsAppBusinessAccountId: '',
+    displayPhoneNumber: '',
+    hasAccessToken: false,
+    accessTokenHint: null,
+    hasAppSecret: false,
+    appSecretHint: null,
+    isSaved: false,
+    metaAppId: '',
+    hasMetaAppSecret: false,
+    metaAppSecretHint: null,
+    embeddedSignupConfigId: '',
+    hasWebhookVerifyToken: false,
+    webhookVerifyTokenHint: null,
+    isMetaAppSaved: false,
+    ...over,
+  });
+
+  it('names what is still missing in the Meta app of the mode in use for tenants to use Connect with Meta', () => {
+    const test = metaSlot('test', { metaAppId: '123456', hasMetaAppSecret: true });
+    const { component, text } = create(stored({ activeMode: 'test', test, live: metaSlot('live') }));
 
     expect(component.signupMissing).toEqual(['Embedded Signup config id']);
     expect(text()).toContain('switched off for tenants');
     expect(text()).toContain('Embedded Signup config id');
   });
 
-  it('says Connect with Meta is available once app id, secret and config id are all saved', () => {
-    const { component, text } = create(stored(), [
-      item('WhatsApp:AppId', { value: '123' }),
-      item('WhatsApp:AppSecret', { isSecret: true, hasValue: true }),
-      item('WhatsApp:EmbeddedSignupConfigId', { value: '456' }),
-    ]);
+  it('says Connect with Meta is available once app id, secret and config id are all saved in the mode in use', () => {
+    const test = metaSlot('test', { metaAppId: '123456', hasMetaAppSecret: true, embeddedSignupConfigId: '456789', isMetaAppSaved: true });
+    const { component, text } = create(stored({ activeMode: 'test', test, live: metaSlot('live') }));
 
     expect(component.signupMissing).toEqual([]);
     expect(text()).toContain('is available to tenants');
   });
 
-  it('can be switched off for tenants even when every value is saved, and saves the switch as "false"', () => {
-    const { component, text } = create(stored(), [
-      item('WhatsApp:AppId', { value: '123' }),
-      item('WhatsApp:AppSecret', { isSecret: true, hasValue: true }),
-      item('WhatsApp:EmbeddedSignupConfigId', { value: '456' }),
-      item('WhatsApp:EmbeddedSignupEnabled', { value: 'false' }),
-    ]);
+  it('judges Connect with Meta by the mode in use, not by the other mode', () => {
+    const test = metaSlot('test', { metaAppId: '123456', hasMetaAppSecret: true, embeddedSignupConfigId: '456789', isMetaAppSaved: true });
+    const { component } = create(stored({ activeMode: 'live', test, live: metaSlot('live') }));
 
     expect(component.signupAvailable).toBeFalse();
-    expect(component.appForm.controls.embeddedSignupEnabled.value).toBeFalse();
+    expect(component.signupMissing).toEqual(['App id', 'App secret', 'Embedded Signup config id']);
+  });
+
+  it('can be switched off for tenants even when every value is saved, and saves the switch with the mode', () => {
+    const test = metaSlot('test', { metaAppId: '123456', hasMetaAppSecret: true, embeddedSignupConfigId: '456789', isMetaAppSaved: true, phoneNumberId: '111111111', hasAccessToken: true, isSaved: true });
+    const { component, text } = create(stored({ activeMode: 'test', test, live: metaSlot('live'), embeddedSignupEnabled: false }));
+
+    expect(component.signupAvailable).toBeFalse();
+    expect(component.form.controls.embeddedSignupEnabled.value).toBeFalse();
     expect(text()).toContain('switched off for tenants');
     expect(text()).toContain('Turned off with the switch');
+
+    component.form.markAsDirty();
+    component.save();
+    expect(service.save.calls.mostRecent().args[0].embeddedSignupEnabled).toBeFalse();
   });
 
   it('treats a missing switch value as on', () => {
-    const { component } = create(stored(), [
-      item('WhatsApp:AppId', { value: '123' }),
-      item('WhatsApp:AppSecret', { isSecret: true, hasValue: true }),
-      item('WhatsApp:EmbeddedSignupConfigId', { value: '456' }),
-    ]);
+    const test = metaSlot('test', { metaAppId: '123456', hasMetaAppSecret: true, embeddedSignupConfigId: '456789', isMetaAppSaved: true });
+    const { component } = create(stored({ activeMode: 'test', test, live: metaSlot('live') }));
 
     expect(component.signupSwitchedOn).toBeTrue();
     expect(component.signupAvailable).toBeTrue();
+  });
+
+  it('edits each mode\'s Meta app on its own and keeps stored secrets when their fields are blank', () => {
+    const test = metaSlot('test', { metaAppId: '111111', hasMetaAppSecret: true, metaAppSecretHint: '••••aaaa', embeddedSignupConfigId: '555555', isMetaAppSaved: true });
+    const live = metaSlot('live', { metaAppId: '222222', hasMetaAppSecret: true, metaAppSecretHint: '••••bbbb', embeddedSignupConfigId: '666666', isMetaAppSaved: true });
+    const { component, text } = create(stored({ activeMode: 'test', test, live }));
+
+    expect(text()).toContain('Meta app saved · 111111');
+    expect(text()).toContain('Meta app saved · 222222');
+
+    component.selectEditing('live');
+    expect(component.form.controls.metaAppId.value).toBe('222222');
+    expect(component.form.controls.embeddedSignupConfigId.value).toBe('666666');
+    expect(component.form.controls.metaAppSecret.value).toBe('');
+    expect(component.storedMetaSecretHint).toBe('••••bbbb');
+
+    component.form.controls.metaAppId.setValue('777777');
+    component.form.markAsDirty();
+    component.save();
+    expect(service.save).toHaveBeenCalledWith(
+      jasmine.objectContaining({ mode: 'live', metaAppId: '777777', metaAppSecret: null, webhookVerifyToken: null, embeddedSignupConfigId: '666666' })
+    );
+  });
+
+  it('will not save an app id that cannot be right', () => {
+    const { component } = create(stored());
+    component.form.patchValue({ metaAppId: 'my-app' });
+    component.form.markAsDirty();
+    component.save();
+    expect(service.save).not.toHaveBeenCalled();
+  });
+
+  it('shows the one webhook address for both apps', () => {
+    const { component, text } = create(stored());
+
+    expect(component.webhookUrl).toMatch(/\/webhooks\/whatsapp$/);
+    expect(text()).toContain('/webhooks/whatsapp');
   });
 
   it('asks for the business account id when templates cannot be managed yet', () => {
@@ -197,8 +254,8 @@ describe('PlatformWhatsAppSettingsComponent', () => {
     const live = slot('live', { phoneNumberId: '222222222', hasAccessToken: true, accessTokenHint: '••••2222', isSaved: true });
     const { component, text } = create(stored({ activeMode: 'test', test, live, phoneNumberId: '111111111' }));
 
-    expect(text()).toContain('Saved · 111111111');
-    expect(text()).toContain('Saved · 222222222');
+    expect(text()).toContain('Number saved · 111111111');
+    expect(text()).toContain('Number saved · 222222222');
 
     component.selectEditing('live');
     expect(component.form.controls.phoneNumberId.value).toBe('222222222');

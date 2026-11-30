@@ -21,6 +21,8 @@ export interface PlatformWhatsAppSettings {
   /** Both saved numbers. Secrets only as "stored?" plus the last four characters. */
   test?: PlatformWhatsAppSlot;
   live?: PlatformWhatsAppSlot;
+  /** The one "Connect with Meta" switch for both modes. On unless saved as off. */
+  embeddedSignupEnabled?: boolean;
 }
 
 export type WhatsAppMode = 'test' | 'live';
@@ -37,6 +39,15 @@ export interface PlatformWhatsAppSlot {
   appSecretHint: string | null;
   /** Phone number id and access token saved - enough to send from this mode. */
   isSaved: boolean;
+  /** This mode's Meta app. The secret and verify token only come back as "stored?" plus the last four characters. */
+  metaAppId?: string;
+  hasMetaAppSecret?: boolean;
+  metaAppSecretHint?: string | null;
+  embeddedSignupConfigId?: string;
+  hasWebhookVerifyToken?: boolean;
+  webhookVerifyTokenHint?: string | null;
+  /** App id, app secret and config id saved - enough for tenants to use "Connect with Meta" through this mode's app. */
+  isMetaAppSaved?: boolean;
 }
 
 /** accessToken: null keeps the stored one, '' clears it, anything else replaces it. */
@@ -53,6 +64,13 @@ export interface UpdatePlatformWhatsAppSettingsRequest {
   displayPhoneNumber?: string | null;
   /** Whose number this is. Omitted means the active mode. Only that mode's saved values change. */
   mode?: WhatsAppMode;
+  /** This mode's Meta app. null keeps what is saved; for the two secrets '' clears them. */
+  metaAppId?: string | null;
+  metaAppSecret?: string | null;
+  embeddedSignupConfigId?: string | null;
+  webhookVerifyToken?: string | null;
+  /** The one "Connect with Meta" switch for both modes. null keeps it. */
+  embeddedSignupEnabled?: boolean | null;
 }
 
 export type PlatformTemplateStatus = 'Pending' | 'Approved' | 'Rejected';

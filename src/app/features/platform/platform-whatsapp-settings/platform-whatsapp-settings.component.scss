@@ -402,3 +402,42 @@ mat-checkbox {
 .mode-note {
   margin: 10px 0 20px;
 }
+
+.webhook-box {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px dashed rgba(0, 0, 0, 0.25);
+  border-radius: 10px;
+  background: rgba(13, 148, 136, 0.04);
+
+  > mat-icon {
+    flex: none;
+    color: #0d9488;
+  }
+
+  > div {
+    min-width: 0;
+  }
+
+  p {
+    margin: 4px 0 8px;
+  }
+
+  &__url {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    code {
+      min-width: 0;
+      padding: 4px 8px;
+      border: 1px solid $line;
+      border-radius: 6px;
+      background: #fff;
+      overflow-wrap: anywhere;
+    }
+  }
+}
