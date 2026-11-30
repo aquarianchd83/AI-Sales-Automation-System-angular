@@ -28,6 +28,7 @@ import { PlatformKnowledgeComponent } from './platform-knowledge/platform-knowle
 import { PlatformKnowledgeDeprecateDialogComponent } from './platform-knowledge-deprecate-dialog/platform-knowledge-deprecate-dialog.component';
 import { PlatformKnowledgeFormDialogComponent } from './platform-knowledge-form-dialog/platform-knowledge-form-dialog.component';
 import { PlatformLogsComponent } from './platform-logs/platform-logs.component';
+import { PlatformDeliveryTrackingComponent } from './platform-delivery-tracking/platform-delivery-tracking.component';
 import { PlatformConversationsComponent } from './platform-conversations/platform-conversations.component';
 import { CountryPriceEditorComponent } from './country-price-editor/country-price-editor.component';
 import { PlatformConfigurationComponent } from './platform-configuration/platform-configuration.component';
@@ -126,6 +127,7 @@ const routes: Routes = [
       // What tenants were told, by mode (in-app, email, WhatsApp) and delivery status.
       { path: 'tenant-notifications', component: PlatformTenantNotificationsComponent },
       { path: 'conversations', component: PlatformConversationsComponent },
+      { path: 'delivery-tracking', component: PlatformDeliveryTrackingComponent },
     ],
   },
 ];
@@ -159,6 +161,7 @@ const routes: Routes = [
     PlatformTenantPaymentsComponent,
     PlatformTenantNotificationsComponent,
     PlatformConversationsComponent,
+    PlatformDeliveryTrackingComponent,
     PlatformConfigurationComponent,
     PlatformRefundListComponent,
     PlatformRefundReviewDialogComponent,

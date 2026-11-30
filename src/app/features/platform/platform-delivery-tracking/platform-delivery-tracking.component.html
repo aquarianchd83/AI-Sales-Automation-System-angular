@@ -1,0 +1,106 @@
+<div class="page">
+  <p class="intro">
+    Yahan dikhta hai ki campaign ke WhatsApp messages kaun se gaye, customer tak pahunche ya nahi, aur na pahunche to kyun aur kahan atke.
+  </p>
+
+  <mat-card class="filters">
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Tenant</mat-label>
+      <mat-select [(ngModel)]="tenantId" (selectionChange)="onTenantChanged()">
+        <mat-option value="">All tenants</mat-option>
+        <mat-option *ngFor="let t of tenants" [value]="t.id">{{ t.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Campaign</mat-label>
+      <mat-select [(ngModel)]="campaignId" (selectionChange)="filtersChanged()">
+        <mat-option value="">All campaigns</mat-option>
+        <mat-option *ngFor="let c of campaigns" [value]="c.id">{{ c.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Status</mat-label>
+      <mat-select [(ngModel)]="status" (selectionChange)="filtersChanged()">
+        <mat-option *ngFor="let s of statusOptions" [value]="s.value">{{ s.label }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Time</mat-label>
+      <mat-select [(ngModel)]="rangeDays" (selectionChange)="filtersChanged()">
+        <mat-option *ngFor="let r of rangeOptions" [value]="r.value">{{ r.label }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field class="search" subscriptSizing="dynamic">
+      <mat-label>Customer name or phone</mat-label>
+      <input matInput [formControl]="searchControl" />
+      <mat-icon matPrefix>search</mat-icon>
+    </mat-form-field>
+  </mat-card>
+
+  <div class="cards" *ngIf="summary as s">
+    <button type="button" class="card total" (click)="showOnly('')"><b>{{ s.total }}</b><span>Total messages</span></button>
+    <button type="button" class="card queued" (click)="showOnly('queued')"><b>{{ s.queued }}</b><span>Waiting to be sent</span></button>
+    <button type="button" class="card sent" (click)="showOnly('sent')"><b>{{ s.sentNoReceipt }}</b><span>Sent, receipt nahi aayi</span></button>
+    <button type="button" class="card delivered" (click)="showOnly('delivered')"><b>{{ s.delivered }}</b><span>Delivered</span></button>
+    <button type="button" class="card read" (click)="showOnly('read')"><b>{{ s.read }}</b><span>Read</span></button>
+    <button type="button" class="card failed" (click)="showOnly('failed')"><b>{{ s.failed }}</b><span>Failed</span></button>
+    <button type="button" class="card notsent" (click)="showOnly('notsent')"><b>{{ s.notSentYet }}</b><span>Customers, message gaya hi nahi</span></button>
+  </div>
+
+  <mat-card class="table-card">
+    <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+    <div class="table-scroll">
+      <table mat-table [dataSource]="page.items">
+        <ng-container matColumnDef="time">
+          <th mat-header-cell *matHeaderCellDef>Time</th>
+          <td mat-cell *matCellDef="let r">{{ r.createdAtUtc | zonedDate: 'short' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="campaign">
+          <th mat-header-cell *matHeaderCellDef>Tenant / Campaign</th>
+          <td mat-cell *matCellDef="let r">
+            <a [routerLink]="['/platform/tenants', r.tenantId]"><b>{{ r.tenantName }}</b></a><br />
+            <span class="muted">{{ r.campaignName || '—' }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="customer">
+          <th mat-header-cell *matHeaderCellDef>Customer</th>
+          <td mat-cell *matCellDef="let r">{{ r.customerName }}<br /><span class="muted">{{ r.maskedPhone }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="message">
+          <th mat-header-cell *matHeaderCellDef>Message</th>
+          <td mat-cell *matCellDef="let r">
+            <span *ngIf="r.stepNumber !== null">Step {{ r.stepNumber }}</span>
+            <span class="muted" *ngIf="r.templateName"> · {{ r.templateName }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let r"><span class="chip" [ngClass]="chip(r).cls">{{ chip(r).label }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="why">
+          <th mat-header-cell *matHeaderCellDef>Kyun nahi pahuncha / Kahan atka</th>
+          <td mat-cell *matCellDef="let r">
+            <ng-container *ngIf="r.reason; else ok">
+              <div class="why">{{ r.reason }}</div>
+              <div class="where">📍 {{ r.where }}</div>
+              <div class="raw" *ngIf="expanded?.id === r.id">
+                <div *ngIf="r.rawReason">WhatsApp ka asli jawab: {{ r.rawReason }}</div>
+                <div>Koshish: {{ r.attemptCount }} · Bheja: {{ r.sentAtUtc ? (r.sentAtUtc | zonedDate: 'short') : '—' }}</div>
+              </div>
+            </ng-container>
+            <ng-template #ok>
+              <span class="muted">{{ r.readAtUtc ? 'Read ' + (r.readAtUtc | zonedDate: 'short') : r.deliveredAtUtc ? 'Delivered ' + (r.deliveredAtUtc | zonedDate: 'short') : '—' }}</span>
+            </ng-template>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" (click)="toggle(row)" class="clickable"></tr>
+      </table>
+    </div>
+    <div class="empty" *ngIf="!loading && page.items.length === 0">
+      <mat-icon class="empty-icon">mark_chat_read</mat-icon>
+      <p>Is filter me koi message nahi mila.</p>
+    </div>
+    <mat-paginator [length]="page.total" [pageSize]="page.pageSize" [pageIndex]="page.page - 1" [pageSizeOptions]="pageSizeOptions" (page)="onPage($event)"></mat-paginator>
+  </mat-card>
+</div>
