@@ -1,31 +1,43 @@
 import { Injectable } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { BehaviorSubject, Observable } from 'rxjs';
+
+export type ToastKind = 'success' | 'error' | 'info';
+
+export interface Toast {
+  id: number;
+  kind: ToastKind;
+  message: string;
+}
 
 /**
- * App-wide toasts. They do not auto-hide: each one stays until the user clicks "Dismiss",
- * so a message is never missed while the user is looking elsewhere.
+ * App-wide toasts, shown top-right by ToastHostComponent. They never auto-hide and never replace each other:
+ * each new toast stacks below the ones already showing and stays until the user clicks "Dismiss".
  */
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
-  constructor(private readonly snackBar: MatSnackBar) {}
+  private nextId = 1;
+  private readonly toastsSubject = new BehaviorSubject<Toast[]>([]);
+
+  /** The toasts currently on screen, oldest first. */
+  readonly toasts$: Observable<Toast[]> = this.toastsSubject.asObservable();
 
   success(message: string): void {
-    this.open(message, 'snack-success');
+    this.push('success', message);
   }
 
   error(message: string): void {
-    this.open(message, 'snack-error');
+    this.push('error', message);
   }
 
   info(message: string): void {
-    this.open(message, 'snack-info');
+    this.push('info', message);
   }
 
-  private open(message: string, panelClass: string): void {
-    this.snackBar.open(message, 'Dismiss', {
-      panelClass: [panelClass],
-      horizontalPosition: 'right',
-      verticalPosition: 'top',
-    });
+  dismiss(id: number): void {
+    this.toastsSubject.next(this.toastsSubject.value.filter((t) => t.id !== id));
+  }
+
+  private push(kind: ToastKind, message: string): void {
+    this.toastsSubject.next([...this.toastsSubject.value, { id: this.nextId++, kind, message }]);
   }
 }

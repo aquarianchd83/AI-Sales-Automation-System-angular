@@ -5,6 +5,7 @@ import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { NgModule } from '@angular/core';
 
 import { AppComponent } from './app.component';
+import { ToastHostComponent } from './core/components/toast-host/toast-host.component';
 import { AppRoutingModule } from './app-routing.module';
 import { CoreModule } from './core/core.module';
 import { LayoutModule } from './layout/layout.module';
@@ -12,7 +13,7 @@ import { AnalyticsService } from './core/services/analytics.service';
 import { DialogInteractionService } from './shared/services/dialog-interaction.service';
 
 @NgModule({
-  declarations: [AppComponent],
+  declarations: [AppComponent, ToastHostComponent],
   imports: [
     BrowserModule,
     BrowserAnimationsModule,
