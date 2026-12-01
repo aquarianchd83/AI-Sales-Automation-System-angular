@@ -15,6 +15,7 @@ import { ContentStudioService } from '../../core/services/content-studio.service
 import { SocialAdsService } from '../../core/services/social-ads.service';
 import { NotificationHubService } from '../../core/services/notification-hub.service';
 import { PlatformNotification } from '../../core/models/platform.model';
+import { BannerHostComponent } from '../../core/components/banner-host/banner-host.component';
 import { PlatformNotificationService } from '../../core/services/platform-notification.service';
 import { PlatformTicketService } from '../../core/services/platform-ticket.service';
 import { PlatformWalletService } from '../../core/services/platform-wallet.service';
@@ -58,7 +59,7 @@ describe('ShellComponent sidenav', () => {
 
     TestBed.configureTestingModule({
       declarations: [ShellComponent],
-      imports: [SharedModule, NoopAnimationsModule, RouterTestingModule],
+      imports: [SharedModule, NoopAnimationsModule, RouterTestingModule, BannerHostComponent],
       providers: [
         { provide: AuthService, useValue: auth },
         { provide: OnboardingService, useValue: { status$: of(null), refresh: () => of(null), current: () => of(null) } },

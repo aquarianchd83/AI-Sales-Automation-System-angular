@@ -18,7 +18,7 @@ describe('CustomerBulkTagDialogComponent', () => {
 
   const create = (ids = ['c1', 'c2', 'c3']) => {
     customers = jasmine.createSpyObj('CustomerService', ['bulkAddTags']);
-    notify = jasmine.createSpyObj('NotificationService', ['success', 'error', 'info']);
+    notify = jasmine.createSpyObj('NotificationService', ['success', 'error', 'info', 'toastInfo']);
     dialogRef = jasmine.createSpyObj('MatDialogRef', ['close']);
     const tags = jasmine.createSpyObj('TagService', ['getPaged']);
     tags.getPaged.and.returnValue(of({ items: [], page: 1, pageSize: 10, totalCount: 0 }));
@@ -111,10 +111,10 @@ describe('CustomerBulkTagDialogComponent', () => {
 
     fixture.componentInstance.save();
 
-    expect(notify.info).toHaveBeenCalled();
-    expect(notify.info.calls.mostRecent().args[0]).toContain('Tagged 1 of 3');
-    expect(notify.info.calls.mostRecent().args[0]).toContain('1 already had it');
-    expect(notify.info.calls.mostRecent().args[0]).toContain('1 no longer exists');
+    expect(notify.toastInfo).toHaveBeenCalled();
+    expect(notify.toastInfo.calls.mostRecent().args[0]).toContain('Tagged 1 of 3');
+    expect(notify.toastInfo.calls.mostRecent().args[0]).toContain('1 already had it');
+    expect(notify.toastInfo.calls.mostRecent().args[0]).toContain('1 no longer exists');
   });
 
   it('clears what was typed once an existing tag is picked, so the next tag does not append to it', () => {

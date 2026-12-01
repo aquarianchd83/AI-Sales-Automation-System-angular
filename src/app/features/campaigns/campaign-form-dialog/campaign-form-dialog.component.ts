@@ -252,7 +252,7 @@ export class CampaignFormDialogComponent implements OnInit {
           if (result.addedCount > 0) {
             this.notify.success(`Campaign created with ${result.addedCount} customer${result.addedCount === 1 ? '' : 's'}.`);
           } else {
-            this.notify.info('Campaign created, but nobody was added - the matching customers are not opted in yet.');
+            this.notify.toastInfo('Campaign created, but nobody was added - the matching customers are not opted in yet.');
           }
           this.dialogRef.close(true);
         },

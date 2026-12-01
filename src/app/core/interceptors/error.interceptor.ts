@@ -42,7 +42,13 @@ export class ErrorInterceptor implements HttpInterceptor {
           // 401s are recorded too: a user bounced back to /login is a prime "stuck" signal.
           this.analytics.trackApiError(req.method, error.url ?? req.url, error.status);
           if (error.status !== 401 && !this.isPlanRefusal(error) && !this.isPublicPage(req)) {
-            this.notify.error(this.toMessage(error), this.toErrorId(error));
+            const errorId = this.toErrorId(error);
+            if (req.method === 'GET' && !errorId) {
+              // A page that could not load is a problem with the page, not with an action on a record.
+              this.notify.bannerError(this.toMessage(error));
+            } else {
+              this.notify.error(this.toMessage(error), errorId);
+            }
           }
         }
         return throwError(() => error);

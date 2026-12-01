@@ -342,7 +342,7 @@ export class TemplateFormDialogComponent implements OnInit {
           } else if (before !== this.shownCategory) {
             this.notify.success(`Meta has this template in ${this.shownCategory} (it was ${before}). Category updated.`);
           } else {
-            this.notify.info(`Meta still has this template in ${this.shownCategory}.`);
+            this.notify.toastInfo(`Meta still has this template in ${this.shownCategory}.`);
           }
         },
         error: () => {

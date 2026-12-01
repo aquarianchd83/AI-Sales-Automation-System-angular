@@ -1,4 +1,5 @@
 import { discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { BannerHostComponent } from '../../core/components/banner-host/banner-host.component';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NEVER, of, Subject } from 'rxjs';
@@ -52,7 +53,7 @@ describe('ShellComponent billing bell', () => {
 
     TestBed.configureTestingModule({
       declarations: [ShellComponent],
-      imports: [SharedModule, NoopAnimationsModule, RouterTestingModule],
+      imports: [SharedModule, NoopAnimationsModule, RouterTestingModule, BannerHostComponent],
       providers: [
         { provide: LeadFollowUpService, useValue: { getSummary: () => of({ scheduled: 0, dueNow: 0, dueWithin30Days: 0, sent: 0, suggested: 0 }) } },
         { provide: AuthService, useValue: auth },

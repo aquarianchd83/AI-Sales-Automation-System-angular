@@ -38,7 +38,7 @@ describe('CampaignFormDialogComponent (create)', () => {
     campaigns.create.and.returnValue(of({ id: 'camp-1' } as Campaign));
     campaigns.upsertStep.and.returnValue(of({ id: 'camp-1' } as Campaign));
     campaigns.setAudience.and.returnValue(of({ totalMatched: 1, addedCount: 1, alreadyAttachedCount: 0, notOptedInCount: 0 }));
-    notify = jasmine.createSpyObj<NotificationService>('NotificationService', ['success', 'error', 'info']);
+    notify = jasmine.createSpyObj<NotificationService>('NotificationService', ['success', 'error', 'info', 'toastInfo']);
     close = jasmine.createSpy('close');
     const templateService = jasmine.createSpyObj<MessageTemplateService>('MessageTemplateService', ['getPaged']);
     templateService.getPaged.and.returnValue(of(page(templates)));

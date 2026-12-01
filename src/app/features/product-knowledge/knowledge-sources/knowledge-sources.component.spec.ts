@@ -72,7 +72,7 @@ describe('KnowledgeSourcesComponent', () => {
     api = jasmine.createSpyObj('ProductKnowledgeService', ['list', 'get', 'upload', 'addWebsite', 'retry', 'remove', 'download']);
     api.list.and.returnValue(of(initial));
     api.get.and.callFake((id: string) => of(details[id] ?? detail(initial.sources.find((s) => s.id === id) ?? source({ id }))));
-    notify = jasmine.createSpyObj('NotificationService', ['success', 'error', 'info']);
+    notify = jasmine.createSpyObj('NotificationService', ['success', 'error', 'info', 'toastInfo']);
     dialog = { open: jasmine.createSpy('open').and.returnValue({ afterClosed: () => of(true) }) };
 
     TestBed.configureTestingModule({
@@ -249,7 +249,7 @@ describe('KnowledgeSourcesComponent', () => {
       imports: [SharedModule, NoopAnimationsModule, RouterTestingModule],
       providers: [
         { provide: ProductKnowledgeService, useValue: api },
-        { provide: NotificationService, useValue: jasmine.createSpyObj('NotificationService', ['success', 'error', 'info']) },
+        { provide: NotificationService, useValue: jasmine.createSpyObj('NotificationService', ['success', 'error', 'info', 'toastInfo']) },
         { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(false) }) } },
       ],
     });
