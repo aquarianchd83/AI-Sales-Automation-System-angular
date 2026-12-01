@@ -1627,6 +1627,8 @@ export interface ErrorLogItem {
   message: string;
   requestMethod: string | null;
   requestPath: string | null;
+  /** Set when the error was marked as resolved. */
+  resolvedAtUtc: string | null;
 }
 
 /** ErrorLogDetailDto - one error with its stack trace and a ready-to-paste text report. */
@@ -1643,6 +1645,8 @@ export interface ErrorLogSummary {
 }
 
 export interface ErrorLogQuery {
+  /** Defaults to open on the API. */
+  status?: 'open' | 'resolved' | 'all';
   page?: number;
   pageSize?: number;
   search?: string;

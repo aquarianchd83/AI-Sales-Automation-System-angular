@@ -1,13 +1,17 @@
 <div class="page">
   <app-page-header
     title="Error Logs"
-    subtitle="Everything that went wrong: crashes (Errors) and messages that are stuck without a crash (Send issues). Search by the Error ID a user sends you. Phone numbers, emails and secrets are hidden."
+    subtitle="Everything that crashed or went wrong. Search by the Error ID a user sends you, and mark an error as resolved once it is dealt with. Messages stuck without a crash are under Send Issues. Phone numbers, emails and secrets are hidden."
   >
+    <button mat-flat-button color="primary" type="button" [disabled]="selectedCodes.size === 0 || resolving" (click)="resolveSelected()">
+      <mat-icon>done_all</mat-icon>
+      Mark resolved<ng-container *ngIf="selectedCodes.size"> ({{ selectedCodes.size }})</ng-container>
+    </button>
     <button mat-stroked-button type="button" [disabled]="detail === null" (click)="copyReport()">
       <mat-icon>content_copy</mat-icon>
       Copy for Claude
     </button>
-    <button mat-flat-button color="primary" type="button" [disabled]="exporting" (click)="exportFile()">
+    <button mat-stroked-button type="button" [disabled]="exporting" (click)="exportFile()">
       <mat-icon>download</mat-icon>
       Export errors
     </button>
@@ -17,9 +21,6 @@
     </button>
   </app-page-header>
 
-  <mat-tab-group animationDuration="0ms" [selectedIndex]="tabIndex" (selectedIndexChange)="tabIndex = $event">
-    <mat-tab label="Errors">
-      <div class="tab-body">
   <div class="summary" *ngIf="summary">
     <div class="summary-card summary-card--error">
       <strong>{{ summary.errorsLast24Hours }}</strong>
@@ -60,6 +61,15 @@
         </mat-form-field>
 
         <mat-form-field class="filter-select" subscriptSizing="dynamic">
+          <mat-label>Status</mat-label>
+          <mat-select [formControl]="statusControl">
+            <mat-option value="open">Open</mat-option>
+            <mat-option value="resolved">Resolved</mat-option>
+            <mat-option value="all">All</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field class="filter-select" subscriptSizing="dynamic">
           <mat-label>Level</mat-label>
           <mat-select [formControl]="levelControl">
             <mat-option value="">All</mat-option>
@@ -89,6 +99,26 @@
 
       <div class="table-scroll">
         <table mat-table [dataSource]="page.items">
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef>
+              <mat-checkbox
+                aria-label="Select all open errors on this page"
+                [checked]="allSelected"
+                [indeterminate]="someSelected"
+                [disabled]="!openOnPage.length"
+                (change)="toggleAll($event.checked)"
+              ></mat-checkbox>
+            </th>
+            <td mat-cell *matCellDef="let entry" (click)="$event.stopPropagation()">
+              <mat-checkbox
+                *ngIf="!entry.resolvedAtUtc"
+                aria-label="Select this error"
+                [checked]="selectedCodes.has(entry.errorCode)"
+                (change)="toggle(entry, $event.checked)"
+              ></mat-checkbox>
+            </td>
+          </ng-container>
+
           <ng-container matColumnDef="occurredAtUtc">
             <th mat-header-cell *matHeaderCellDef>Time</th>
             <td mat-cell *matCellDef="let entry">{{ entry.occurredAtUtc | zonedDate: 'MMM d, h:mm a' }}</td>
@@ -123,6 +153,16 @@
           <ng-container matColumnDef="message">
             <th mat-header-cell *matHeaderCellDef>What happened</th>
             <td mat-cell *matCellDef="let entry">{{ entry.message }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let entry" (click)="$event.stopPropagation()">
+              <button *ngIf="!entry.resolvedAtUtc" mat-button color="primary" type="button" [disabled]="resolving" (click)="resolve([entry.errorCode])">
+                Mark resolved
+              </button>
+              <span class="muted" *ngIf="entry.resolvedAtUtc">Resolved {{ entry.resolvedAtUtc | zonedDate: 'MMM d, h:mm a' }}</span>
+            </td>
           </ng-container>
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
@@ -187,16 +227,12 @@
             Copy for Claude
           </button>
           <button mat-stroked-button type="button" (click)="copyCode(detail.errorCode)">Copy Error ID</button>
+          <button *ngIf="!detail.resolvedAtUtc" mat-stroked-button color="primary" type="button" [disabled]="resolving" (click)="resolve([detail.errorCode])">
+            <mat-icon>done_all</mat-icon>
+            Mark resolved
+          </button>
         </div>
       </ng-container>
     </mat-card>
   </div>
-      </div>
-    </mat-tab>
-    <mat-tab label="Send issues">
-      <div class="tab-body">
-        <app-platform-send-issues [embedded]="true"></app-platform-send-issues>
-      </div>
-    </mat-tab>
-  </mat-tab-group>
 </div>
