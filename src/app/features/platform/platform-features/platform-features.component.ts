@@ -1,9 +1,10 @@
 import { Component, OnInit } from '@angular/core';
+import { forkJoin } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 
 import { NotificationService } from '../../../core/services/notification.service';
 import { PlatformFeatureSwitchService } from '../../../core/services/platform-feature-switch.service';
-import { PLATFORM_FEATURE_ICONS, PlatformFeature, PlatformFeatureSwitch } from '../../../core/models/wallet.model';
+import { MetaAdsSwitch, PLATFORM_FEATURE_ICONS, PlatformFeature, PlatformFeatureSwitch } from '../../../core/models/wallet.model';
 
 /**
  * The Platform Admin Console's Features page: publish or unpublish each feature for the whole platform. An unpublished feature disappears from every
@@ -18,6 +19,9 @@ export class PlatformFeaturesComponent implements OnInit {
   features: PlatformFeatureSwitch[] = [];
   loading = true;
   loadFailed = false;
+  /** The Meta Ads switch: on unless the platform admin has turned it off. */
+  metaAds: MetaAdsSwitch = { enabled: true, updatedAtUtc: null };
+  savingMetaAds = false;
   /** The feature whose switch is being saved: its toggle is disabled meanwhile. */
   saving: PlatformFeature | null = null;
 
@@ -39,11 +43,13 @@ export class PlatformFeaturesComponent implements OnInit {
   load(): void {
     this.loading = true;
     this.loadFailed = false;
-    this.switches
-      .getAll()
+    forkJoin({ features: this.switches.getAll(), metaAds: this.switches.getMetaAds() })
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
-        next: (features) => (this.features = features),
+        next: ({ features, metaAds }) => {
+          this.features = features;
+          this.metaAds = metaAds;
+        },
         error: () => (this.loadFailed = true),
       });
   }
@@ -62,6 +68,24 @@ export class PlatformFeaturesComponent implements OnInit {
         error: () => {
           this.features = [...this.features];
           this.notify.error(`Could not ${published ? 'publish' : 'unpublish'} ${item.label}. Nothing was changed.`);
+        },
+      });
+  }
+
+  toggleMetaAds(enabled: boolean): void {
+    this.savingMetaAds = true;
+    this.switches
+      .setMetaAds(enabled)
+      .pipe(finalize(() => (this.savingMetaAds = false)))
+      .subscribe({
+        next: (updated) => {
+          this.metaAds = updated;
+          this.notify.success(`Meta Ads switched ${updated.enabled ? 'on' : 'off'} for all tenants.`);
+        },
+        // The toggle already moved on screen: put it back to what the server still holds.
+        error: () => {
+          this.metaAds = { ...this.metaAds };
+          this.notify.error(`Could not switch Meta Ads ${enabled ? 'on' : 'off'}. Nothing was changed.`);
         },
       });
   }

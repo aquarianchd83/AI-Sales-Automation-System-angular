@@ -144,6 +144,13 @@ export function creditsLabel(credits: number): string {
 }
 
 /** One feature's platform-wide publish switch, as the platform admin's Features page shows it. */
+/** The platform-wide Meta Ads switch (tenants' Facebook / Instagram ad connection). Not a plan feature: just on or off for everyone. */
+export interface MetaAdsSwitch {
+  enabled: boolean;
+  /** When the switch was last changed (UTC; show it with the `zonedDate` pipe), or null if never. */
+  updatedAtUtc: string | null;
+}
+
 export interface PlatformFeatureSwitch {
   feature: PlatformFeature;
   label: string;

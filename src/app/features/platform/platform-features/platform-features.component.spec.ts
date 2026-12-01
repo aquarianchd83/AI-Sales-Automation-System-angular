@@ -22,8 +22,9 @@ describe('PlatformFeaturesComponent', () => {
   let notify: jasmine.SpyObj<NotificationService>;
 
   const create = (features: PlatformFeatureSwitch[]) => {
-    service = jasmine.createSpyObj('PlatformFeatureSwitchService', ['getAll', 'setPublished']);
+    service = jasmine.createSpyObj('PlatformFeatureSwitchService', ['getAll', 'setPublished', 'getMetaAds', 'setMetaAds']);
     service.getAll.and.returnValue(of(features));
+    service.getMetaAds.and.returnValue(of({ enabled: true, updatedAtUtc: null }));
     notify = jasmine.createSpyObj('NotificationService', ['success', 'error', 'info']);
     TestBed.configureTestingModule({
       declarations: [PlatformFeaturesComponent],
@@ -62,6 +63,27 @@ describe('PlatformFeaturesComponent', () => {
     fixture.componentInstance.toggle(fixture.componentInstance.features[0], false);
 
     expect(fixture.componentInstance.features[0].published).toBeTrue();
+    expect(notify.error).toHaveBeenCalled();
+  });
+
+  it('switches Meta Ads off for every tenant', () => {
+    const fixture = create([item()]);
+    service.setMetaAds.and.returnValue(of({ enabled: false, updatedAtUtc: '2026-12-01T10:00:00Z' }));
+
+    fixture.componentInstance.toggleMetaAds(false);
+
+    expect(service.setMetaAds).toHaveBeenCalledWith(false);
+    expect(fixture.componentInstance.metaAds.enabled).toBeFalse();
+    expect(notify.success).toHaveBeenCalled();
+  });
+
+  it('keeps Meta Ads as it was and says so when the save fails', () => {
+    const fixture = create([item()]);
+    service.setMetaAds.and.returnValue(throwError(() => new Error('boom')));
+
+    fixture.componentInstance.toggleMetaAds(false);
+
+    expect(fixture.componentInstance.metaAds.enabled).toBeTrue();
     expect(notify.error).toHaveBeenCalled();
   });
 });

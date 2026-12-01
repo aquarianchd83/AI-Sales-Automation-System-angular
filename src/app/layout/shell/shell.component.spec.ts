@@ -12,6 +12,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { OnboardingService } from '../../core/services/onboarding.service';
 import { BillingService } from '../../core/services/billing.service';
 import { ContentStudioService } from '../../core/services/content-studio.service';
+import { SocialAdsService } from '../../core/services/social-ads.service';
 import { NotificationHubService } from '../../core/services/notification-hub.service';
 import { PlatformNotification } from '../../core/models/platform.model';
 import { PlatformNotificationService } from '../../core/services/platform-notification.service';
@@ -30,11 +31,14 @@ describe('ShellComponent sidenav', () => {
   let ticketService: { getAll: jasmine.Spy };
   /** Whether the platform has switched Content Studio on; a test sets it before building the shell. */
   let studioEnabled = false;
+  /** Whether the platform has switched Meta Ads on; a test sets it before building the shell. */
+  let metaAdsEnabled = true;
   let suggestedFollowUps = 0;
 
   beforeEach(() => {
     openTickets = [];
     studioEnabled = false;
+    metaAdsEnabled = true;
     suggestedFollowUps = 0;
     ticketService = { getAll: jasmine.createSpy('getAll').and.callFake((status?: string) => of(status === 'Open' ? openTickets : [])) };
   });
@@ -62,6 +66,7 @@ describe('ShellComponent sidenav', () => {
         { provide: AccountRecoveryService, useValue: { resendVerificationEmail: resend } },
         { provide: AccountService, useValue: { getProfile: () => of({ timezone: 'Asia/Kolkata' }) } },
         { provide: ContentStudioService, useValue: { getStatus: () => of({ enabled: studioEnabled }) } },
+        { provide: SocialAdsService, useValue: { getAvailability: () => of({ enabled: metaAdsEnabled }) } },
         { provide: BillingService, useValue: { getNotifications: () => of([]) } },
         { provide: TenantProfileService, useValue: { getProfile: () => of({ timezone: 'Asia/Kolkata' }) } },
         { provide: PlatformNotificationService, useValue: { getRecent: () => of(platformAlerts) } },
@@ -234,6 +239,14 @@ describe('ShellComponent sidenav', () => {
       const knowledge = link(root, 'Knowledge')!;
       expect(knowledge.classList).not.toContain('nav-item--locked');
       expect(knowledge.getAttribute('href')).toBe('/content-studio/questionnaire');
+    });
+
+    it('hides the Social Ads entry while the platform has Meta Ads switched off', () => {
+      expect(link(withPlan(['Admin'], BASIC), 'Social Ads')).toBeDefined();
+
+      TestBed.resetTestingModule();
+      metaAdsEnabled = false;
+      expect(link(withPlan(['Admin'], BASIC), 'Social Ads')).toBeUndefined();
     });
 
     it('still respects the module switch: a locked studio entry shows only once the platform switches the studio on', () => {

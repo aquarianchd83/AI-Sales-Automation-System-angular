@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 
 import { authGuard, guestGuard, homeRedirectGuard, roleGuard } from './core/guards/auth.guard';
 import { featureGuard, loadEntitlementsGuard } from './core/guards/feature.guard';
+import { metaAdsGuard } from './core/guards/meta-ads.guard';
 import { onboardingGuard } from './core/guards/onboarding.guard';
 import { STUDIO_CONTENT_ROLES } from './core/models/content-studio.model';
 import { PLATFORM_ADMIN_ROLES } from './core/models/platform.model';
@@ -205,7 +206,7 @@ const routes: Routes = [
       },
       {
         path: 'social-ads',
-        canActivate: [roleGuard],
+        canActivate: [roleGuard, metaAdsGuard],
         data: { roles: TENANT_ADMIN_ROLES },
         loadChildren: () => import('./features/social-ads/social-ads.module').then((m) => m.SocialAdsModule),
       },

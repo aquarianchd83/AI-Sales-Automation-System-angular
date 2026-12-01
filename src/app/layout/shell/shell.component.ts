@@ -21,6 +21,7 @@ import { TenantNotification, isUrgentNotification, tenantNotificationActionLabel
 import { BillingService } from '../../core/services/billing.service';
 import { STUDIO_CONTENT_ROLES } from '../../core/models/content-studio.model';
 import { ContentStudioService } from '../../core/services/content-studio.service';
+import { SocialAdsService } from '../../core/services/social-ads.service';
 import { EntitlementsService } from '../../core/services/entitlements.service';
 import { EntitlementsStore } from '../../core/services/entitlements.store';
 import { PlatformTicketService } from '../../core/services/platform-ticket.service';
@@ -175,7 +176,7 @@ export class ShellComponent implements OnInit, OnDestroy {
     {
       label: 'Marketing',
       items: [
-        { label: 'Social Ads', icon: 'public', route: '/social-ads', roles: TENANT_ADMIN_ONLY },
+        { label: 'Social Ads', icon: 'public', route: '/social-ads', roles: TENANT_ADMIN_ONLY, visible: () => this.metaAdsEnabled },
         {
           label: 'Story Studio',
           icon: 'movie_creation',
@@ -597,6 +598,8 @@ export class ShellComponent implements OnInit, OnDestroy {
    * never mark them read. */
   /** True once the platform has switched the AI Content Studio on; until then its sidenav entry stays hidden. */
   studioEnabled = false;
+  /** Whether the platform has Meta Ads switched on: the Social Ads entry shows only then. */
+  metaAdsEnabled = false;
 
   /** Admins and Sales Managers get the studio's questionnaire and facts links - never the platform operator, and not in a support session. */
   readonly showStudioNav = !this.isPlatformSuperAdmin && !this.auth.isImpersonating && this.auth.hasAnyRole(STUDIO_CONTENT_ROLES);
@@ -628,6 +631,7 @@ export class ShellComponent implements OnInit, OnDestroy {
     private readonly account: AccountService,
     private readonly billing: BillingService,
     private readonly contentStudio: ContentStudioService,
+    private readonly socialAds: SocialAdsService,
     private readonly entitlements: EntitlementsStore,
     private readonly entitlementsLoader: EntitlementsService,
     private readonly platformNotifications: PlatformNotificationService,
@@ -828,6 +832,13 @@ export class ShellComponent implements OnInit, OnDestroy {
     if (this.showStudioNav) {
       this.contentStudio.getStatus().subscribe({
         next: (status) => (this.studioEnabled = status.enabled),
+        error: () => undefined,
+      });
+    }
+
+    if (this.auth.hasAnyRole(TENANT_ADMIN_ONLY)) {
+      this.socialAds.getAvailability().subscribe({
+        next: (status) => (this.metaAdsEnabled = status.enabled),
         error: () => undefined,
       });
     }
