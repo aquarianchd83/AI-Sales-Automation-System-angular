@@ -53,6 +53,8 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
   campaignId = '';
   status = '';
   rangeDays = 7;
+  /** 'campaign' = tenants' campaign messages, 'platform' = notices and chat messages the platform sent from its own number. */
+  view: 'campaign' | 'platform' = 'campaign';
 
   page: DeliveryTrackingPage = { items: [], total: 0, page: 1, pageSize: 50 };
   summary: DeliveryTrackingSummary | null = null;
@@ -134,6 +136,23 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
     this.reload$.next();
   }
 
+  get isPlatform(): boolean {
+    return this.view === 'platform';
+  }
+
+  /** Status choices; "never sent" is a campaign idea, so the platform view leaves it out. */
+  get visibleStatusOptions(): { value: string; label: string }[] {
+    return this.isPlatform ? this.statusOptions.filter((o) => o.value !== 'notsent') : this.statusOptions;
+  }
+
+  onViewChanged(): void {
+    this.campaignId = '';
+    if (this.isPlatform && this.status === 'notsent') {
+      this.status = '';
+    }
+    this.filtersChanged();
+  }
+
   /** Clicking a summary card shows just those messages. */
   showOnly(status: string): void {
     this.status = status;
@@ -169,7 +188,8 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
     const from = this.rangeDays > 0 ? new Date(Date.now() - this.rangeDays * 86_400_000).toISOString() : undefined;
     return {
       tenantId: this.tenantId || undefined,
-      campaignId: this.campaignId || undefined,
+      campaignId: this.isPlatform ? undefined : this.campaignId || undefined,
+      source: this.isPlatform ? 'platform' : undefined,
       status: this.status || undefined,
       from,
       search: this.searchControl.value || undefined,

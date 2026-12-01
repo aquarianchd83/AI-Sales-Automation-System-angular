@@ -1,9 +1,15 @@
 <div class="page">
   <p class="intro">
-    See which campaign WhatsApp messages went out, whether they reached the customer, and if not, why and where they got stuck.
+    See which WhatsApp messages went out, whether they reached the person, and if not, why and where they got stuck. Use the switch below to see
+    campaign messages sent by tenants, or notices and chat messages the platform sent to tenants from its own number.
     Messages that were never created because something blocked them are listed under
     <a routerLink="/platform/send-issues">Monitoring &gt; Send Issues</a>.
   </p>
+
+  <mat-button-toggle-group class="view-switch" [(ngModel)]="view" (change)="onViewChanged()" aria-label="Which messages to show">
+    <mat-button-toggle value="campaign">Campaign messages</mat-button-toggle>
+    <mat-button-toggle value="platform">Platform notices &amp; messages</mat-button-toggle>
+  </mat-button-toggle-group>
 
   <mat-card class="filters">
     <mat-form-field subscriptSizing="dynamic">
@@ -13,7 +19,7 @@
         <mat-option *ngFor="let t of tenants" [value]="t.id">{{ t.name }}</mat-option>
       </mat-select>
     </mat-form-field>
-    <mat-form-field subscriptSizing="dynamic">
+    <mat-form-field subscriptSizing="dynamic" *ngIf="!isPlatform">
       <mat-label>Campaign</mat-label>
       <mat-select [(ngModel)]="campaignId" (selectionChange)="filtersChanged()">
         <mat-option value="">All campaigns</mat-option>
@@ -23,7 +29,7 @@
     <mat-form-field subscriptSizing="dynamic">
       <mat-label>Status</mat-label>
       <mat-select [(ngModel)]="status" (selectionChange)="filtersChanged()">
-        <mat-option *ngFor="let s of statusOptions" [value]="s.value">{{ s.label }}</mat-option>
+        <mat-option *ngFor="let s of visibleStatusOptions" [value]="s.value">{{ s.label }}</mat-option>
       </mat-select>
     </mat-form-field>
     <mat-form-field subscriptSizing="dynamic">
@@ -33,7 +39,7 @@
       </mat-select>
     </mat-form-field>
     <mat-form-field class="search" subscriptSizing="dynamic">
-      <mat-label>Customer name or phone</mat-label>
+      <mat-label>{{ isPlatform ? 'Tenant name or phone' : 'Customer name or phone' }}</mat-label>
       <input matInput [formControl]="searchControl" />
       <mat-icon matPrefix>search</mat-icon>
     </mat-form-field>
@@ -57,14 +63,14 @@
           <td mat-cell *matCellDef="let r">{{ r.createdAtUtc | zonedDate: 'short' }}</td>
         </ng-container>
         <ng-container matColumnDef="campaign">
-          <th mat-header-cell *matHeaderCellDef>Tenant / Campaign</th>
+          <th mat-header-cell *matHeaderCellDef>{{ isPlatform ? 'Tenant / Sent by' : 'Tenant / Campaign' }}</th>
           <td mat-cell *matCellDef="let r">
             <a [routerLink]="['/platform/tenants', r.tenantId]"><b>{{ r.tenantName }}</b></a><br />
-            <span class="muted">{{ r.campaignName || '—' }}</span>
+            <span class="muted">{{ isPlatform ? (r.sentBy || '—') : (r.campaignName || '—') }}</span>
           </td>
         </ng-container>
         <ng-container matColumnDef="customer">
-          <th mat-header-cell *matHeaderCellDef>Customer</th>
+          <th mat-header-cell *matHeaderCellDef>{{ isPlatform ? 'Sent to' : 'Customer' }}</th>
           <td mat-cell *matCellDef="let r">{{ r.customerName }}<br /><span class="muted">{{ r.maskedPhone }}</span></td>
         </ng-container>
         <ng-container matColumnDef="message">
@@ -85,8 +91,8 @@
               <div class="why">{{ r.reason }}</div>
               <div class="where">📍 {{ r.where }}</div>
               <div class="raw" *ngIf="expanded?.id === r.id">
-                <div *ngIf="r.rawReason">WhatsApp ka asli jawab: {{ r.rawReason }}</div>
-                <div>Koshish: {{ r.attemptCount }} · Bheja: {{ r.sentAtUtc ? (r.sentAtUtc | zonedDate: 'short') : '—' }}</div>
+                <div *ngIf="r.rawReason">What WhatsApp said: {{ r.rawReason }}</div>
+                <div>Attempts: {{ r.attemptCount }} · Sent: {{ r.sentAtUtc ? (r.sentAtUtc | zonedDate: 'short') : '—' }}</div>
               </div>
             </ng-container>
             <ng-template #ok>
@@ -100,7 +106,7 @@
     </div>
     <div class="empty" *ngIf="!loading && page.items.length === 0">
       <mat-icon class="empty-icon">mark_chat_read</mat-icon>
-      <p>No messages match this filter.</p>
+      <p>{{ isPlatform ? 'No platform notices or messages match this filter.' : 'No messages match this filter.' }}</p>
     </div>
     <mat-paginator [length]="page.total" [pageSize]="page.pageSize" [pageIndex]="page.page - 1" [pageSizeOptions]="pageSizeOptions" (page)="onPage($event)"></mat-paginator>
   </mat-card>
