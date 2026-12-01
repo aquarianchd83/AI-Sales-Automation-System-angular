@@ -13,6 +13,9 @@ import { PlatformModeStore } from '../../../core/services/platform-mode.store';
 import { environment } from '../../../../environments/environment';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 
+/** https://host[:port] with no page path (a lone trailing slash is fine). http only for a machine of your own, while developing. */
+const SITE_ADDRESS = /^\s*(https:\/\/[^\s/?#]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)\/?\s*$/i;
+
 /**
  * The Platform Admin Console's WhatsApp page, organised by Test and Live mode: each mode has its own Meta app (the one tenants connect through)
  * and its own platform number (plan expiring, credits running out) - never a tenant's own. Saved to the database only, the access token encrypted at rest and never shown again: a blank token field keeps the
@@ -43,6 +46,9 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
     embeddedSignupEnabled: true,
     apiVersion: ['v19.0', [Validators.required, Validators.pattern(/^v\d{1,2}\.\d{1,2}$/)]],
     apiBaseUrl: ['', [Validators.pattern(/^https:\/\/\S+$/i)]],
+    /** Platform-wide web addresses (same for Test and Live): where users open the app, and this app's API. */
+    frontendUrl: ['', [Validators.pattern(SITE_ADDRESS)]],
+    backendUrl: ['', [Validators.pattern(SITE_ADDRESS)]],
   });
 
   /** The keys that are the same for Test and Live (the WhatsApp category of the System settings): which provider the platform runs and the
@@ -256,14 +262,23 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
     return this.signupSwitchedOn && !this.signupMissing.length;
   }
 
-  /** Where Meta sends WhatsApp events. One address serves both the Test and the Live app. */
+  /** Where Meta sends WhatsApp events: the Backend URL typed above plus the API path. One address serves both the Test and the Live app.
+   * Empty until a valid Backend URL is entered - the browser's own address is never used, since it is not the API's public address. */
   get webhookUrl(): string {
+    const ctrl = this.form.controls.backendUrl;
+    const backend = ctrl.value.trim().replace(/\/+$/, '');
+    if (!backend || ctrl.invalid) {
+      return '';
+    }
     const base = environment.apiBaseUrl;
-    const absolute = /^https?:\/\//i.test(base) ? base : `${window.location.origin}${base}`;
-    return `${absolute.replace(/\/+$/, '')}/webhooks/whatsapp`;
+    const path = /^https?:\/\//i.test(base) ? new URL(base).pathname : base;
+    return `${backend}${path.replace(/\/+$/, '')}/webhooks/whatsapp`;
   }
 
   copyWebhookUrl(): void {
+    if (!this.webhookUrl) {
+      return;
+    }
     const done = () => this.notify.success('Webhook address copied.');
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(this.webhookUrl).then(done, () => this.notify.error('Could not copy. Select the address and copy it by hand.'));
@@ -427,6 +442,8 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
       appSecret: raw.removeAppSecret ? '' : raw.appSecret.trim() || null,
       apiVersion: raw.apiVersion.trim(),
       apiBaseUrl: raw.apiBaseUrl.trim(),
+      frontendUrl: raw.frontendUrl.trim().replace(/\/+$/, ''),
+      backendUrl: raw.backendUrl.trim().replace(/\/+$/, ''),
       mode: this.editingMode,
       metaAppId: raw.metaAppId.trim(),
       metaAppSecret: raw.metaAppSecret.trim() || null,
@@ -460,6 +477,8 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
       embeddedSignupEnabled: settings.embeddedSignupEnabled !== false,
       apiVersion: settings.apiVersion,
       apiBaseUrl: settings.apiBaseUrl,
+      frontendUrl: settings.frontendUrl ?? '',
+      backendUrl: settings.backendUrl ?? '',
     });
   }
 }

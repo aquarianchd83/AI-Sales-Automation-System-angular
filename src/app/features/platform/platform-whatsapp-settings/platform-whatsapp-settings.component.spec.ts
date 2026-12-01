@@ -166,12 +166,42 @@ describe('PlatformWhatsAppSettingsComponent', () => {
     expect(service.save).not.toHaveBeenCalled();
   });
 
-  it('shows the one webhook address for both apps', () => {
+  it('builds the one webhook address from the saved Backend URL', () => {
+    const { component, text } = create({ ...stored(), backendUrl: 'https://api.aisaarthi.in', frontendUrl: 'https://login.aisaarthi.in' });
+
+    expect(component.webhookUrl).toBe('https://api.aisaarthi.in/api/v1/webhooks/whatsapp');
+    expect(text()).toContain('https://api.aisaarthi.in/api/v1/webhooks/whatsapp');
+  });
+
+  it('asks for the Backend URL instead of guessing an address', () => {
     const { component, text } = create(stored());
 
-    expect(component.webhookUrl).toMatch(/\/webhooks\/whatsapp$/);
-    expect(text()).toContain('/webhooks/whatsapp');
+    expect(component.webhookUrl).toBe('');
+    expect(text()).toContain('Enter the Backend URL above');
   });
+
+  it('ignores a trailing slash and refuses an address that is not a plain https site address', () => {
+    const { component } = create(stored());
+
+    component.form.patchValue({ backendUrl: 'https://api.aisaarthi.in/' });
+    expect(component.webhookUrl).toBe('https://api.aisaarthi.in/api/v1/webhooks/whatsapp');
+
+    component.form.patchValue({ backendUrl: 'http://api.aisaarthi.in' });
+    expect(component.webhookUrl).toBe('');
+    component.form.patchValue({ backendUrl: 'https://api.aisaarthi.in/api/v1' });
+    expect(component.webhookUrl).toBe('');
+  });
+
+  it('sends both addresses without a trailing slash when saving', () => {
+    const { component } = create(stored());
+    component.form.patchValue({ frontendUrl: 'https://login.aisaarthi.in/', backendUrl: 'https://api.aisaarthi.in/' });
+    component.form.markAsDirty();
+    component.save();
+    expect(service.save).toHaveBeenCalledWith(
+      jasmine.objectContaining({ frontendUrl: 'https://login.aisaarthi.in', backendUrl: 'https://api.aisaarthi.in' })
+    );
+  });
+
 
   it('asks for the business account id when templates cannot be managed yet', () => {
     expect(create(stored({ canManageTemplates: false, whatsAppBusinessAccountId: '' })).text()).toContain('Add the WhatsApp Business Account id');

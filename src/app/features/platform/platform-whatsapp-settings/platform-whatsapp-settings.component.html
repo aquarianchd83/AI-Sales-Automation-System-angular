@@ -124,6 +124,33 @@
       </ng-container>
     </p>
 
+    <!-- 0. Website addresses -->
+    <mat-card class="wa-card">
+      <header class="card-head">
+        <span class="card-head__icon"><mat-icon>language</mat-icon></span>
+        <div>
+          <h2>Website addresses</h2>
+          <p class="muted">
+            The public addresses of your app. They apply to the whole platform (Test and Live). The Backend URL is used to build the webhook address for Meta below.
+          </p>
+        </div>
+      </header>
+      <div class="field-grid">
+        <mat-form-field class="field">
+          <mat-label>Frontend URL</mat-label>
+          <input matInput formControlName="frontendUrl" autocomplete="off" placeholder="https://login.aisaarthi.in" />
+          <mat-hint>The address where users open the app. Also used for links in emails.</mat-hint>
+          <mat-error>Enter an address starting with https:// and no page path, for example https://login.aisaarthi.in.</mat-error>
+        </mat-form-field>
+        <mat-form-field class="field">
+          <mat-label>Backend (API) URL</mat-label>
+          <input matInput formControlName="backendUrl" autocomplete="off" placeholder="https://api.aisaarthi.in" />
+          <mat-hint>The address of the server behind the app.</mat-hint>
+          <mat-error>Enter an address starting with https:// and no page path, for example https://api.aisaarthi.in.</mat-error>
+        </mat-form-field>
+      </div>
+    </mat-card>
+
     <!-- 1. Meta app -->
     <mat-card class="wa-card">
       <header class="card-head">
@@ -171,9 +198,10 @@
           <strong>Webhook address for Meta</strong>
           <p class="muted small">
             In the {{ label(editingMode) }} app's WhatsApp settings on Meta, set the callback URL to the address below and use the verify token above.
-            The same address works for both the Test and the Live app.
+            It is built from the Backend URL above - save the settings so it stays. The same address works for both the Test and the Live app.
           </p>
-          <div class="webhook-box__url">
+          <p *ngIf="!webhookUrl" class="muted small" data-test="webhook-missing">Enter the Backend URL above to see the webhook address.</p>
+          <div class="webhook-box__url" *ngIf="webhookUrl">
             <code>{{ webhookUrl }}</code>
             <button mat-icon-button type="button" (click)="copyWebhookUrl()" aria-label="Copy the webhook address" matTooltip="Copy">
               <mat-icon>content_copy</mat-icon>

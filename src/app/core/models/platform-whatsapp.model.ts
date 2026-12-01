@@ -23,6 +23,9 @@ export interface PlatformWhatsAppSettings {
   live?: PlatformWhatsAppSlot;
   /** The one "Connect with Meta" switch for both modes. On unless saved as off. */
   embeddedSignupEnabled?: boolean;
+  /** Platform-wide web addresses (no trailing slash). Empty when not saved yet. */
+  frontendUrl?: string;
+  backendUrl?: string;
 }
 
 export type WhatsAppMode = 'test' | 'live';
@@ -71,6 +74,9 @@ export interface UpdatePlatformWhatsAppSettingsRequest {
   webhookVerifyToken?: string | null;
   /** The one "Connect with Meta" switch for both modes. null keeps it. */
   embeddedSignupEnabled?: boolean | null;
+  /** Platform-wide. null keeps the saved one, '' clears it. */
+  frontendUrl?: string | null;
+  backendUrl?: string | null;
 }
 
 export type PlatformTemplateStatus = 'Pending' | 'Approved' | 'Rejected';
