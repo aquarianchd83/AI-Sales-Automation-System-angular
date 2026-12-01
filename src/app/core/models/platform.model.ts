@@ -1610,3 +1610,45 @@ export interface SaveAiProviderModelRequest {
   isActive: boolean;
   isDefault: boolean;
 }
+
+// ---------------------------------------------------------------------------
+// Error Logs (GET /platform/error-logs, /summary, /modules, /{errorCode}, /export)
+// ---------------------------------------------------------------------------
+
+/** ErrorLogItemDto - one row of the Error Logs list. */
+export interface ErrorLogItem {
+  errorCode: string;
+  occurredAtUtc: string;
+  level: string;
+  tenantId: string | null;
+  tenantName: string | null;
+  module: string | null;
+  method: string | null;
+  message: string;
+  requestMethod: string | null;
+  requestPath: string | null;
+}
+
+/** ErrorLogDetailDto - one error with its stack trace and a ready-to-paste text report. */
+export interface ErrorLogDetail extends ErrorLogItem {
+  exception: string | null;
+  reportText: string;
+}
+
+/** ErrorLogSummaryDto. */
+export interface ErrorLogSummary {
+  errorsLast24Hours: number;
+  tenantsAffectedLast24Hours: number;
+  topModuleLast24Hours: string | null;
+}
+
+export interface ErrorLogQuery {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  tenantId?: string;
+  module?: string;
+  level?: string;
+  /** ISO timestamp (UTC). */
+  from?: string;
+}

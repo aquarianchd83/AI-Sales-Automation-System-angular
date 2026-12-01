@@ -1,0 +1,202 @@
+<div class="page">
+  <app-page-header
+    title="Error Logs"
+    subtitle="Everything that went wrong: crashes (Errors) and messages that are stuck without a crash (Send issues). Search by the Error ID a user sends you. Phone numbers, emails and secrets are hidden."
+  >
+    <button mat-stroked-button type="button" [disabled]="detail === null" (click)="copyReport()">
+      <mat-icon>content_copy</mat-icon>
+      Copy for Claude
+    </button>
+    <button mat-flat-button color="primary" type="button" [disabled]="exporting" (click)="exportFile()">
+      <mat-icon>download</mat-icon>
+      Export errors
+    </button>
+    <button mat-stroked-button type="button" [disabled]="loading" (click)="refresh()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </app-page-header>
+
+  <mat-tab-group animationDuration="0ms" [selectedIndex]="tabIndex" (selectedIndexChange)="tabIndex = $event">
+    <mat-tab label="Errors">
+      <div class="tab-body">
+  <div class="summary" *ngIf="summary">
+    <div class="summary-card summary-card--error">
+      <strong>{{ summary.errorsLast24Hours }}</strong>
+      <span>Errors in the last 24 hours</span>
+    </div>
+    <div class="summary-card">
+      <strong>{{ summary.tenantsAffectedLast24Hours }}</strong>
+      <span>Tenants affected</span>
+    </div>
+    <div class="summary-card">
+      <strong class="summary-text">{{ shortModule(summary.topModuleLast24Hours) || '—' }}</strong>
+      <span>Most frequent source</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <mat-card class="table-card list">
+      <div class="filters">
+        <mat-form-field class="filter-tenant" subscriptSizing="dynamic">
+          <mat-label>Tenant</mat-label>
+          <mat-icon matPrefix>business</mat-icon>
+          <input matInput [formControl]="tenantSearchControl" [matAutocomplete]="tenantAuto" placeholder="All tenants" />
+          <button *ngIf="selectedTenant" mat-icon-button matSuffix type="button" aria-label="Show all tenants" (click)="clearTenant()">
+            <mat-icon>close</mat-icon>
+          </button>
+          <mat-autocomplete #tenantAuto="matAutocomplete" [displayWith]="tenantDisplay" (optionSelected)="onTenantSelected($event)">
+            <mat-option *ngFor="let tenant of tenantOptions$ | async" [value]="tenant">
+              {{ tenant.name }} <span class="muted">· {{ tenant.slug }}</span>
+            </mat-option>
+          </mat-autocomplete>
+        </mat-form-field>
+
+        <mat-form-field class="filter-select" subscriptSizing="dynamic">
+          <mat-label>Date range</mat-label>
+          <mat-select [formControl]="rangeControl">
+            <mat-option *ngFor="let option of rangeOptions" [value]="option.hours">{{ option.label }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field class="filter-select" subscriptSizing="dynamic">
+          <mat-label>Level</mat-label>
+          <mat-select [formControl]="levelControl">
+            <mat-option value="">All</mat-option>
+            <mat-option *ngFor="let level of levels" [value]="level">{{ level }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field class="filter-select" subscriptSizing="dynamic">
+          <mat-label>Module</mat-label>
+          <mat-select [formControl]="moduleControl">
+            <mat-option value="">All modules</mat-option>
+            <mat-option *ngFor="let module of modules" [value]="module" [matTooltip]="module">{{ shortModule(module) }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field class="filter-search" subscriptSizing="dynamic">
+          <mat-label>Search</mat-label>
+          <input matInput [formControl]="searchControl" placeholder="Error ID or text in the message" />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+
+        <span class="spacer"></span>
+        <span class="muted" *ngIf="!loading">{{ page.totalCount }} error{{ page.totalCount === 1 ? '' : 's' }}</span>
+      </div>
+
+      <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+      <div class="table-scroll">
+        <table mat-table [dataSource]="page.items">
+          <ng-container matColumnDef="occurredAtUtc">
+            <th mat-header-cell *matHeaderCellDef>Time</th>
+            <td mat-cell *matCellDef="let entry">{{ entry.occurredAtUtc | zonedDate: 'MMM d, h:mm a' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="errorCode">
+            <th mat-header-cell *matHeaderCellDef>Error ID</th>
+            <td mat-cell *matCellDef="let entry"><span class="code">{{ entry.errorCode }}</span></td>
+          </ng-container>
+
+          <ng-container matColumnDef="tenant">
+            <th mat-header-cell *matHeaderCellDef>Tenant</th>
+            <td mat-cell *matCellDef="let entry">
+              <span *ngIf="entry.tenantId">{{ entry.tenantName || entry.tenantId }}</span>
+              <span class="muted" *ngIf="!entry.tenantId">—</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="module">
+            <th mat-header-cell *matHeaderCellDef>Module</th>
+            <td mat-cell *matCellDef="let entry">
+              <span *ngIf="entry.module" [matTooltip]="entry.module">{{ shortModule(entry.module) }}</span>
+              <span class="muted" *ngIf="!entry.module">—</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="level">
+            <th mat-header-cell *matHeaderCellDef>Level</th>
+            <td mat-cell *matCellDef="let entry"><span class="level">{{ entry.level }}</span></td>
+          </ng-container>
+
+          <ng-container matColumnDef="message">
+            <th mat-header-cell *matHeaderCellDef>What happened</th>
+            <td mat-cell *matCellDef="let entry">{{ entry.message }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            class="clickable"
+            *matRowDef="let entry; columns: displayedColumns"
+            [class.selected]="selected?.errorCode === entry.errorCode"
+            (click)="open(entry)"
+          ></tr>
+        </table>
+      </div>
+
+      <div class="empty-state" *ngIf="!loading && !page.items.length">
+        <mat-icon class="empty-icon">check_circle</mat-icon>
+        <p>No errors match these filters.</p>
+      </div>
+
+      <mat-paginator
+        [length]="page.totalCount"
+        [pageSize]="page.pageSize"
+        [pageIndex]="page.page - 1"
+        [pageSizeOptions]="pageSizeOptions"
+        showFirstLastButtons
+        (page)="onPage($event)"
+      ></mat-paginator>
+    </mat-card>
+
+    <mat-card class="detail" *ngIf="selected">
+      <div class="detail-head">
+        <h3>
+          <span class="code">{{ selected.errorCode }}</span>
+          <ng-container *ngIf="selected.module"> · {{ shortModule(selected.module) }}</ng-container>
+        </h3>
+        <button mat-icon-button type="button" aria-label="Close details" (click)="closeDetail()"><mat-icon>close</mat-icon></button>
+      </div>
+
+      <mat-progress-bar mode="indeterminate" *ngIf="detailLoading"></mat-progress-bar>
+
+      <p class="muted" *ngIf="!detailLoading && !detail">These details could not be loaded. Please try again.</p>
+
+      <ng-container *ngIf="detail">
+        <dl>
+          <dt>Time</dt>
+          <dd>{{ detail.occurredAtUtc | zonedDate: 'medium' }}</dd>
+          <dt>Tenant</dt>
+          <dd>{{ detail.tenantName || (detail.tenantId ? detail.tenantId : '—') }}</dd>
+          <dt>Where</dt>
+          <dd>{{ shortModule(detail.module) || '—' }}<ng-container *ngIf="detail.method">::{{ detail.method }}</ng-container></dd>
+          <dt>Request</dt>
+          <dd>{{ detail.requestPath ? (detail.requestMethod || '') + ' ' + detail.requestPath : '—' }}</dd>
+          <dt>Message</dt>
+          <dd>{{ detail.message }}</dd>
+        </dl>
+
+        <pre class="trace" *ngIf="detail.exception">{{ detail.exception }}</pre>
+        <p class="muted small">Phone numbers, emails and secrets are hidden.</p>
+
+        <div class="detail-actions">
+          <button mat-flat-button color="primary" type="button" (click)="copyReport()">
+            <mat-icon>content_copy</mat-icon>
+            Copy for Claude
+          </button>
+          <button mat-stroked-button type="button" (click)="copyCode(detail.errorCode)">Copy Error ID</button>
+        </div>
+      </ng-container>
+    </mat-card>
+  </div>
+      </div>
+    </mat-tab>
+    <mat-tab label="Send issues">
+      <div class="tab-body">
+        <app-platform-send-issues [embedded]="true"></app-platform-send-issues>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

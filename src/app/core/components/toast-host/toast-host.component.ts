@@ -12,7 +12,13 @@ import { NotificationService, Toast } from '../../services/notification.service'
         class="toast toast--{{ t.kind }}"
         [attr.role]="t.kind === 'error' ? 'alert' : 'status'"
       >
-        <span class="toast-message">{{ t.message }}</span>
+        <span class="toast-message">
+          {{ t.message }}
+          <span class="toast-error-id" *ngIf="t.errorId">
+            Error ID: <strong>{{ t.errorId }}</strong> · share this with support
+            <button type="button" class="toast-copy" (click)="copy(t.errorId)">Copy</button>
+          </span>
+        </span>
         <button type="button" class="toast-dismiss" (click)="notify.dismiss(t.id)">Dismiss</button>
       </div>
     </div>
@@ -60,6 +66,22 @@ import { NotificationService, Toast } from '../../services/notification.service'
         white-space: pre-line;
         overflow-wrap: anywhere;
       }
+      .toast-error-id {
+        display: block;
+        margin-top: 4px;
+        font-size: 12px;
+        opacity: 0.9;
+      }
+      .toast-copy {
+        margin-left: 4px;
+        padding: 0 6px;
+        font: inherit;
+        color: #fff;
+        cursor: pointer;
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 6px;
+      }
       .toast-dismiss {
         flex: 0 0 auto;
         padding: 6px 10px;
@@ -90,6 +112,11 @@ import { NotificationService, Toast } from '../../services/notification.service'
 })
 export class ToastHostComponent {
   constructor(readonly notify: NotificationService) {}
+
+  /** Copies the Error ID so it can be pasted to support; silently does nothing where the browser blocks clipboard access (the ID stays visible to read out). */
+  copy(errorId: string): void {
+    navigator.clipboard?.writeText(errorId).catch(() => undefined);
+  }
 
   trackToast(_: number, t: Toast): number {
     return t.id;

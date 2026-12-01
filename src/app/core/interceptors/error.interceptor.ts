@@ -18,6 +18,8 @@ interface ProblemDetails {
   detail?: string;
   status?: number;
   errors?: Record<string, string[]>;
+  /** Set by the API for an unexpected (500) failure; the platform team finds the full error by this code. */
+  errorId?: string;
 }
 
 /**
@@ -40,7 +42,7 @@ export class ErrorInterceptor implements HttpInterceptor {
           // 401s are recorded too: a user bounced back to /login is a prime "stuck" signal.
           this.analytics.trackApiError(req.method, error.url ?? req.url, error.status);
           if (error.status !== 401 && !this.isPlanRefusal(error) && !this.isPublicPage(req)) {
-            this.notify.error(this.toMessage(error));
+            this.notify.error(this.toMessage(error), this.toErrorId(error));
           }
         }
         return throwError(() => error);
@@ -56,6 +58,11 @@ export class ErrorInterceptor implements HttpInterceptor {
   /** The API's 403 for a feature the plan does not include - "Content Studio is not part of your plan. Upgrade to Premium to use it." */
   private isPlanRefusal(error: HttpErrorResponse): boolean {
     return error.status === 403 && /is not part of your plan/i.test(this.toMessage(error));
+  }
+
+  private toErrorId(error: HttpErrorResponse): string | undefined {
+    const problem = error.error as ProblemDetails | string | null;
+    return problem && typeof problem === 'object' && typeof problem.errorId === 'string' ? problem.errorId : undefined;
   }
 
   private toMessage(error: HttpErrorResponse): string {

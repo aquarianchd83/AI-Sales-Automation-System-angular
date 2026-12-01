@@ -33,7 +33,13 @@ describe('ErrorInterceptor', () => {
   it('shows a toast for an ordinary failure', () => {
     fail(500, { title: 'Something broke' });
 
-    expect(notify.error).toHaveBeenCalledWith('Something broke');
+    expect(notify.error).toHaveBeenCalledWith('Something broke', undefined);
+  });
+
+  it('passes the Error ID of an unexpected failure to the toast so the user can quote it', () => {
+    fail(500, { title: 'An unexpected error occurred.', errorId: 'ERR-8F3K2' });
+
+    expect(notify.error).toHaveBeenCalledWith('An unexpected error occurred.', 'ERR-8F3K2');
   });
 
   it('stays quiet when a feature is outside the plan - the locked menu entry and its preview page say so', () => {

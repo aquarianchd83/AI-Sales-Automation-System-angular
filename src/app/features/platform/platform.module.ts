@@ -27,6 +27,8 @@ import { PlatformEmbeddingSettingsComponent } from './platform-embedding-setting
 import { PlatformKnowledgeComponent } from './platform-knowledge/platform-knowledge.component';
 import { PlatformKnowledgeDeprecateDialogComponent } from './platform-knowledge-deprecate-dialog/platform-knowledge-deprecate-dialog.component';
 import { PlatformKnowledgeFormDialogComponent } from './platform-knowledge-form-dialog/platform-knowledge-form-dialog.component';
+import { PlatformErrorLogsComponent } from './platform-error-logs/platform-error-logs.component';
+import { PlatformSendIssuesComponent } from './platform-send-issues/platform-send-issues.component';
 import { PlatformLogsComponent } from './platform-logs/platform-logs.component';
 import { PlatformDeliveryTrackingComponent } from './platform-delivery-tracking/platform-delivery-tracking.component';
 import { PlatformConversationsComponent } from './platform-conversations/platform-conversations.component';
@@ -116,6 +118,8 @@ const routes: Routes = [
       { path: 'users', component: PlatformUserSearchComponent },
       { path: 'audit-log', component: PlatformAuditLogComponent },
       { path: 'logs', component: PlatformLogsComponent },
+      { path: 'error-logs', component: PlatformErrorLogsComponent },
+      { path: 'send-issues', component: PlatformSendIssuesComponent },
       { path: 'knowledge', component: PlatformKnowledgeComponent },
   { path: 'studio-questionnaires', component: PlatformStudioQuestionnairesComponent },
       // Videos tenants asked for in the Story studio: the admin writes the script and uploads the video.
@@ -187,6 +191,8 @@ const routes: Routes = [
     PlatformUserSearchComponent,
     PlatformAuditLogComponent,
     PlatformLogsComponent,
+    PlatformErrorLogsComponent,
+    PlatformSendIssuesComponent,
     PlatformKnowledgeComponent,
     PlatformEmbeddingSettingsComponent,
     PlatformKnowledgeFormDialogComponent,

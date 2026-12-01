@@ -323,6 +323,7 @@ describe('ShellComponent sidenav', () => {
       'forward_to_inboxTenant Notifications',
       'forumTenant Conversations',
       'mark_chat_readDelivery Tracking',
+      'report_problemSend Issues',
       'menu_bookKnowledge Base', // platform knowledge: stays
       'quizStudio Questionnaires',
       'movieVideo Requests',
@@ -349,6 +350,7 @@ describe('ShellComponent sidenav', () => {
       'scienceRazorpay',
       'ads_clickMeta Ads',
       'receipt_longLogs',
+      'bug_reportError Logs',
       'historyAudit Log',
       'storageDatabase Size',
       'personMy Profile',
