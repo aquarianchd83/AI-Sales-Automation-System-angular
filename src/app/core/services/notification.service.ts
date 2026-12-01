@@ -7,6 +7,8 @@ export interface Toast {
   id: number;
   kind: ToastKind;
   message: string;
+  /** Set on an error toast for an unexpected failure: the code the platform team looks up in Error Logs. */
+  errorId?: string;
 }
 
 /**
@@ -25,8 +27,8 @@ export class NotificationService {
     this.push('success', message);
   }
 
-  error(message: string): void {
-    this.push('error', message);
+  error(message: string, errorId?: string): void {
+    this.push('error', message, errorId);
   }
 
   info(message: string): void {
@@ -37,7 +39,7 @@ export class NotificationService {
     this.toastsSubject.next(this.toastsSubject.value.filter((t) => t.id !== id));
   }
 
-  private push(kind: ToastKind, message: string): void {
-    this.toastsSubject.next([...this.toastsSubject.value, { id: this.nextId++, kind, message }]);
+  private push(kind: ToastKind, message: string, errorId?: string): void {
+    this.toastsSubject.next([...this.toastsSubject.value, { id: this.nextId++, kind, message, errorId }]);
   }
 }

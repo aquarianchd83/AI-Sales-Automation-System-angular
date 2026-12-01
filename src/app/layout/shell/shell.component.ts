@@ -299,6 +299,7 @@ export class ShellComponent implements OnInit, OnDestroy {
       label: 'Monitoring',
       items: [
         { label: 'Logs', icon: 'receipt_long', route: '/platform/logs', roles: [] },
+        { label: 'Error Logs', icon: 'bug_report', route: '/platform/error-logs', roles: [] },
         { label: 'Audit Log', icon: 'history', route: '/platform/audit-log', roles: [] },
         { label: 'Database Size', icon: 'storage', route: '/platform/database-size', roles: [] },
       ],
