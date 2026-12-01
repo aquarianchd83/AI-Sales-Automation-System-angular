@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { Observable, Subject, of } from 'rxjs';
@@ -38,10 +38,7 @@ export const SEND_ISSUE_LABELS: Readonly<Record<string, string>> = {
 export class PlatformSendIssuesComponent implements OnInit, OnDestroy {
   @ViewChild(MatPaginator) paginator?: MatPaginator;
 
-  /** True when shown inside the Error Logs page, which already has the page title. */
-  @Input() embedded = false;
-
-  readonly displayedColumns = ['lastSeen', 'tenant', 'customer', 'problem', 'fix', 'state'];
+  readonly displayedColumns = ['select', 'lastSeen', 'tenant', 'customer', 'problem', 'fix', 'state', 'actions'];
   readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
   readonly codes = Object.keys(SEND_ISSUE_LABELS);
 
@@ -59,6 +56,10 @@ export class PlatformSendIssuesComponent implements OnInit, OnDestroy {
   page: PagedResult<SendIssue> = emptyPage<SendIssue>();
   loading = true;
   scanning = false;
+  resolving = false;
+
+  /** Ids of the open issues ticked in the table. */
+  readonly selectedIds = new Set<string>();
 
   private query: SendIssueQuery = { state: 'open', page: 1, pageSize: DEFAULT_PAGE_SIZE };
   private readonly reload$ = new Subject<void>();
@@ -110,16 +111,75 @@ export class PlatformSendIssuesComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  get openOnPage(): SendIssue[] {
+    return this.page.items.filter((i) => !i.resolvedAtUtc);
+  }
+
+  get allSelected(): boolean {
+    return this.openOnPage.length > 0 && this.openOnPage.every((i) => this.selectedIds.has(i.id));
+  }
+
+  get someSelected(): boolean {
+    return this.selectedIds.size > 0 && !this.allSelected;
+  }
+
+  toggle(issue: SendIssue, checked: boolean): void {
+    if (checked) {
+      this.selectedIds.add(issue.id);
+    } else {
+      this.selectedIds.delete(issue.id);
+    }
+  }
+
+  toggleAll(checked: boolean): void {
+    this.openOnPage.forEach((i) => this.toggle(i, checked));
+  }
+
+  resolveOne(issue: SendIssue): void {
+    this.resolve([issue.id]);
+  }
+
+  resolveSelected(): void {
+    this.resolve([...this.selectedIds]);
+  }
+
+  private resolve(ids: string[]): void {
+    if (!ids.length) {
+      return;
+    }
+    this.resolving = true;
+    this.issues
+      .resolve(ids)
+      .pipe(
+        finalize(() => (this.resolving = false)),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: (result) => {
+          this.selectedIds.clear();
+          this.notify.success(
+            result.resolved === 1
+              ? 'Marked as resolved. It will come back only if the problem clears and then happens again.'
+              : `${result.resolved} issues marked as resolved. They will come back only if the problem clears and then happens again.`
+          );
+          this.refresh();
+        },
+        error: () => this.notify.error('Could not mark these as resolved. Please try again.'),
+      });
+  }
+
   label(code: string): string {
     return SEND_ISSUE_LABELS[code] ?? code;
   }
 
   onPage(event: PageEvent): void {
+    this.selectedIds.clear();
     this.query = { ...this.query, page: event.pageIndex + 1, pageSize: event.pageSize };
     this.reload$.next();
   }
 
   refresh(): void {
+    this.selectedIds.clear();
     this.reload$.next();
     this.summary$.next();
   }
@@ -142,6 +202,7 @@ export class PlatformSendIssuesComponent implements OnInit, OnDestroy {
   }
 
   private apply(change: Partial<SendIssueQuery>): void {
+    this.selectedIds.clear();
     this.query = { ...this.query, ...change, page: 1 };
     this.paginator?.firstPage();
     this.reload$.next();

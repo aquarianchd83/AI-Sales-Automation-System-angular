@@ -241,7 +241,6 @@ export class ShellComponent implements OnInit, OnDestroy {
         { label: 'Tenant Notifications', icon: 'forward_to_inbox', route: '/platform/tenant-notifications', roles: [] },
         { label: 'Tenant Conversations', icon: 'forum', route: '/platform/conversations', roles: [] },
         { label: 'Delivery Tracking', icon: 'mark_chat_read', route: '/platform/delivery-tracking', roles: [] },
-        { label: 'Send Issues', icon: 'report_problem', route: '/platform/send-issues', roles: [] },
         { label: 'Knowledge Base', icon: 'menu_book', route: '/platform/knowledge', roles: [] },
         { label: 'Studio Questionnaires', icon: 'quiz', route: '/platform/studio-questionnaires', roles: [] },
         { label: 'Video Requests', icon: 'movie', route: '/platform/video-requests', roles: [] },
@@ -301,6 +300,7 @@ export class ShellComponent implements OnInit, OnDestroy {
       items: [
         { label: 'Logs', icon: 'receipt_long', route: '/platform/logs', roles: [] },
         { label: 'Error Logs', icon: 'bug_report', route: '/platform/error-logs', roles: [] },
+        { label: 'Send Issues', icon: 'report_problem', route: '/platform/send-issues', roles: [] },
         { label: 'Audit Log', icon: 'history', route: '/platform/audit-log', roles: [] },
         { label: 'Database Size', icon: 'storage', route: '/platform/database-size', roles: [] },
       ],

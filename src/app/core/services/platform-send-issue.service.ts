@@ -65,6 +65,11 @@ export class PlatformSendIssueService {
     return this.http.get<SendIssueSummary>(`${this.baseUrl}/summary`, { params });
   }
 
+  /** Marks these open issues as resolved; returns how many were still open. */
+  resolve(ids: string[]): Observable<{ resolved: number }> {
+    return this.http.post<{ resolved: number }>(`${this.baseUrl}/resolve`, { ids });
+  }
+
   /** Runs the check now instead of waiting for its 10-minute schedule. Sends nothing. */
   scan(): Observable<{ reported: number; resolved: number }> {
     return this.http.post<{ reported: number; resolved: number }>(`${this.baseUrl}/scan`, null);

@@ -29,6 +29,11 @@ export class PlatformErrorLogService {
     return this.http.get<ErrorLogDetail>(`${this.baseUrl}/${encodeURIComponent(errorCode)}`);
   }
 
+  /** Marks these errors as resolved; returns how many were still open. */
+  resolve(errorCodes: string[]): Observable<{ resolved: number }> {
+    return this.http.post<{ resolved: number }>(`${this.baseUrl}/resolve`, { errorCodes });
+  }
+
   /** The errors matching the filters as one plain-text file. */
   exportText(query: ErrorLogQuery): Observable<Blob> {
     return this.http.get(`${this.baseUrl}/export`, { params: this.params(query), responseType: 'blob' });
@@ -40,6 +45,7 @@ export class PlatformErrorLogService {
       ...(query.tenantId ? { TenantId: query.tenantId } : {}),
       ...(query.module ? { Module: query.module } : {}),
       ...(query.level ? { Level: query.level } : {}),
+      ...(query.status ? { Status: query.status } : {}),
       ...(query.from ? { From: query.from } : {}),
     };
   }
