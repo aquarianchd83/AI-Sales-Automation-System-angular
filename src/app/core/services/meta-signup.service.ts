@@ -1,9 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { DOCUMENT } from '@angular/common';
-import { Inject, Injectable, NgZone } from '@angular/core';
+import { Inject, Injectable, NgZone, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
+import { WhatsAppStatusChangedService } from './whatsapp-status-changed.service';
 import { CompleteMetaSignupRequest, MetaSignupClientConfig, MetaSignupResult } from '../models/meta-signup.model';
 
 export const META_SDK_SCRIPT = 'https://connect.facebook.net/en_US/sdk.js';
@@ -33,6 +35,8 @@ export class MetaSignupService {
   private loading: Promise<FacebookSdk> | null = null;
   private initialisedFor: string | null = null;
 
+  private readonly statusChanged = inject(WhatsAppStatusChangedService);
+
   constructor(private readonly http: HttpClient, @Inject(DOCUMENT) private readonly document: Document, private readonly zone: NgZone) {}
 
   getConfig(): Observable<MetaSignupClientConfig> {
@@ -45,12 +49,12 @@ export class MetaSignupService {
   }
 
   complete(request: CompleteMetaSignupRequest): Observable<MetaSignupResult> {
-    return this.http.post<MetaSignupResult>(`${this.baseUrl}/complete`, request);
+    return this.http.post<MetaSignupResult>(`${this.baseUrl}/complete`, request).pipe(tap(() => this.statusChanged.notify()));
   }
 
   /** Carries on from the first step not done, with the credentials already saved. */
   resume(): Observable<MetaSignupResult> {
-    return this.http.post<MetaSignupResult>(`${this.baseUrl}/resume`, {});
+    return this.http.post<MetaSignupResult>(`${this.baseUrl}/resume`, {}).pipe(tap(() => this.statusChanged.notify()));
   }
 
   /**

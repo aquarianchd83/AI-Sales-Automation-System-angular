@@ -1,8 +1,10 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
+import { WhatsAppStatusChangedService } from './whatsapp-status-changed.service';
 import {
   TenantCharges,
   TenantMessageUsage,
@@ -19,6 +21,8 @@ import {
 @Injectable({ providedIn: 'root' })
 export class TenantSettingsService {
   private readonly baseUrl = `${environment.apiBaseUrl}/tenant-settings`;
+
+  private readonly statusChanged = inject(WhatsAppStatusChangedService);
 
   constructor(private readonly http: HttpClient) {}
 
@@ -40,17 +44,17 @@ export class TenantSettingsService {
 
   /** Records Automatic or Manual on the tenant's saved connection - nothing else changes. Fails (409) before anything is connected. */
   setWhatsAppConnectionMode(mode: WhatsAppConnectionMode): Observable<TenantWhatsAppConfig> {
-    return this.http.put<TenantWhatsAppConfig>(`${this.baseUrl}/whatsapp/connection-mode`, { mode });
+    return this.http.put<TenantWhatsAppConfig>(`${this.baseUrl}/whatsapp/connection-mode`, { mode }).pipe(tap(() => this.statusChanged.notify()));
   }
 
   /** Saves the tenant's own WhatsApp credentials. Clears any earlier verification - verify again afterwards. */
   saveWhatsAppConfig(request: UpdateTenantWhatsAppConfigRequest): Observable<TenantWhatsAppConfig> {
-    return this.http.put<TenantWhatsAppConfig>(`${this.baseUrl}/whatsapp`, request);
+    return this.http.put<TenantWhatsAppConfig>(`${this.baseUrl}/whatsapp`, request).pipe(tap(() => this.statusChanged.notify()));
   }
 
   /** Asks Meta whether the saved credentials reach the phone number; the answer comes back on the config. */
   verifyWhatsAppConfig(): Observable<TenantWhatsAppConfig> {
-    return this.http.post<TenantWhatsAppConfig>(`${this.baseUrl}/whatsapp/verify`, {});
+    return this.http.post<TenantWhatsAppConfig>(`${this.baseUrl}/whatsapp/verify`, {}).pipe(tap(() => this.statusChanged.notify()));
   }
 
   /** How much of this calendar month's WhatsApp message quota the tenant has used. */
