@@ -240,9 +240,9 @@
               </rect>
             </svg>
             <div class="ledger-chart-foot muted" *ngIf="chartHasData">
-              <span>{{ chartDaily[0]?.date }}</span>
+              <span>{{ chartDaily[0].date }}</span>
               <span>Peak day: {{ formatUnits(chartPeak) }}</span>
-              <span>{{ chartDaily[chartDaily.length - 1]?.date }}</span>
+              <span>{{ chartDaily[chartDaily.length - 1].date }}</span>
             </div>
           </div>
 
