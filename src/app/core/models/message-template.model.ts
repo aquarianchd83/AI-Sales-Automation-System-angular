@@ -249,12 +249,39 @@ export interface TemplateSyncResult {
   matchedCount: number;
   statusUpdatedCount: number;
   unmatchedRemoteTemplateNames: string[];
+  /** Templates the connected WhatsApp account did not have; they were sent again. */
+  missingOnMetaCount?: number;
+  /** False when this account has no Meta connection; nothing was checked or changed. */
+  connected?: boolean;
+  notConnectedReason?: string | null;
+  /** Set when WhatsApp would not give its template list; nothing was changed. */
+  readError?: string | null;
 }
 
 /** A "Sync all" result in plain words for a non-technical user. */
 export function describeTemplateSyncAll(result: TemplateSyncResult): { kind: 'success' | 'error'; message: string } {
   const plural = (n: number) => `${n} template${n === 1 ? '' : 's'}`;
+  if (result.connected === false) {
+    return {
+      kind: 'error',
+      message:
+        `Templates could not be synced because WhatsApp is disconnected. ${result.notConnectedReason ?? ''} ` +
+        'Connect your WhatsApp Business Account first, then click Sync all again.',
+    };
+  }
+  if (result.readError) {
+    return {
+      kind: 'error',
+      message: `Templates could not be synced. ${result.readError} Reconnect WhatsApp if needed, then click Sync all again. Nothing was changed.`,
+    };
+  }
   const done: string[] = [];
+  if (result.missingOnMetaCount && result.missingOnMetaCount > 0) {
+    done.push(
+      `${plural(result.missingOnMetaCount)} ${result.missingOnMetaCount === 1 ? 'was' : 'were'} not found in your connected WhatsApp account, so ` +
+        `${result.missingOnMetaCount === 1 ? 'it was' : 'they were'} marked "Not on Meta" and sent again for review.`,
+    );
+  }
   if (result.createdCount > 0) {
     done.push(`${plural(result.createdCount)} sent to WhatsApp for review.`);
   }
