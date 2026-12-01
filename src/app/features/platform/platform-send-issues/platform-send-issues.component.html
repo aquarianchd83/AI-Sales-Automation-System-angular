@@ -1,0 +1,137 @@
+<div class="page">
+  <app-page-header
+    title="Send Issues"
+    subtitle="Messages that are not going out although nothing crashed: why, and what to do. Checked every 10 minutes and on every send."
+  >
+    <button mat-flat-button color="primary" type="button" [disabled]="scanning" (click)="checkNow()">
+      <mat-icon>search</mat-icon>
+      Check now
+    </button>
+    <button mat-stroked-button type="button" [disabled]="loading" (click)="refresh()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </app-page-header>
+
+  <div class="summary" *ngIf="summary">
+    <div class="summary-card summary-card--open">
+      <strong>{{ summary.open }}</strong>
+      <span>Open issues</span>
+    </div>
+    <div class="summary-card">
+      <strong>{{ summary.tenantsAffected }}</strong>
+      <span>Tenants affected</span>
+    </div>
+    <div class="summary-card" *ngFor="let item of summary.byCode">
+      <strong>{{ item.count }}</strong>
+      <span>{{ label(item.code) }}</span>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    <div class="filters">
+      <mat-form-field class="filter-select" subscriptSizing="dynamic">
+        <mat-label>Tenant</mat-label>
+        <mat-select [formControl]="tenantControl">
+          <mat-option value="">All tenants</mat-option>
+          <mat-option *ngFor="let tenant of tenants$ | async" [value]="tenant.id">{{ tenant.name }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field class="filter-select" subscriptSizing="dynamic">
+        <mat-label>Problem</mat-label>
+        <mat-select [formControl]="codeControl">
+          <mat-option value="">All problems</mat-option>
+          <mat-option *ngFor="let code of codes" [value]="code">{{ label(code) }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field class="filter-select" subscriptSizing="dynamic">
+        <mat-label>State</mat-label>
+        <mat-select [formControl]="stateControl">
+          <mat-option value="open">Open</mat-option>
+          <mat-option value="resolved">Resolved</mat-option>
+          <mat-option value="all">All</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field class="filter-search" subscriptSizing="dynamic">
+        <mat-label>Search</mat-label>
+        <input matInput [formControl]="searchControl" placeholder="Customer name, phone or reason" />
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+    <div class="table-scroll">
+      <table mat-table [dataSource]="page.items">
+        <ng-container matColumnDef="lastSeen">
+          <th mat-header-cell *matHeaderCellDef>Last seen</th>
+          <td mat-cell *matCellDef="let issue">
+            {{ issue.lastSeenUtc | zonedDate: 'MMM d, h:mm a' }}
+            <div class="muted">
+              since {{ issue.firstSeenUtc | zonedDate: 'MMM d, h:mm a' }} · seen {{ issue.occurrences }}×
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="tenant">
+          <th mat-header-cell *matHeaderCellDef>Tenant / campaign</th>
+          <td mat-cell *matCellDef="let issue">
+            <a [routerLink]="['/platform/tenants', issue.tenantId]">{{ issue.tenantName }}</a>
+            <div class="muted" *ngIf="issue.campaignName">{{ issue.campaignName }}</div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="customer">
+          <th mat-header-cell *matHeaderCellDef>Customer</th>
+          <td mat-cell *matCellDef="let issue">
+            <ng-container *ngIf="issue.customerName; else wholeTenant">
+              {{ issue.customerName }}
+              <div class="muted">{{ issue.maskedPhone }} · step {{ issue.stepNumber }}</div>
+            </ng-container>
+            <ng-template #wholeTenant><span class="muted">Whole tenant</span></ng-template>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="problem">
+          <th mat-header-cell *matHeaderCellDef>What is wrong</th>
+          <td mat-cell *matCellDef="let issue">
+            <span class="chip">{{ label(issue.code) }}</span>
+            <div>{{ issue.reason }}</div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="fix">
+          <th mat-header-cell *matHeaderCellDef>What to do</th>
+          <td mat-cell *matCellDef="let issue">{{ issue.fix }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="state">
+          <th mat-header-cell *matHeaderCellDef>State</th>
+          <td mat-cell *matCellDef="let issue">
+            <span *ngIf="!issue.resolvedAtUtc">Open</span>
+            <span class="muted" *ngIf="issue.resolvedAtUtc">Resolved {{ issue.resolvedAtUtc | zonedDate: 'MMM d, h:mm a' }}</span>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let issue; columns: displayedColumns"></tr>
+      </table>
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && !page.items.length">
+      <p>No send issues match these filters.</p>
+    </div>
+
+    <mat-paginator
+      [length]="page.totalCount"
+      [pageSize]="page.pageSize"
+      [pageIndex]="page.page - 1"
+      [pageSizeOptions]="pageSizeOptions"
+      showFirstLastButtons
+      (page)="onPage($event)"
+    ></mat-paginator>
+  </mat-card>
+</div>
