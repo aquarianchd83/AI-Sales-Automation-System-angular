@@ -8,6 +8,9 @@ import { filter, finalize, map, shareReplay, switchMap, takeUntil } from 'rxjs/o
 import { AuthService } from '../../core/services/auth.service';
 import { LeadFollowUpService } from '../../core/services/lead-follow-up.service';
 import { PlatformMode, PlatformModeStore } from '../../core/services/platform-mode.store';
+import { TenantSettingsService } from '../../core/services/tenant-settings.service';
+import { PlatformWhatsAppSettingsService } from '../../core/services/platform-whatsapp-settings.service';
+import { WhatsAppHeaderStatus, platformWhatsAppHeaderStatus, tenantWhatsAppHeaderStatus } from '../../core/models/whatsapp-header-status.model';
 import { AppRole, REPORT_ROLES, User } from '../../core/models/user.model';
 import { Announcement, PLATFORM_ADMIN_ROLES, PlatformNotification, platformNotificationRoute } from '../../core/models/platform.model';
 import { AccountRecoveryService } from '../../core/services/account-recovery.service';
@@ -388,6 +391,38 @@ export class ShellComponent implements OnInit, OnDestroy {
   /** Test / Live mode the platform's WhatsApp number or Razorpay keys are in, for the chip beside their entries. */
   modes: { whatsApp: PlatformMode | null; razorpay: PlatformMode | null } = { whatsApp: null, razorpay: null };
 
+  /** The WhatsApp icon in the top bar: connected or not, for the tenant's own connection or (platform console) the platform number. Null until read. */
+  whatsAppStatus: WhatsAppHeaderStatus | null = null;
+
+  /** Only the people who can open WhatsApp Settings see the icon (it links there). */
+  get showWhatsAppStatus(): boolean {
+    return !!this.whatsAppStatus && !this.onboardingActive && !this.onOnboardingPage;
+  }
+
+  /** Reads the connection again (also after every page change, since saving or verifying happens on the settings page). A failed read leaves the icon off rather than wrongly red. */
+  private refreshWhatsAppStatus(): void {
+    try {
+      if (this.isPlatformSuperAdmin) {
+        if (this.auth.isImpersonating) {
+          return;
+        }
+        this.injector
+          .get(PlatformWhatsAppSettingsService)
+          .get()
+          .pipe(takeUntil(this.destroy$))
+          .subscribe({ next: (s) => (this.whatsAppStatus = platformWhatsAppHeaderStatus(s)), error: () => undefined });
+      } else if (this.auth.hasAnyRole(TENANT_ADMIN_ONLY)) {
+        this.injector
+          .get(TenantSettingsService)
+          .getWhatsAppConfig()
+          .pipe(takeUntil(this.destroy$))
+          .subscribe({ next: (c) => (this.whatsAppStatus = tenantWhatsAppHeaderStatus(c)), error: () => undefined });
+      }
+    } catch {
+      // Services unavailable: no icon.
+    }
+  }
+
   modeChip(item: NavItem): PlatformMode | null {
     return item.modeChip ? this.modes[item.modeChip] : null;
   }
@@ -700,6 +735,7 @@ export class ShellComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.updateHeading(this.router.url);
     this.refreshFollowUpsToApprove();
+    this.refreshWhatsAppStatus();
     if (this.isPlatformSuperAdmin) {
       const modeStore = this.injector.get(PlatformModeStore);
       modeStore.whatsApp$.pipe(takeUntil(this.destroy$)).subscribe((m) => (this.modes = { ...this.modes, whatsApp: m }));
@@ -721,6 +757,7 @@ export class ShellComponent implements OnInit, OnDestroy {
         this.refreshOpenTickets();
         // Suggestions are confirmed or dismissed on the Follow-ups page and on a lead, so the count is read again as the tenant moves on.
         this.refreshFollowUpsToApprove();
+        this.refreshWhatsAppStatus();
         // Credits are spent in the background and by what the tenant does on any page, so the figure is read again as they move around.
         if (!this.isPlatformSuperAdmin) {
           this.entitlementsLoader.load(true).subscribe({ error: () => undefined });
