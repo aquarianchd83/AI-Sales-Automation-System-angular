@@ -349,6 +349,7 @@ describe('ShellComponent sidenav', () => {
       'scienceRazorpay',
       'ads_clickMeta Ads',
       'receipt_longLogs',
+      'bug_reportError Logs',
       'historyAudit Log',
       'storageDatabase Size',
       'personMy Profile',
