@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { Observable, Subject, of } from 'rxjs';
@@ -37,6 +37,9 @@ export const SEND_ISSUE_LABELS: Readonly<Record<string, string>> = {
 })
 export class PlatformSendIssuesComponent implements OnInit, OnDestroy {
   @ViewChild(MatPaginator) paginator?: MatPaginator;
+
+  /** True when shown inside the Error Logs page, which already has the page title. */
+  @Input() embedded = false;
 
   readonly displayedColumns = ['lastSeen', 'tenant', 'customer', 'problem', 'fix', 'state'];
   readonly pageSizeOptions = PAGE_SIZE_OPTIONS;

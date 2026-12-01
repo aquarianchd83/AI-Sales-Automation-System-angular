@@ -1,5 +1,5 @@
 <div class="page">
-  <app-page-header
+  <app-page-header *ngIf="!embedded"
     title="Send Issues"
     subtitle="Messages that are not going out although nothing crashed: why, and what to do. Checked every 10 minutes and on every send."
   >
@@ -12,6 +12,17 @@
       Refresh
     </button>
   </app-page-header>
+
+  <div class="embedded-actions" *ngIf="embedded">
+    <button mat-flat-button color="primary" type="button" [disabled]="scanning" (click)="checkNow()">
+      <mat-icon>search</mat-icon>
+      Check now
+    </button>
+    <button mat-stroked-button type="button" [disabled]="loading" (click)="refresh()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </div>
 
   <div class="summary" *ngIf="summary">
     <div class="summary-card summary-card--open">

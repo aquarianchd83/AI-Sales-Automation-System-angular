@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { ActivatedRoute } from '@angular/router';
 import { Observable, Subject, of } from 'rxjs';
 import {
   catchError,
@@ -70,6 +71,9 @@ export class PlatformErrorLogsComponent implements OnInit, OnDestroy {
     )
   );
 
+  /** 0 = Errors, 1 = Send issues (opened directly with ?tab=send-issues). */
+  tabIndex = 0;
+
   modules: string[] = [];
   summary: ErrorLogSummary | null = null;
   selectedTenant: TenantOption | null = null;
@@ -90,10 +94,12 @@ export class PlatformErrorLogsComponent implements OnInit, OnDestroy {
   constructor(
     private readonly errorLogs: PlatformErrorLogService,
     private readonly tenants: PlatformTenantService,
-    private readonly notify: NotificationService
+    private readonly notify: NotificationService,
+    private readonly route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
+    this.tabIndex = this.route.snapshot.queryParamMap.get('tab') === 'send-issues' ? 1 : 0;
     this.query = { ...this.query, from: this.fromIso(this.rangeControl.value) };
 
     this.reload$

@@ -62,3 +62,10 @@ td.mat-mdc-cell {
   padding-top: 10px;
   padding-bottom: 10px;
 }
+
+.embedded-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 12px;
+}

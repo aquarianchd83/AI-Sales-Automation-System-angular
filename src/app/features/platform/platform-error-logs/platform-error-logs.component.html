@@ -1,7 +1,7 @@
 <div class="page">
   <app-page-header
     title="Error Logs"
-    subtitle="Every error the app hit, with the reason. Search by the Error ID a user sends you. Phone numbers, emails and secrets are hidden."
+    subtitle="Everything that went wrong: crashes (Errors) and messages that are stuck without a crash (Send issues). Search by the Error ID a user sends you. Phone numbers, emails and secrets are hidden."
   >
     <button mat-stroked-button type="button" [disabled]="detail === null" (click)="copyReport()">
       <mat-icon>content_copy</mat-icon>
@@ -17,6 +17,9 @@
     </button>
   </app-page-header>
 
+  <mat-tab-group animationDuration="0ms" [selectedIndex]="tabIndex" (selectedIndexChange)="tabIndex = $event">
+    <mat-tab label="Errors">
+      <div class="tab-body">
   <div class="summary" *ngIf="summary">
     <div class="summary-card summary-card--error">
       <strong>{{ summary.errorsLast24Hours }}</strong>
@@ -188,4 +191,12 @@
       </ng-container>
     </mat-card>
   </div>
+      </div>
+    </mat-tab>
+    <mat-tab label="Send issues">
+      <div class="tab-body">
+        <app-platform-send-issues [embedded]="true"></app-platform-send-issues>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
 </div>
