@@ -8,7 +8,7 @@
       </mat-form-field>
       <button mat-stroked-button type="button" *ngIf="tenantId" (click)="clearTenantFilter()">
         <mat-icon>close</mat-icon>
-        Users of {{ tenantName || (results[0]?.tenantName) || 'this tenant' }}
+        Users of {{ tenantName || (results.length ? results[0].tenantName : null) || 'this tenant' }}
       </button>
       <span class="muted" *ngIf="!tenantId">"Which org is this email in?" — a support lookup, not a full user list.</span>
     </div>
