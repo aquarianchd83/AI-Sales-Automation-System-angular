@@ -30,4 +30,25 @@ describe('describeTemplateSyncAll', () => {
     expect(out.message).toContain('• promo_1: Invalid name');
     expect(out.message).toContain('click Sync on their row');
   });
+
+  it('says nothing was synced when the account is not connected', () => {
+    const out = describeTemplateSyncAll(result({ connected: false, notConnectedReason: 'This account is not connected to a WhatsApp Business Account on Meta yet.' }));
+    expect(out.kind).toBe('error');
+    expect(out.message).toContain('Nothing was synced.');
+    expect(out.message).toContain('not connected');
+  });
+
+  it('shows why WhatsApp would not give its list instead of "synced"', () => {
+    const out = describeTemplateSyncAll(result({ readError: 'Could not read the templates on your WhatsApp account: Error validating access token' }));
+    expect(out.kind).toBe('error');
+    expect(out.message).toContain('Nothing was changed.');
+    expect(out.message).toContain('access token');
+  });
+
+  it('tells how many templates were missing on the connected account and sent again', () => {
+    const out = describeTemplateSyncAll(result({ missingOnMetaCount: 9, createdCount: 9 }));
+    expect(out.message).toContain('9 templates were not found in your connected WhatsApp account');
+    expect(out.message).toContain('"Not on Meta"');
+    expect(out.message).toContain('9 templates sent to WhatsApp for review.');
+  });
 });
