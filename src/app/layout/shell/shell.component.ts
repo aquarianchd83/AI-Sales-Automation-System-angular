@@ -8,6 +8,7 @@ import { filter, finalize, map, shareReplay, switchMap, takeUntil } from 'rxjs/o
 import { AuthService } from '../../core/services/auth.service';
 import { LeadFollowUpService } from '../../core/services/lead-follow-up.service';
 import { PlatformMode, PlatformModeStore } from '../../core/services/platform-mode.store';
+import { WhatsAppStatusChangedService } from '../../core/services/whatsapp-status-changed.service';
 import { TenantSettingsService } from '../../core/services/tenant-settings.service';
 import { PlatformWhatsAppSettingsService } from '../../core/services/platform-whatsapp-settings.service';
 import { WhatsAppHeaderStatus, platformWhatsAppHeaderStatus, tenantWhatsAppHeaderStatus } from '../../core/models/whatsapp-header-status.model';
@@ -736,6 +737,11 @@ export class ShellComponent implements OnInit, OnDestroy {
     this.updateHeading(this.router.url);
     this.refreshFollowUpsToApprove();
     this.refreshWhatsAppStatus();
+    try {
+      this.injector.get(WhatsAppStatusChangedService).changed$.pipe(takeUntil(this.destroy$)).subscribe(() => this.refreshWhatsAppStatus());
+    } catch {
+      // No notifier: the icon still refreshes on page changes.
+    }
     if (this.isPlatformSuperAdmin) {
       const modeStore = this.injector.get(PlatformModeStore);
       modeStore.whatsApp$.pipe(takeUntil(this.destroy$)).subscribe((m) => (this.modes = { ...this.modes, whatsApp: m }));
