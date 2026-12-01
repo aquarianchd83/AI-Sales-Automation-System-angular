@@ -111,6 +111,28 @@ export class PlatformSendIssuesComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  /** True when the list shows every open issue (no single problem picked). */
+  get isOpenIssuesActive(): boolean {
+    return this.stateControl.value === 'open' && !this.codeControl.value;
+  }
+
+  /** "Open issues" box: back to all open issues. */
+  showOpenIssues(): void {
+    this.stateControl.setValue('open');
+    this.codeControl.setValue('');
+  }
+
+  /** A problem box: show only that problem among open issues; click it again to clear. */
+  toggleCode(code: string): void {
+    if (this.codeControl.value === code) {
+      this.codeControl.setValue('');
+      return;
+    }
+    this.stateControl.setValue('open', { emitEvent: false });
+    this.query = { ...this.query, state: 'open' };
+    this.codeControl.setValue(code);
+  }
+
   get openOnPage(): SendIssue[] {
     return this.page.items.filter((i) => !i.resolvedAtUtc);
   }

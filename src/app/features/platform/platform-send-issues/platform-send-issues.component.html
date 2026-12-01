@@ -18,25 +18,45 @@
   </app-page-header>
 
   <div class="summary" *ngIf="summary">
-    <div class="summary-card summary-card--open">
+    <button
+      type="button"
+      class="summary-card summary-card--open"
+      [class.summary-card--active]="isOpenIssuesActive"
+      [attr.aria-pressed]="isOpenIssuesActive"
+      matTooltip="Show all open issues"
+      (click)="showOpenIssues()"
+    >
       <strong>{{ summary.open }}</strong>
       <span>Open issues</span>
-    </div>
-    <div class="summary-card">
+    </button>
+    <button
+      type="button"
+      class="summary-card"
+      matTooltip="Pick a tenant to see only its issues"
+      (click)="tenantSelect.open()"
+    >
       <strong>{{ summary.tenantsAffected }}</strong>
       <span>Tenants affected</span>
-    </div>
-    <div class="summary-card" *ngFor="let item of summary.byCode">
+    </button>
+    <button
+      type="button"
+      class="summary-card"
+      *ngFor="let item of summary.byCode"
+      [class.summary-card--active]="codeControl.value === item.code"
+      [attr.aria-pressed]="codeControl.value === item.code"
+      [matTooltip]="codeControl.value === item.code ? 'Click again to show all problems' : 'Show only: ' + label(item.code)"
+      (click)="toggleCode(item.code)"
+    >
       <strong>{{ item.count }}</strong>
       <span>{{ label(item.code) }}</span>
-    </div>
+    </button>
   </div>
 
   <mat-card class="table-card">
     <div class="filters">
       <mat-form-field class="filter-select" subscriptSizing="dynamic">
         <mat-label>Tenant</mat-label>
-        <mat-select [formControl]="tenantControl">
+        <mat-select #tenantSelect="matSelect" [formControl]="tenantControl">
           <mat-option value="">All tenants</mat-option>
           <mat-option *ngFor="let tenant of tenants$ | async" [value]="tenant.id">{{ tenant.name }}</mat-option>
         </mat-select>

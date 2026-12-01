@@ -152,6 +152,26 @@ export class PlatformErrorLogsComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  /** "Errors in the last 24 hours" box: look at the last 24 hours; click again to look at all time. */
+  toggleLast24Hours(): void {
+    this.rangeControl.setValue(this.rangeControl.value === 24 ? 0 : 24);
+  }
+
+  /** "Most frequent source" box: show only errors from that source (within the last 24 hours); click again to clear. */
+  toggleTopModule(): void {
+    const top = this.summary?.topModuleLast24Hours;
+    if (!top) {
+      return;
+    }
+    if (this.moduleControl.value === top) {
+      this.moduleControl.setValue('');
+      return;
+    }
+    this.rangeControl.setValue(24, { emitEvent: false });
+    this.query = { ...this.query, from: this.fromIso(24) };
+    this.moduleControl.setValue(top);
+  }
+
   tenantDisplay = (value: string | TenantOption | null): string => (value && typeof value === 'object' ? value.name : '');
 
   onTenantSelected(event: MatAutocompleteSelectedEvent): void {

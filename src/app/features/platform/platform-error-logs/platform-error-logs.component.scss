@@ -173,3 +173,28 @@ td.mat-mdc-cell {
     width: 100%;
   }
 }
+
+button.summary-card {
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 0;
+  box-shadow: 0 0 0 1px transparent;
+  transition: box-shadow 0.15s, background-color 0.15s;
+
+  &:hover {
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #1565c0;
+    outline-offset: 2px;
+  }
+}
+
+.summary-card--active {
+  background: #fdecea;
+  box-shadow: 0 0 0 2px #b71c1c;
+}
