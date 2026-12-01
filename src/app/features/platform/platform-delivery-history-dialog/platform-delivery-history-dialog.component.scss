@@ -1,0 +1,10 @@
+.sub { margin: 0 0 14px; opacity: 0.75; font-size: 13px; }
+.error { color: #8a2b2b; }
+.timeline { list-style: none; margin: 8px 0 0 8px; padding: 0 0 0 18px; border-left: 2px solid #cfe3d7; }
+.timeline li { position: relative; margin-bottom: 14px; }
+.timeline li::before { content: ''; position: absolute; left: -26px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: #1b7f4b; border: 2px solid #fff; box-shadow: 0 0 0 2px #cfe3d7; }
+.timeline li.failure::before { background: #d33; }
+.timeline b { display: inline-block; min-width: 84px; }
+.at { font-size: 13px; opacity: 0.75; }
+.note { font-size: 12.5px; opacity: 0.75; margin-top: 2px; }
+.failure .note { color: #8a2b2b; opacity: 1; }

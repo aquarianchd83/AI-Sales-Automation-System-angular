@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import {
+  DeliveryHistory,
   DeliveryTrackingCampaignOption,
   DeliveryTrackingPage,
   DeliveryTrackingQuery,
@@ -22,6 +23,11 @@ export class PlatformDeliveryTrackingService {
 
   summary(query: DeliveryTrackingQuery): Observable<DeliveryTrackingSummary> {
     return this.http.get<DeliveryTrackingSummary>(`${this.baseUrl}/summary`, { params: toParams({ ...query, status: undefined }) });
+  }
+
+  /** The Queued / Sent / Delivered / Read / Failed steps of one message. */
+  history(messageId: string, platform: boolean): Observable<DeliveryHistory> {
+    return this.http.get<DeliveryHistory>(`${this.baseUrl}/${messageId}/history`, { params: toParams({ source: platform ? 'platform' : undefined } as DeliveryTrackingQuery) });
   }
 
   campaigns(tenantId?: string): Observable<DeliveryTrackingCampaignOption[]> {

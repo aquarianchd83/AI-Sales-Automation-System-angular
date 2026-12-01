@@ -30,6 +30,7 @@ import { PlatformKnowledgeFormDialogComponent } from './platform-knowledge-form-
 import { PlatformErrorLogsComponent } from './platform-error-logs/platform-error-logs.component';
 import { PlatformSendIssuesComponent } from './platform-send-issues/platform-send-issues.component';
 import { PlatformLogsComponent } from './platform-logs/platform-logs.component';
+import { PlatformDeliveryHistoryDialogComponent } from './platform-delivery-history-dialog/platform-delivery-history-dialog.component';
 import { PlatformDeliveryTrackingComponent } from './platform-delivery-tracking/platform-delivery-tracking.component';
 import { PlatformConversationsComponent } from './platform-conversations/platform-conversations.component';
 import { CountryPriceEditorComponent } from './country-price-editor/country-price-editor.component';
@@ -166,6 +167,7 @@ const routes: Routes = [
     PlatformTenantNotificationsComponent,
     PlatformConversationsComponent,
     PlatformDeliveryTrackingComponent,
+    PlatformDeliveryHistoryDialogComponent,
     PlatformConfigurationComponent,
     PlatformRefundListComponent,
     PlatformRefundReviewDialogComponent,
