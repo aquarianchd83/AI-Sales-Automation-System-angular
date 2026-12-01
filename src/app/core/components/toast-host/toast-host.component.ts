@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 
 import { NotificationService, Toast } from '../../services/notification.service';
 
-/** Renders NotificationService's toasts as a top-right stack; newest at the bottom, each closed only by Dismiss. */
+/** Renders NotificationService's toasts as a top-right stack; newest at the bottom; each hides itself after 5 seconds (Error ID toasts stay until Dismiss). */
 @Component({
   selector: 'app-toast-host',
   template: `

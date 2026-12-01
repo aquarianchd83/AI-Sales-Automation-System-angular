@@ -119,7 +119,7 @@ export class CustomerBulkTagDialogComponent {
 
           // A partial outcome is information, not a plain success.
           if (missed > 0) {
-            this.notify.info(parts.join(' '));
+            this.notify.toastInfo(parts.join(' '));
           } else {
             this.notify.success(parts.join(' '));
           }

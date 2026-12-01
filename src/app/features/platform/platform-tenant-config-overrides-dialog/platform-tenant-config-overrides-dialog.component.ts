@@ -92,7 +92,7 @@ export class PlatformTenantConfigOverridesDialogComponent {
     }
 
     if (!Object.keys(values).length) {
-      this.notify.info('No changes to save.');
+      this.notify.toastInfo('No changes to save.');
       return;
     }
 

@@ -12,7 +12,7 @@ describe('ErrorInterceptor', () => {
   let notify: jasmine.SpyObj<NotificationService>;
 
   beforeEach(() => {
-    notify = jasmine.createSpyObj('NotificationService', ['error']);
+    notify = jasmine.createSpyObj('NotificationService', ['error', 'bannerError']);
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -25,8 +25,8 @@ describe('ErrorInterceptor', () => {
     backend = TestBed.inject(HttpTestingController);
   });
 
-  const fail = (status: number, body: object) => {
-    http.get('/x').subscribe({ error: () => undefined });
+  const fail = (status: number, body: object, method: 'GET' | 'POST' = 'POST') => {
+    (method === 'GET' ? http.get('/x') : http.post('/x', {})).subscribe({ error: () => undefined });
     backend.expectOne('/x').flush(body, { status, statusText: 'err' });
   };
 
@@ -34,6 +34,19 @@ describe('ErrorInterceptor', () => {
     fail(500, { title: 'Something broke' });
 
     expect(notify.error).toHaveBeenCalledWith('Something broke', undefined);
+  });
+
+  it('shows a banner when a page could not load (GET without an Error ID)', () => {
+    fail(404, { title: 'Customer not found.' }, 'GET');
+
+    expect(notify.bannerError).toHaveBeenCalledWith('Customer not found.');
+    expect(notify.error).not.toHaveBeenCalled();
+  });
+
+  it('keeps the toast with the Error ID when a GET fails unexpectedly', () => {
+    fail(500, { title: 'An unexpected error occurred.', errorId: 'ERR-8F3K2' }, 'GET');
+
+    expect(notify.error).toHaveBeenCalledWith('An unexpected error occurred.', 'ERR-8F3K2');
   });
 
   it('passes the Error ID of an unexpected failure to the toast so the user can quote it', () => {

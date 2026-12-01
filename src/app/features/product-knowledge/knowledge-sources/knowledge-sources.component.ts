@@ -300,7 +300,7 @@ export class KnowledgeSourcesComponent implements OnInit, OnDestroy {
       .pipe(finalize(() => (this.busy = { ...this.busy, [source.id]: false })))
       .subscribe({
         next: (updated) => {
-          this.notify.info(source.canRescan ? `Scanning ${source.name} again.` : `Reading ${source.name} again.`);
+          this.notify.toastInfo(source.canRescan ? `Scanning ${source.name} again.` : `Reading ${source.name} again.`);
           this.replace(updated);
           this.loadDetail(true);
         },

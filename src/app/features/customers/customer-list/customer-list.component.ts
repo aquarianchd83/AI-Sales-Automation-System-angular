@@ -291,7 +291,7 @@ export class CustomerListComponent implements OnInit, OnDestroy {
               // in another tab — report what actually happened rather than assume.
               const missed = result.requestedCount - result.deletedCount;
               if (missed > 0) {
-                this.notify.info(
+                this.notify.toastInfo(
                   `Deleted ${result.deletedCount} of ${result.requestedCount}. ` +
                     `${missed} had already been deleted.`
                 );

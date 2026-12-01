@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
+import { BannerHostComponent } from '../../core/components/banner-host/banner-host.component';
 import { SharedModule } from '../../shared/shared.module';
 import { PlatformAiProviderModelFormDialogComponent } from './platform-ai-provider-model-form-dialog/platform-ai-provider-model-form-dialog.component';
 import { PlatformAiProviderModelCompareDialogComponent } from './platform-ai-provider-model-compare-dialog/platform-ai-provider-model-compare-dialog.component';
@@ -206,6 +207,6 @@ const routes: Routes = [
     PlatformVideoRequestDetailComponent,
     PlatformRefundVideoDialogComponent,
   ],
-  imports: [SharedModule, RouterModule.forChild(routes)],
+  imports: [SharedModule, BannerHostComponent, RouterModule.forChild(routes)],
 })
 export class PlatformModule {}
