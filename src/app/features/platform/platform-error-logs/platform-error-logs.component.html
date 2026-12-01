@@ -22,18 +22,33 @@
   </app-page-header>
 
   <div class="summary" *ngIf="summary">
-    <div class="summary-card summary-card--error">
+    <button
+      type="button"
+      class="summary-card summary-card--error"
+      [class.summary-card--active]="rangeControl.value === 24"
+      [attr.aria-pressed]="rangeControl.value === 24"
+      [matTooltip]="rangeControl.value === 24 ? 'Click again to look at all time' : 'Show only the last 24 hours'"
+      (click)="toggleLast24Hours()"
+    >
       <strong>{{ summary.errorsLast24Hours }}</strong>
       <span>Errors in the last 24 hours</span>
-    </div>
-    <div class="summary-card">
+    </button>
+    <button type="button" class="summary-card" matTooltip="Pick a tenant to see only its errors" (click)="tenantInput.focus()">
       <strong>{{ summary.tenantsAffectedLast24Hours }}</strong>
       <span>Tenants affected</span>
-    </div>
-    <div class="summary-card">
+    </button>
+    <button
+      type="button"
+      class="summary-card"
+      [disabled]="!summary.topModuleLast24Hours"
+      [class.summary-card--active]="!!summary.topModuleLast24Hours && moduleControl.value === summary.topModuleLast24Hours"
+      [attr.aria-pressed]="!!summary.topModuleLast24Hours && moduleControl.value === summary.topModuleLast24Hours"
+      [matTooltip]="summary.topModuleLast24Hours ? 'Show only errors from this source' : ''"
+      (click)="toggleTopModule()"
+    >
       <strong class="summary-text">{{ shortModule(summary.topModuleLast24Hours) || '—' }}</strong>
       <span>Most frequent source</span>
-    </div>
+    </button>
   </div>
 
   <div class="layout">
@@ -42,7 +57,7 @@
         <mat-form-field class="filter-tenant" subscriptSizing="dynamic">
           <mat-label>Tenant</mat-label>
           <mat-icon matPrefix>business</mat-icon>
-          <input matInput [formControl]="tenantSearchControl" [matAutocomplete]="tenantAuto" placeholder="All tenants" />
+          <input #tenantInput matInput [formControl]="tenantSearchControl" [matAutocomplete]="tenantAuto" placeholder="All tenants" />
           <button *ngIf="selectedTenant" mat-icon-button matSuffix type="button" aria-label="Show all tenants" (click)="clearTenant()">
             <mat-icon>close</mat-icon>
           </button>
