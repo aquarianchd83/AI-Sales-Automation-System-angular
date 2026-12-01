@@ -265,14 +265,14 @@ export function describeTemplateSyncAll(result: TemplateSyncResult): { kind: 'su
     return {
       kind: 'error',
       message:
-        `Nothing was synced. ${result.notConnectedReason ?? 'This account is not connected to WhatsApp.'} ` +
+        `Templates could not be synced because WhatsApp is disconnected. ${result.notConnectedReason ?? ''} ` +
         'Connect your WhatsApp Business Account first, then click Sync all again.',
     };
   }
   if (result.readError) {
     return {
       kind: 'error',
-      message: `Nothing was changed. ${result.readError} Check your WhatsApp connection, then click Sync all again.`,
+      message: `Templates could not be synced. ${result.readError} Reconnect WhatsApp if needed, then click Sync all again. Nothing was changed.`,
     };
   }
   const done: string[] = [];

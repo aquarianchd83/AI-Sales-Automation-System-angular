@@ -34,7 +34,7 @@ describe('describeTemplateSyncAll', () => {
   it('says nothing was synced when the account is not connected', () => {
     const out = describeTemplateSyncAll(result({ connected: false, notConnectedReason: 'This account is not connected to a WhatsApp Business Account on Meta yet.' }));
     expect(out.kind).toBe('error');
-    expect(out.message).toContain('Nothing was synced.');
+    expect(out.message).toContain('because WhatsApp is disconnected');
     expect(out.message).toContain('not connected');
   });
 
