@@ -19,4 +19,12 @@ describe('PlatformDeliveryTrackingComponent', () => {
     component.toggle(r);
     expect(component.expanded).toBeNull();
   });
+
+  it('shows the platform view without the campaign-only choices', () => {
+    const c = new PlatformDeliveryTrackingComponent(null as never, null as never);
+    expect(c.visibleStatusOptions.some((o) => o.value === 'notsent')).toBeTrue();
+    c.view = 'platform';
+    expect(c.isPlatform).toBeTrue();
+    expect(c.visibleStatusOptions.some((o) => o.value === 'notsent')).toBeFalse();
+  });
 });

@@ -29,6 +29,10 @@ export interface DeliveryTrackingRow {
   sentAtUtc: string | null;
   deliveredAtUtc: string | null;
   readAtUtc: string | null;
+  /** 'Platform' for a message sent from the platform's own number; absent for a campaign message. */
+  source?: string | null;
+  /** Platform messages only: who sent it (a platform admin, or 'Automatic notice or test'). */
+  sentBy?: string | null;
 }
 
 export interface DeliveryTrackingPage {
@@ -63,4 +67,6 @@ export interface DeliveryTrackingQuery {
   search?: string;
   page?: number;
   pageSize?: number;
+  /** 'platform' = the platform's own notices and chat messages; empty = campaign messages. */
+  source?: 'platform';
 }
