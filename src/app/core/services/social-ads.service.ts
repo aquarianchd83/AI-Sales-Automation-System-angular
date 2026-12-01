@@ -18,6 +18,11 @@ export class SocialAdsService {
 
   constructor(private readonly http: HttpClient) {}
 
+  /** Whether the platform has Meta Ads switched on. Answers even when it is off, so the menu and the screen's guard can ask it. */
+  getAvailability(): Observable<{ enabled: boolean }> {
+    return this.http.get<{ enabled: boolean }>(`${this.baseUrl}/availability`);
+  }
+
   getStatus(): Observable<SocialAdsStatus> {
     return this.http.get<SocialAdsStatus>(this.baseUrl);
   }

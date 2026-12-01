@@ -40,5 +40,31 @@
         </mat-slide-toggle>
       </div>
     </mat-card>
+
+    <h3 class="section-title">Other switches</h3>
+    <mat-card class="features-card">
+      <div class="row" [class.row--off]="!metaAds.enabled">
+        <mat-icon class="row__icon">ads_click</mat-icon>
+        <div class="row__text">
+          <h2>
+            Meta Ads
+            <span class="badge" [class.badge--off]="!metaAds.enabled">{{ metaAds.enabled ? 'On' : 'Off' }}</span>
+          </h2>
+          <p class="muted">
+            Lets tenants connect their Facebook and Instagram ads and see ad spend against WhatsApp on the Revenue report. When off, it is hidden from
+            every tenant, the API refuses it and ad spend is no longer pulled. Anything already saved is kept.
+          </p>
+          <p class="muted small" *ngIf="metaAds.updatedAtUtc">Last changed {{ metaAds.updatedAtUtc | zonedDate: 'medium' }}</p>
+        </div>
+        <mat-slide-toggle
+          [checked]="metaAds.enabled"
+          [disabled]="savingMetaAds"
+          (change)="toggleMetaAds($event.checked)"
+          [attr.aria-label]="metaAds.enabled ? 'Switch Meta Ads off' : 'Switch Meta Ads on'"
+        >
+          {{ metaAds.enabled ? 'On' : 'Off' }}
+        </mat-slide-toggle>
+      </div>
+    </mat-card>
   </ng-container>
 </div>

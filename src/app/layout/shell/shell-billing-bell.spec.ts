@@ -12,6 +12,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { OnboardingService } from '../../core/services/onboarding.service';
 import { BillingService } from '../../core/services/billing.service';
 import { ContentStudioService } from '../../core/services/content-studio.service';
+import { SocialAdsService } from '../../core/services/social-ads.service';
 import { NotificationHubService } from '../../core/services/notification-hub.service';
 import { PlatformNotificationService } from '../../core/services/platform-notification.service';
 import { PlatformTicketService } from '../../core/services/platform-ticket.service';
@@ -60,6 +61,7 @@ describe('ShellComponent billing bell', () => {
         { provide: AccountRecoveryService, useValue: { resendVerificationEmail: () => of(undefined) } },
         { provide: AccountService, useValue: { getProfile: () => of({ timezone: 'Asia/Kolkata' }) } },
         { provide: ContentStudioService, useValue: { getStatus: () => of({ enabled: false }) } },
+        { provide: SocialAdsService, useValue: { getAvailability: () => of({ enabled: true }) } },
         { provide: BillingService, useValue: { getNotifications, acknowledgeNotification, acknowledgeAllNotifications, deleteNotification } },
         { provide: PlatformNotificationService, useValue: { getRecent: () => of([]) } },
         { provide: PlatformTicketService, useValue: { getAll: () => of([]) } },
