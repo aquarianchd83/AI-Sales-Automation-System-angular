@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
 import { Subject, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, switchMap, takeUntil } from 'rxjs/operators';
@@ -14,6 +15,7 @@ import {
 import { PlatformTenantListItem } from '../../../core/models/platform.model';
 import { PlatformDeliveryTrackingService } from '../../../core/services/platform-delivery-tracking.service';
 import { PlatformTenantService } from '../../../core/services/platform-tenant.service';
+import { PlatformDeliveryHistoryDialogComponent } from '../platform-delivery-history-dialog/platform-delivery-history-dialog.component';
 
 interface StatusChip {
   label: string;
@@ -27,7 +29,7 @@ interface StatusChip {
   styleUrls: ['./platform-delivery-tracking.component.scss'],
 })
 export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
-  readonly displayedColumns = ['time', 'campaign', 'customer', 'message', 'status', 'why'];
+  readonly displayedColumns = ['time', 'campaign', 'customer', 'message', 'status', 'why', 'history'];
   readonly statusOptions = [
     { value: '', label: 'All' },
     { value: 'notdelivered', label: 'Not delivered (all kinds)' },
@@ -71,6 +73,7 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
   constructor(
     private readonly tracking: PlatformDeliveryTrackingService,
     private readonly tenantService: PlatformTenantService,
+    private readonly dialog: MatDialog,
   ) {}
 
   ngOnInit(): void {
@@ -161,6 +164,16 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
 
   toggle(row: DeliveryTrackingRow): void {
     this.expanded = this.expanded?.id === row.id ? null : row;
+  }
+
+  /** Opens the Queued / Sent / Delivered / Read / Failed steps of one message. A customer who was never sent anything has no message yet, so no history. */
+  openHistory(row: DeliveryTrackingRow, event?: Event): void {
+    event?.stopPropagation(); // do not also expand the row
+    this.dialog.open(PlatformDeliveryHistoryDialogComponent, { width: '560px', data: { row, platform: this.isPlatform } });
+  }
+
+  hasHistory(row: DeliveryTrackingRow): boolean {
+    return row.status !== 'NotSent';
   }
 
   chip(row: DeliveryTrackingRow): StatusChip {

@@ -70,3 +70,16 @@ export interface DeliveryTrackingQuery {
   /** 'platform' = the platform's own notices and chat messages; empty = campaign messages. */
   source?: 'platform';
 }
+
+/** One step in a message's history (Queued, Sent, Delivered, Read or Failed). `atUtc` is UTC - show it with `zonedDate`. */
+export interface DeliveryHistoryEvent {
+  step: 'Queued' | 'Sent' | 'Delivered' | 'Read' | 'Failed';
+  atUtc: string;
+  note: string | null;
+  isFailure: boolean;
+}
+
+export interface DeliveryHistory {
+  status: string;
+  events: DeliveryHistoryEvent[];
+}
