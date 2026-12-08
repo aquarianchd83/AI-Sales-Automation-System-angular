@@ -135,6 +135,21 @@
         </ng-container>
       </ng-container>
 
+      <!-- Copilot: a chat that answers questions about the business's own data. Business users only. -->
+      <button
+        *ngIf="showCopilot"
+        type="button"
+        class="copilot-chip"
+        [class.copilot-chip--open]="copilotOpen"
+        (click)="toggleCopilot()"
+        matTooltip="Ask Copilot about your leads, campaigns and customers"
+        aria-label="Ask Copilot"
+        data-testid="copilot-button"
+      >
+        <mat-icon>auto_awesome</mat-icon>
+        <span class="copilot-chip__label">Ask Copilot</span>
+      </button>
+
       <!-- WhatsApp connected or not: green with a dot when connected, grey with a red dot when not. Click opens the page that sets it up. -->
       <a
         *ngIf="showWhatsAppStatus && whatsAppStatus as wa"
@@ -328,6 +343,7 @@
         </mat-menu>
       </ng-container>
     </mat-toolbar>
+    <app-copilot-panel *ngIf="copilotOpen && showCopilot" (closed)="copilotOpen = false"></app-copilot-panel>
 
     <div class="impersonation-banner" *ngIf="isImpersonating">
       <mat-icon>visibility</mat-icon>

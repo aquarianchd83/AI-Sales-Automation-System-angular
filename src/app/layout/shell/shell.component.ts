@@ -728,6 +728,18 @@ export class ShellComponent implements OnInit, OnDestroy {
 
   readonly walletBalance$ = this.entitlements.entitlements$.pipe(map((e) => (e ? e.balance : null)));
 
+  /** Whether the Copilot chat panel is open. */
+  copilotOpen = false;
+
+  /** Copilot answers about one business's data, so it is for tenant users only (not the platform console, not during setup). */
+  get showCopilot(): boolean {
+    return !this.isPlatformSuperAdmin && !this.onboardingActive && !this.onOnboardingPage;
+  }
+
+  toggleCopilot(): void {
+    this.copilotOpen = !this.copilotOpen;
+  }
+
   /** Whether the wallet figure sits in the toolbar: every tenant user sees it, but only an Admin can open the wallet page behind it. */
   get showWallet(): boolean {
     return !this.isPlatformSuperAdmin && !this.onboardingActive && !this.onOnboardingPage;

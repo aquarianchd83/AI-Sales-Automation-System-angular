@@ -1,0 +1,69 @@
+<div class="copilot-backdrop" (click)="close()"></div>
+<aside class="copilot" role="dialog" aria-label="Copilot" data-testid="copilot-panel">
+  <header class="copilot-head">
+    <span class="copilot-avatar"><mat-icon>auto_awesome</mat-icon></span>
+    <div class="copilot-title">
+      <b>Copilot</b>
+      <small>Ask about your leads, campaigns and customers</small>
+    </div>
+    <span class="spacer"></span>
+    <button type="button" class="copilot-link" *ngIf="turns.length" (click)="newChat()" data-testid="copilot-new-chat">New chat</button>
+    <button type="button" class="copilot-close" aria-label="Close Copilot" (click)="close()"><mat-icon>close</mat-icon></button>
+  </header>
+
+  <div class="copilot-messages" #scroller aria-live="polite">
+    <ng-container *ngIf="!turns.length">
+      <div class="bubble bubble--assistant">Hi! I can answer questions about your business data and show you how to use AiSaarthi. Try one of these:</div>
+      <div class="chips">
+        <button type="button" class="chip" *ngFor="let s of suggestions" (click)="ask(s)">{{ s }}</button>
+      </div>
+    </ng-container>
+
+    <ng-container *ngFor="let t of turns">
+      <div class="bubble bubble--user" *ngIf="t.role === 'user'">{{ t.text }}</div>
+      <div class="bubble bubble--assistant" *ngIf="t.role === 'assistant'" [class.bubble--error]="t.failed">
+        <ng-container *ngIf="t.blocks.length; else plain">
+          <ng-container *ngFor="let b of t.blocks">
+            <p *ngIf="b.kind === 'paragraph'">
+              <ng-container *ngFor="let seg of b.lines[0]"><b *ngIf="seg.bold; else normal">{{ seg.text }}</b><ng-template #normal>{{ seg.text }}</ng-template></ng-container>
+            </p>
+            <ul *ngIf="b.kind === 'list'">
+              <li *ngFor="let line of b.lines">
+                <ng-container *ngFor="let seg of line"><b *ngIf="seg.bold; else normal">{{ seg.text }}</b><ng-template #normal>{{ seg.text }}</ng-template></ng-container>
+              </li>
+            </ul>
+          </ng-container>
+        </ng-container>
+        <ng-template #plain>{{ t.text }}</ng-template>
+        <div class="lock" *ngFor="let m of t.locked">
+          <mat-icon>lock</mat-icon>
+          <span>{{ m.name }} is not in your current plan. <a [routerLink]="m.link" (click)="close()">See what it does and upgrade.</a></span>
+        </div>
+      </div>
+    </ng-container>
+
+    <div class="bubble bubble--assistant bubble--typing" *ngIf="sending" aria-label="Copilot is typing"><span></span><span></span><span></span></div>
+
+    <div class="chips" *ngIf="showFollowUps">
+      <button type="button" class="chip" *ngFor="let s of followUps" (click)="ask(s)">{{ s }}</button>
+    </div>
+  </div>
+
+  <footer class="copilot-input">
+    <form class="box" (submit)="$event.preventDefault(); send()">
+      <input
+        #input
+        type="text"
+        name="question"
+        autocomplete="off"
+        placeholder="Type your question…"
+        [(ngModel)]="draft"
+        [maxLength]="maxLength"
+        [disabled]="sending"
+        aria-label="Your question"
+      />
+      <button type="submit" class="send" [disabled]="!canSend" aria-label="Send question"><mat-icon>send</mat-icon></button>
+    </form>
+    <div class="note">Copilot only reads your data. It cannot send messages or change anything.</div>
+  </footer>
+</aside>
