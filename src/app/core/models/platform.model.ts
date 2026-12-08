@@ -1135,6 +1135,7 @@ export interface PlatformAiFeatureSettings {
   videoRenders: AiFeatureChannel;
   businessKeywords: AiFeatureChannel;
   discoveryKeywords: AiFeatureChannel;
+  copilot: AiFeatureChannel;
   conversation: AiConversationChannel;
   /** Product knowledge, one switch per group of tasks (reading documents, scanned pages, suggested answers, ...). */
   productKnowledgeTasks: AiTaskGroup[];
@@ -1172,6 +1173,7 @@ export interface UpdatePlatformAiFeatureSettingsRequest {
   videoRenders: AiFeatureChannelRequest;
   businessKeywords: AiFeatureChannelRequest;
   discoveryKeywords: AiFeatureChannelRequest;
+  copilot: AiFeatureChannelRequest;
   conversation: AiConversationRequest;
   productKnowledgeTasks: AiTaskGroupRequest[];
 }

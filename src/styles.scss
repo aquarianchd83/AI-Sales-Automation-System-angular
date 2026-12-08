@@ -522,3 +522,43 @@ app-page-header h1 {
 ::selection {
   background: rgba(13, 148, 136, 0.22);
 }
+
+/* The "Ask Copilot" button in the top bar (ShellComponent). Kept here so the shell's own stylesheet stays within its size budget. */
+.copilot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  margin-right: 8px;
+  padding: 0 12px 0 10px;
+  border: 1px solid #99f6e4;
+  border-radius: 999px;
+  background: #f0fdfa;
+  color: #0f766e;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+
+  &:hover,
+  &--open {
+    background: #ccfbf1;
+  }
+}
+
+@media (max-width: 720px) {
+  .copilot-chip__label {
+    display: none;
+  }
+
+  .copilot-chip {
+    padding: 0 9px;
+  }
+}

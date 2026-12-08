@@ -79,6 +79,7 @@ const aiStored = (over: Partial<PlatformAiFeatureSettings> = {}): PlatformAiFeat
   videoRenders: aiChannel(),
   businessKeywords: aiChannel({ mode: 'Api', provider: 'Anthropic', supportedProviders: ['Anthropic', 'OpenAI', 'Google'] }),
   discoveryKeywords: aiChannel({ mode: 'Api', provider: 'Anthropic', supportedProviders: ['Anthropic', 'OpenAI', 'Google'] }),
+  copilot: aiChannel({ mode: 'Simulator', provider: 'Anthropic', supportedProviders: ['Anthropic', 'OpenAI', 'Google'] }),
   productKnowledgeTasks: [
     ['ProductDocumentReading', 'Reading documents and PDFs', 'Simulator'],
     ['ProductScannedReading', 'Reading scanned pages and images', 'Off'],
@@ -190,7 +191,7 @@ describe('PlatformIntegrationSettingsComponent', () => {
 
     const nav = Array.from(root.querySelectorAll('[data-nav]')).map((e) => e.getAttribute('data-nav'));
     expect(nav).toEqual([
-      'conversation', 'consentSms', 'dndCheck', 'discoveryLead', 'discoveryKeywords', 'businessKeywords', 'knowledgeBase', 'contentGeneration',
+      'conversation', 'consentSms', 'dndCheck', 'discoveryLead', 'discoveryKeywords', 'copilot', 'businessKeywords', 'knowledgeBase', 'contentGeneration',
       'videoRenders', 'storyStudio', 'productDocumentReading', 'productScannedReading', 'productSuggestedAnswers', 'productQuestionnaire', 'productGapCheck',
       'productKnowledgeDraft', 'sources', 'policy', 'calls',
     ]);

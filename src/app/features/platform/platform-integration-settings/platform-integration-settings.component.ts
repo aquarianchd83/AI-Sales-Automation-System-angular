@@ -30,6 +30,7 @@ export type AiFeatureKey =
   | 'videoRenders'
   | 'businessKeywords'
   | 'discoveryKeywords'
+  | 'copilot'
   | ProductTaskKey;
 
 const STORY_PREFIX = 'ContentStudio:Cinematic:';
@@ -72,6 +73,7 @@ const ALL_AI_KEYS: AiFeatureKey[] = [
   'videoRenders',
   'businessKeywords',
   'discoveryKeywords',
+  'copilot',
   'productDocumentReading',
   'productScannedReading',
   'productSuggestedAnswers',
@@ -167,6 +169,13 @@ export class PlatformIntegrationSettingsComponent implements OnInit {
       simulatorNote: 'The built-in common terms for the target business type are suggested instead.',
     },
     {
+      key: 'copilot',
+      apiName: 'Copilot',
+      title: 'Copilot',
+      description: 'The in-app Copilot chat that answers a business\'s questions about its own leads, campaigns and customers. It only reads data. Claude, ChatGPT or Gemini can do this.',
+      simulatorNote: 'Copilot is switched off for businesses: it tells them it is not switched on yet.',
+    },
+    {
       key: 'businessKeywords',
       apiName: 'BusinessKeywords',
       title: 'Profile Information - Keyword AI Suggest',
@@ -217,6 +226,7 @@ export class PlatformIntegrationSettingsComponent implements OnInit {
     videoRenders: this.aiGroup(),
     businessKeywords: this.aiGroup(),
     discoveryKeywords: this.aiGroup(),
+    copilot: this.aiGroup(),
     productDocumentReading: this.aiGroup(),
     productScannedReading: this.aiGroup(),
     productSuggestedAnswers: this.aiGroup(),
@@ -255,6 +265,7 @@ export class PlatformIntegrationSettingsComponent implements OnInit {
       items: [
         { id: 'discoveryLead', label: 'Lead discovery', icon: 'travel_explore' },
         { id: 'discoveryKeywords', label: 'Discovery keywords', icon: 'manage_search' },
+        { id: 'copilot', label: 'Copilot', icon: 'auto_awesome' },
         { id: 'businessKeywords', label: 'Profile keywords', icon: 'sell' },
         { id: 'knowledgeBase', label: 'Knowledge base', icon: 'menu_book' },
         { id: 'contentGeneration', label: 'Content generation', icon: 'edit_note' },
@@ -785,6 +796,7 @@ export class PlatformIntegrationSettingsComponent implements OnInit {
       videoRenders: this.aiChannelRequest('videoRenders'),
       businessKeywords: this.aiChannelRequest('businessKeywords'),
       discoveryKeywords: this.aiChannelRequest('discoveryKeywords'),
+      copilot: this.aiChannelRequest('copilot'),
       productKnowledgeTasks: this.productTaskFeatures.map((f) => ({ feature: f.apiName, ...this.aiChannelRequest(f.key) })),
     };
   }
@@ -806,6 +818,7 @@ export class PlatformIntegrationSettingsComponent implements OnInit {
       videoRenders: values(settings.videoRenders),
       businessKeywords: values(settings.businessKeywords),
       discoveryKeywords: values(settings.discoveryKeywords),
+      copilot: values(settings.copilot),
       productDocumentReading: task('productDocumentReading'),
       productScannedReading: task('productScannedReading'),
       productSuggestedAnswers: task('productSuggestedAnswers'),
