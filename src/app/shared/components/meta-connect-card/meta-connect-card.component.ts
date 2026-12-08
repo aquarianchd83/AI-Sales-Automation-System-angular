@@ -49,6 +49,11 @@ export class MetaConnectCardComponent implements OnInit {
   /** Set when the card itself cannot talk to Meta (the sign-in script did not load). */
   localIssue: MetaIssue | null = null;
   working: 'connect' | 'resume' | 'status' | null = null;
+  /**
+   * A new sign-in that was closed or stopped before anything was saved. The connection that already works is untouched, so this is
+   * shown as a short note and never replaces the real status of the saved connection.
+   */
+  attemptIssue: MetaIssue | null = null;
 
   constructor(private readonly signup: MetaSignupService, private readonly notify: NotificationService) {}
 
@@ -170,7 +175,9 @@ export class MetaConnectCardComponent implements OnInit {
       return;
     }
     this.localIssue = null;
+    this.attemptIssue = null;
     this.working = 'connect';
+    const hadWorkingConnection = this.connected;
     this.signup
       .launch(this.clientConfig)
       .then(
@@ -178,7 +185,16 @@ export class MetaConnectCardComponent implements OnInit {
           this.signup
             .complete(outcome)
             .pipe(finalize(() => (this.working = null)))
-            .subscribe({ next: (r) => this.apply(r, true), error: () => undefined });
+            .subscribe({
+              next: (r) => {
+                if (hadWorkingConnection && this.attemptChangedNothing(r)) {
+                  this.keepSavedConnection(r.issue);
+                } else {
+                  this.apply(r, true);
+                }
+              },
+              error: () => undefined,
+            });
         },
         () => {
           this.working = null;
@@ -265,6 +281,25 @@ export class MetaConnectCardComponent implements OnInit {
       default:
         return 'Not started';
     }
+  }
+
+  /** The sign-in stopped before the new access was saved (closed window, no permission, number not usable): nothing was changed. */
+  private attemptChangedNothing(result: MetaSignupResult): boolean {
+    return result.status !== 'Completed' && !!result.issue && (result.issue.step === 'authorization' || result.issue.step === 'assets');
+  }
+
+  /** Shows the note about the stopped sign-in, and re-reads the saved connection so the page tells the truth about it. */
+  private keepSavedConnection(issue: MetaIssue | null): void {
+    this.attemptIssue = issue;
+    this.working = 'status';
+    this.signup
+      .getStatus()
+      .pipe(finalize(() => (this.working = null)))
+      .subscribe({ next: (r) => this.apply(r, false), error: () => undefined });
+  }
+
+  dismissAttempt(): void {
+    this.attemptIssue = null;
   }
 
   private apply(result: MetaSignupResult, announce: boolean): void {

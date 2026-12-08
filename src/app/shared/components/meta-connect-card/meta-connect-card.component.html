@@ -37,6 +37,18 @@
     </div>
   </div>
 
+  <!-- A new sign-in was stopped; the connection that already works is unchanged. -->
+  <div class="notice notice--info" role="status" *ngIf="attemptIssue as a">
+    <mat-icon>info</mat-icon>
+    <div class="notice-body">
+      <strong>Your new sign-in was not completed</strong>
+      <span>{{ a.message }} Your existing WhatsApp connection was not changed.</span>
+      <div class="notice-actions">
+        <button mat-stroked-button type="button" (click)="dismissAttempt()">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Meta stopped at a step: what happened, and what to do about it. -->
   <div class="notice" [ngClass]="'notice--' + (i.retryable ? 'retry' : 'action')" role="alert" *ngIf="issue as i">
     <mat-icon>{{ i.primaryAction === 'Retry' ? 'sync_problem' : 'info' }}</mat-icon>

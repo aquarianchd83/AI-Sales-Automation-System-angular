@@ -139,6 +139,36 @@ describe('MetaConnectCardComponent', () => {
     expect(button('Reconnect with Meta')).toBeTruthy();
   });
 
+  it('keeps showing a working connection as connected when a new sign-in is closed', async () => {
+    const working: MetaSignupResult = {
+      status: 'Completed',
+      steps: [{ key: 'verification', title: 'Final check', status: 'Completed', detail: '+91 98765 43210' }],
+      issue: null,
+      config: connected,
+      templates: null,
+    };
+    const cancelled: MetaSignupResult = {
+      status: 'ActionRequired',
+      steps: [{ key: 'authorization', title: 'Meta authorization', status: 'ActionRequired', detail: 'Sign-in with Meta was not finished.' }],
+      issue: issue({ title: 'Meta sign-in was not completed', message: 'Meta authorization was not completed.' }),
+      config: connected,
+      templates: null,
+    };
+    service.getStatus.and.returnValue(of(working));
+    create(connected);
+    service.launch.and.returnValue(Promise.resolve(cancel));
+    service.complete.and.returnValue(of(cancelled));
+
+    button('Reconnect with Meta')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(el().querySelector('[role=alert]')).toBeNull();
+    expect(el().textContent).toContain('WhatsApp is active');
+    expect(el().textContent).toContain('Your existing WhatsApp connection was not changed');
+    expect(el().textContent).not.toContain('Action required');
+  });
+
   it('retries from the saved state, without a new Meta sign-in', () => {
     service.getStatus.and.returnValue(of({
       status: 'Failed',
