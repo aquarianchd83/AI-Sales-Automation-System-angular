@@ -1,4 +1,5 @@
 import {
+  describeStartInfo,
   CampaignCustomerStatus,
   CampaignStatus,
   campaignEndDate,
@@ -320,5 +321,36 @@ describe('WaitingForContent', () => {
 
   it('is not a final state: nothing ends there', () => {
     expect(isAwaitingNextStep(CampaignCustomerStatus.WaitingForContent)).toBeTrue();
+  });
+});
+
+describe('describeStartInfo', () => {
+  const base = { scheduledStartAt: '2026-12-09T19:05:00', checkEveryMinutes: 5, nextCheckUtc: null, cronExpression: '*/5 * * * *' };
+  const fmt = (utc: string) => utc;
+
+  it('says nothing when the campaign is not scheduled', () => {
+    expect(describeStartInfo(null, 'x', fmt)).toBeNull();
+    expect(describeStartInfo({ ...base, status: 'NotScheduled' }, 'x', fmt)).toBeNull();
+  });
+
+  it('tells the tenant it starts by itself and may be a few minutes late', () => {
+    const n = describeStartInfo({ ...base, status: 'OnTime' }, '9 Dec at 7:05 PM', fmt)!;
+    expect(n.severity).toBe('info');
+    expect(n.offerFix).toBeFalse();
+    expect(n.text).toContain('every 5 minutes');
+    expect(n.text).toContain('up to 5 minutes');
+  });
+
+  it('warns when the scheduler is slow and offers Start now', () => {
+    const n = describeStartInfo({ ...base, status: 'Slow', checkEveryMinutes: null, nextCheckUtc: 'NEXT' }, 'x', fmt)!;
+    expect(n.severity).toBe('warn');
+    expect(n.offerFix).toBeTrue();
+    expect(n.text).toContain('NEXT');
+  });
+
+  it('says nothing will start it when the scheduler is off', () => {
+    const n = describeStartInfo({ ...base, status: 'Off' }, 'x', fmt)!;
+    expect(n.severity).toBe('error');
+    expect(n.title).toContain('will not start');
   });
 });

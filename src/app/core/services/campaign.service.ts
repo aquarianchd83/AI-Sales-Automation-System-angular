@@ -7,6 +7,7 @@ import {
   Campaign,
   CampaignAudienceMember,
   CampaignConsentCheck,
+  CampaignStartInfo,
   CampaignCustomerJourney,
   CampaignHistoryFilter,
   CampaignMessageHistoryEntry,
@@ -104,6 +105,16 @@ export class CampaignService {
   /** Who the first message cannot reach because of consent; call before start() to warn the user. */
   getConsentCheck(campaignId: string): Observable<CampaignConsentCheck> {
     return this.http.get<CampaignConsentCheck>(`${this.baseUrl}/${campaignId}/consent-check`);
+  }
+
+  /** How a Scheduled campaign gets picked up (scheduler on/off, how often it checks). */
+  getStartInfo(campaignId: string): Observable<CampaignStartInfo> {
+    return this.http.get<CampaignStartInfo>(`${this.baseUrl}/${campaignId}/start-info`);
+  }
+
+  /** Scheduled only: skip the wait and send the first messages now. */
+  startNow(campaignId: string): Observable<Campaign> {
+    return this.http.post<Campaign>(`${this.baseUrl}/${campaignId}/start-now`, null);
   }
 
   /** Allowed only from Running or Scheduled. */

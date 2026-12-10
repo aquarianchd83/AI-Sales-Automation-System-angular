@@ -8,6 +8,8 @@ export interface ConfirmDialogData {
   cancelLabel?: string;
   /** Colours the confirm button red for destructive actions. */
   destructive?: boolean;
+  /** For a notice with a single "Got it" button. */
+  hideCancel?: boolean;
 }
 
 @Component({
@@ -18,7 +20,7 @@ export interface ConfirmDialogData {
       <p>{{ data.message }}</p>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
-      <button mat-button [mat-dialog-close]="false">
+      <button mat-button *ngIf="!data.hideCancel" [mat-dialog-close]="false">
         {{ data.cancelLabel || 'Cancel' }}
       </button>
       <button

@@ -561,6 +561,66 @@ export interface CampaignStepRecipient {
   note: string | null;
 }
 
+/** CampaignStartInfoDto — how a Scheduled campaign gets picked up. Times are UTC instants. */
+export interface CampaignStartInfo {
+  status: 'NotScheduled' | 'OnTime' | 'Slow' | 'Off';
+  scheduledStartAt: string | null;
+  checkEveryMinutes: number | null;
+  nextCheckUtc: string | null;
+  cronExpression: string | null;
+}
+
+/** The note shown on a Scheduled campaign: what will happen, in plain words. `severity` picks the colour. */
+export interface StartNotice {
+  severity: 'info' | 'warn' | 'error';
+  title: string;
+  text: string;
+  /** Offer "Start now" and a link to the Jobs settings. */
+  offerFix: boolean;
+}
+
+/** Plain-English explanation of how a Scheduled campaign will start. `formatTime` shows a UTC instant in the viewer's timezone. */
+export function describeStartInfo(
+  info: CampaignStartInfo | null,
+  scheduledText: string,
+  formatNext: (utc: string) => string
+): StartNotice | null {
+  if (!info || info.status === 'NotScheduled') {
+    return null;
+  }
+  if (info.status === 'Off') {
+    return {
+      severity: 'error',
+      title: 'This campaign will not start by itself',
+      text:
+        `The automatic scheduler "Campaign initial sends" is switched off for your account, so nothing will start at ${scheduledText}. ` +
+        'Switch it on in Settings > Jobs, or press Start now to send right away.',
+      offerFix: true,
+    };
+  }
+  if (info.status === 'Slow') {
+    const next = info.nextCheckUtc ? ` (next check: ${formatNext(info.nextCheckUtc)})` : '';
+    return {
+      severity: 'warn',
+      title: 'This campaign may start much later than planned',
+      text:
+        `Your automatic scheduler checks for due campaigns only now and then${next}, so this campaign set for ${scheduledText} can start late. ` +
+        'To start on time, set the scheduler to run every 5 minutes in Settings > Jobs, or press Start now.',
+      offerFix: true,
+    };
+  }
+  const every = info.checkEveryMinutes && info.checkEveryMinutes > 1 ? `every ${info.checkEveryMinutes} minutes` : 'every minute';
+  return {
+    severity: 'info',
+    title: 'This campaign will start by itself',
+    text:
+      `It is set to start on ${scheduledText}. Our automatic scheduler checks for campaigns that are due ${every}, ` +
+      `so it can start up to ${info.checkEveryMinutes ?? 5} minutes after that time. You do not need to do anything. ` +
+      'You can leave this page; messages go out on their own.',
+    offerFix: false,
+  };
+}
+
 /** CampaignConsentCheckDto — who the first message cannot reach because of consent. Shown before Start. */
 export interface CampaignConsentCheck {
   stepNumber: number;
