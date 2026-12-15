@@ -76,7 +76,7 @@ describe('TenantSettingsListComponent', () => {
           useValue: jasmine.createSpyObj('MessageTemplateService', {
             getPaged: of({
               items: [
-                { id: 't-ok', name: 'Diwali offer', whatsAppTemplateStatus: 'Approved', isActive: true },
+                { id: 't-ok', name: 'Diwali offer', whatsAppTemplateStatus: 'Approved', isActive: true, whatsAppBusinessAccountId: '456' },
                 { id: 't-wait', name: 'Waiting one', whatsAppTemplateStatus: 'Pending', isActive: true },
               ],
               page: 1, pageSize: 100, totalCount: 2, totalPages: 1,

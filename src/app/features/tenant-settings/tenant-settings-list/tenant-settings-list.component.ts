@@ -5,7 +5,7 @@ import { finalize } from 'rxjs/operators';
 
 import { DeliveryTestResult } from '../../../core/models/platform.model';
 
-import { MessageTemplate } from '../../../core/models/message-template.model';
+import { MessageTemplate, TEMPLATE_ACCOUNT_CURRENT } from '../../../core/models/message-template.model';
 import { MessageTemplateService } from '../../../core/services/message-template.service';
 import { formatCharge } from '../../../core/models/billing.model';
 import {
@@ -234,9 +234,12 @@ export class TenantSettingsListComponent implements OnInit {
 
     if (!this.embedded) {
       // Only templates WhatsApp has approved can be sent. A failed load leaves just the sample message to choose.
-      this.templates.getPaged({ page: 1, pageSize: 100 }).subscribe({
+      this.templates.getPaged({ page: 1, pageSize: 100 }, TEMPLATE_ACCOUNT_CURRENT).subscribe({
         next: (page) =>
-          (this.approvedTemplates = page.items.filter((t) => t.whatsAppTemplateStatus === 'Approved' && t.isActive)),
+          // Only a template recorded on the connected account counts: one never sent to WhatsApp has no account and cannot be sent.
+          (this.approvedTemplates = page.items.filter(
+            (t) => t.whatsAppTemplateStatus === 'Approved' && t.isActive && !!t.whatsAppBusinessAccountId
+          )),
         error: () => (this.approvedTemplates = []),
       });
     }

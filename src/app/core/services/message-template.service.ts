@@ -6,6 +6,7 @@ import { environment } from '../../../environments/environment';
 import {
   CreateMessageTemplateRequest,
   MessageTemplate,
+  MessageTemplateAccounts,
   MessageTemplateSyncOneResult,
   TemplateSyncResult,
   ReviewMessageTemplateRequest,
@@ -19,10 +20,18 @@ export class MessageTemplateService {
 
   constructor(private readonly http: HttpClient) {}
 
-  getPaged(query: PagedQuery): Observable<PagedResult<MessageTemplate>> {
-    return this.http.get<PagedResult<MessageTemplate>>(this.baseUrl, {
-      params: toPagedParams(query),
-    });
+  /** Pass `account` ('current', 'unlinked' or a WhatsApp account id) to see only that account's templates; without it every template is returned. */
+  getPaged(query: PagedQuery, account?: string): Observable<PagedResult<MessageTemplate>> {
+    const params = toPagedParams(query);
+    if (account) {
+      params['account'] = account;
+    }
+    return this.http.get<PagedResult<MessageTemplate>>(this.baseUrl, { params });
+  }
+
+  /** The WhatsApp accounts the tenant has templates on, with the connected one marked. */
+  getAccounts(): Observable<MessageTemplateAccounts> {
+    return this.http.get<MessageTemplateAccounts>(`${this.baseUrl}/accounts`);
   }
 
   getById(id: string): Observable<MessageTemplate> {

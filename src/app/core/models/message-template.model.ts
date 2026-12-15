@@ -128,7 +128,29 @@ export interface MessageTemplate {
   headerImageFileName?: string | null;
   headerImageUrl?: string | null;
   headerImagePreviewUrl?: string | null;
+  /** The WhatsApp account this template lives on; null until a Sync links it. */
+  whatsAppBusinessAccountId?: string | null;
 }
+
+/** One WhatsApp account the tenant has templates on. The name is only known for the account connected now. */
+export interface MessageTemplateAccount {
+  id: string;
+  name: string | null;
+  isCurrent: boolean;
+  templateCount: number;
+}
+
+export interface MessageTemplateAccounts {
+  /** The account connected right now; null when WhatsApp is not connected. */
+  currentAccountId: string | null;
+  accounts: MessageTemplateAccount[];
+  /** Templates on Meta from before accounts were recorded; one Sync links them. */
+  unlinkedCount: number;
+}
+
+/** Account filter values: the connected account, templates not yet linked to an account, or a WhatsApp account id. */
+export const TEMPLATE_ACCOUNT_CURRENT = 'current';
+export const TEMPLATE_ACCOUNT_UNLINKED = 'unlinked';
 
 export interface CreateMessageTemplateRequest {
   name: string;

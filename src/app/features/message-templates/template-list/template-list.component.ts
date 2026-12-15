@@ -17,6 +17,10 @@ import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/compo
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedQuery, PagedResult, emptyPage } from '../../../core/models/paged-result.model';
 import {
   MessageTemplate,
+  MessageTemplateAccount,
+  MessageTemplateAccounts,
+  TEMPLATE_ACCOUNT_CURRENT,
+  TEMPLATE_ACCOUNT_UNLINKED,
   TEMPLATE_RULE_GROUPS,
   WhatsAppTemplateStatus,
   describeTemplateSyncAll,
@@ -72,6 +76,10 @@ export class TemplateListComponent implements OnInit, OnDestroy {
   page: PagedResult<MessageTemplate> = emptyPage<MessageTemplate>();
   loading = true;
 
+  /** What the account dropdown holds: 'current', 'unlinked' or a WhatsApp account id. */
+  readonly accountControl = new FormControl<string>(TEMPLATE_ACCOUNT_CURRENT, { nonNullable: true });
+  accounts: MessageTemplateAccounts | null = null;
+
   private query: PagedQuery = { page: 1, pageSize: DEFAULT_PAGE_SIZE };
   /** Template ids with a Sync in flight, so one slow sync only disables its own row's button. */
   private readonly syncing = new Set<string>();
@@ -86,6 +94,12 @@ export class TemplateListComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.loadAccounts();
+    this.accountControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      this.query = { ...this.query, page: 1 };
+      this.paginator?.firstPage();
+      this.reload$.next();
+    });
     this.searchControl.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.destroy$))
       .subscribe((search) => {
@@ -99,7 +113,7 @@ export class TemplateListComponent implements OnInit, OnDestroy {
         startWith(undefined),
         switchMap(() => {
           this.loading = true;
-          return this.templates.getPaged(this.query).pipe(
+          return this.templates.getPaged(this.query, this.accountControl.value).pipe(
             catchError(() => of(emptyPage<MessageTemplate>(this.query.pageSize))),
             finalize(() => (this.loading = false))
           );
@@ -107,6 +121,24 @@ export class TemplateListComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe((page) => (this.page = page));
+  }
+
+  /** The accounts to choose from. A failed load leaves just the connected account's templates, which is the page's normal view. */
+  loadAccounts(): void {
+    this.templates.getAccounts().subscribe({
+      next: (accounts) => (this.accounts = accounts),
+      error: () => (this.accounts = null),
+    });
+  }
+
+  /** The dropdown is on an earlier account: nothing there can be sent or synced, because WhatsApp is connected to another account. */
+  get viewingEarlierAccount(): boolean {
+    const value = this.accountControl.value;
+    return value !== TEMPLATE_ACCOUNT_CURRENT && value !== TEMPLATE_ACCOUNT_UNLINKED && value !== this.accounts?.currentAccountId;
+  }
+
+  accountLabel(account: MessageTemplateAccount): string {
+    return account.name ? `${account.name} (${account.id})` : account.id;
   }
 
   ngOnDestroy(): void {
@@ -151,6 +183,7 @@ export class TemplateListComponent implements OnInit, OnDestroy {
         next: (result) => {
           const outcome = describeTemplateSyncAll(result);
           this.notify[outcome.kind](outcome.message);
+          this.loadAccounts();
           this.reload$.next();
         },
         error: () => {

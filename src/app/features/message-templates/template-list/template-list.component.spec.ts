@@ -55,7 +55,34 @@ describe('TemplateListComponent review vs Meta sync', () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // The account list is loaded on open and again after a Sync; these tests are about the templates, so answer it with "no accounts".
+    http.match((r) => r.url === `${environment.apiBaseUrl}/message-templates/accounts`).forEach((r) =>
+      r.flush({ currentAccountId: null, accounts: [], unlinkedCount: 0 })
+    );
+    http.verify();
+  });
+
+  it('shows the account switcher and warns on an earlier account', () => {
+    const accountsReq = http.match((r) => r.url === `${environment.apiBaseUrl}/message-templates/accounts`)[0];
+    accountsReq.flush({
+      currentAccountId: '111',
+      accounts: [
+        { id: '111', name: 'nayan Care', isCurrent: true, templateCount: 2 },
+        { id: '222', name: null, isCurrent: false, templateCount: 1 },
+      ],
+      unlinkedCount: 0,
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="account-select"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="earlier-account-note"]')).toBeNull();
+
+    fixture.componentInstance.accountControl.setValue('222');
+    fixture.detectChanges();
+    http.expectOne((r) => r.url === `${environment.apiBaseUrl}/message-templates` && r.params.get('account') === '222').flush({ items: [], page: 1, pageSize: 25, totalCount: 0, totalPages: 0 });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="earlier-account-note"]')).not.toBeNull();
+  });
 
   it('offers Sync on every template, and Review only on one that is not on Meta yet', () => {
     const rows = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('tr.mat-mdc-row'));

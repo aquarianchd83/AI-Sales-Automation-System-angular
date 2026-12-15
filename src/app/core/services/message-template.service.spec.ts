@@ -44,4 +44,28 @@ describe('MessageTemplateService', () => {
     expect(req.request.body).toEqual({ status: 'Approved' });
     req.flush({});
   });
+
+  it('asks for one account\'s templates when an account is given', () => {
+    service.getPaged({ page: 1, pageSize: 100 }, 'current').subscribe();
+
+    const req = http.expectOne((r) => r.url === baseUrl);
+    expect(req.request.params.get('account')).toBe('current');
+    req.flush({ items: [], totalCount: 0, page: 1, pageSize: 100 });
+  });
+
+  it('asks for every template when no account is given', () => {
+    service.getPaged({ page: 1, pageSize: 100 }).subscribe();
+
+    const req = http.expectOne((r) => r.url === baseUrl);
+    expect(req.request.params.has('account')).toBeFalse();
+    req.flush({ items: [], totalCount: 0, page: 1, pageSize: 100 });
+  });
+
+  it('loads the accounts the templates live on', () => {
+    service.getAccounts().subscribe();
+
+    const req = http.expectOne(`${baseUrl}/accounts`);
+    expect(req.request.method).toBe('GET');
+    req.flush({ currentAccountId: '1', accounts: [], unlinkedCount: 0 });
+  });
 });
