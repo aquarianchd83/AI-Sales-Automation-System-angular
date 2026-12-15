@@ -236,7 +236,10 @@ export class TenantSettingsListComponent implements OnInit {
       // Only templates WhatsApp has approved can be sent. A failed load leaves just the sample message to choose.
       this.templates.getPaged({ page: 1, pageSize: 100 }, TEMPLATE_ACCOUNT_CURRENT).subscribe({
         next: (page) =>
-          (this.approvedTemplates = page.items.filter((t) => t.whatsAppTemplateStatus === 'Approved' && t.isActive)),
+          // Only a template recorded on the connected account counts: one never sent to WhatsApp has no account and cannot be sent.
+          (this.approvedTemplates = page.items.filter(
+            (t) => t.whatsAppTemplateStatus === 'Approved' && t.isActive && !!t.whatsAppBusinessAccountId
+          )),
         error: () => (this.approvedTemplates = []),
       });
     }
