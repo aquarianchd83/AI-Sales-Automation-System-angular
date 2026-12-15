@@ -181,10 +181,20 @@ export function startsOrEndsWithToken(body: string): boolean {
   return trimmed.startsWith('{{') || trimmed.endsWith('}}');
 }
 
+/** One place in the app whose saved keys can't be read. `module` ties it to a screen (platform-whatsapp, razorpay, email, sms, ai, storage, meta-ads, tenants, other). */
+export interface SecretHealthItem {
+  module: string;
+  label: string;
+  affects: string;
+  count: number;
+  keys: string[];
+}
+
 /** Whether the saved secrets (app secrets, tokens, API keys) can still be read by the server. */
 export interface SecretHealth {
   unreadableCount: number;
   unreadableKeys: string[];
   keysFolderInsideApp: boolean;
   message: string;
+  items?: SecretHealthItem[];
 }

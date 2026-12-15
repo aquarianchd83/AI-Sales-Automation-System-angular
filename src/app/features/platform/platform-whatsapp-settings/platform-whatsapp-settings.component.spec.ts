@@ -1,3 +1,4 @@
+import { SecretHealthService } from '../../../core/services/secret-health.service';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
@@ -31,8 +32,7 @@ describe('PlatformWhatsAppSettingsComponent', () => {
     ({ key, isSecret: false, hasValue: false, value: '', ...over } as SettingItem);
 
   const create = (settings: PlatformWhatsAppSettings, appItems: SettingItem[] = []) => {
-    service = jasmine.createSpyObj('PlatformWhatsAppSettingsService', ['get', 'save', 'test', 'setActiveMode', 'getSecretHealth']);
-    service.getSecretHealth.and.returnValue(of({ unreadableCount: 0, unreadableKeys: [], keysFolderInsideApp: false, message: '' }));
+    service = jasmine.createSpyObj('PlatformWhatsAppSettingsService', ['get', 'save', 'test', 'setActiveMode']);
     service.get.and.returnValue(of(settings));
     service.save.and.callFake(() => of(settings));
     notify = jasmine.createSpyObj('NotificationService', ['success', 'error', 'info']);
@@ -41,6 +41,7 @@ describe('PlatformWhatsAppSettingsComponent', () => {
       declarations: [PlatformWhatsAppSettingsComponent],
       imports: [SharedModule, NoopAnimationsModule],
       providers: [
+        { provide: SecretHealthService, useValue: { get: () => of({ unreadableCount: 0, unreadableKeys: [], keysFolderInsideApp: false, message: '' }) } },
         { provide: PlatformWhatsAppSettingsService, useValue: service },
         { provide: NotificationService, useValue: notify },
         { provide: SettingsService, useValue: { getCategory: () => of({ category: 'WhatsApp', items: appItems }), update: () => of(undefined) } },
@@ -327,13 +328,4 @@ describe('PlatformWhatsAppSettingsComponent', () => {
     expect(service.setActiveMode).not.toHaveBeenCalled();
   });
 
-  it('warns in plain words when saved secrets can no longer be read', () => {
-    const { component, fixture } = create(stored({}));
-    service.getSecretHealth.and.returnValue(of({ unreadableCount: 2, unreadableKeys: ['a', 'b'], keysFolderInsideApp: true, message: 'x' }));
-    component.ngOnInit();
-    fixture.detectChanges();
-
-    expect(component.secretHealth?.unreadableCount).toBe(2);
-    expect(fixture.nativeElement.textContent).toContain("Some saved secrets can't be read any more");
-  });
 });

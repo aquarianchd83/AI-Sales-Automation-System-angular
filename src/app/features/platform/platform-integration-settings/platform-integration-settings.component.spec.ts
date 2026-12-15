@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { SecretHealthService } from '../../../core/services/secret-health.service';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -167,6 +168,7 @@ describe('PlatformIntegrationSettingsComponent', () => {
       declarations: [PlatformIntegrationSettingsComponent, AiPolicyStubComponent],
       imports: [SharedModule, NoopAnimationsModule, RouterTestingModule],
       providers: [
+        { provide: SecretHealthService, useValue: { get: () => of({ unreadableCount: 0, unreadableKeys: [], keysFolderInsideApp: false, message: '' }) } },
         { provide: PlatformIntegrationSettingsService, useValue: service },
         { provide: NotificationService, useValue: notify },
         { provide: SettingsService, useValue: settingsApi },

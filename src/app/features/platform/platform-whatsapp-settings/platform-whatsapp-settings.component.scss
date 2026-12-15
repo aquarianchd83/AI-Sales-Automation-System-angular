@@ -441,21 +441,3 @@ mat-checkbox {
     }
   }
 }
-
-.secret-warning {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin: 16px 0;
-  padding: 14px 16px;
-  border: 1px solid rgba($warn, 0.35);
-  background: rgba($warn, 0.06);
-
-  mat-icon {
-    color: $warn;
-  }
-
-  p {
-    margin: 4px 0 0;
-  }
-}

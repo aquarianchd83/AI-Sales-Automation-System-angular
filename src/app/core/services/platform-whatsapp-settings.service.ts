@@ -6,7 +6,7 @@ import { tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { WhatsAppStatusChangedService } from './whatsapp-status-changed.service';
 import { DeliveryTestResult } from '../models/platform.model';
-import { PlatformWhatsAppSettings, SecretHealth, UpdatePlatformWhatsAppSettingsRequest, WhatsAppMode } from '../models/platform-whatsapp.model';
+import { PlatformWhatsAppSettings, UpdatePlatformWhatsAppSettingsRequest, WhatsAppMode } from '../models/platform-whatsapp.model';
 
 @Injectable({ providedIn: 'root' })
 export class PlatformWhatsAppSettingsService {
@@ -15,11 +15,6 @@ export class PlatformWhatsAppSettingsService {
   private readonly statusChanged = inject(WhatsAppStatusChangedService);
 
   constructor(private readonly http: HttpClient) {}
-
-  /** Saved secrets the server can no longer read (its encryption key folder was lost). */
-  getSecretHealth(): Observable<SecretHealth> {
-    return this.http.get<SecretHealth>(`${environment.apiBaseUrl}/platform/secret-health`);
-  }
 
   get(): Observable<PlatformWhatsAppSettings> {
     return this.http.get<PlatformWhatsAppSettings>(this.baseUrl);

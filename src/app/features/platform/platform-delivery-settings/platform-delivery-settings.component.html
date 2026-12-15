@@ -1,4 +1,6 @@
 <div class="page">
+  <app-secret-health module="email"></app-secret-health>
+  <app-secret-health module="sms"></app-secret-health>
   <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
 
   <mat-card *ngIf="loadFailed" class="delivery-card">
