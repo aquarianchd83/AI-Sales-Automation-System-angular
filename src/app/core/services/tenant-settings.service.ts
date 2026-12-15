@@ -5,6 +5,7 @@ import { tap } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import { WhatsAppStatusChangedService } from './whatsapp-status-changed.service';
+import { DeliveryTestResult } from '../models/platform.model';
 import {
   TenantCharges,
   TenantMessageUsage,
@@ -55,6 +56,11 @@ export class TenantSettingsService {
   /** Asks Meta whether the saved credentials reach the phone number; the answer comes back on the config. */
   verifyWhatsAppConfig(): Observable<TenantWhatsAppConfig> {
     return this.http.post<TenantWhatsAppConfig>(`${this.baseUrl}/whatsapp/verify`, {}).pipe(tap(() => this.statusChanged.notify()));
+  }
+
+  /** Sends WhatsApp's sample message (hello_world), or one of the tenant's approved templates when templateId is given, from the saved number to the given number. Always answers; the result says whether it worked. */
+  sendWhatsAppTest(to: string, templateId: string | null = null): Observable<DeliveryTestResult> {
+    return this.http.post<DeliveryTestResult>(`${this.baseUrl}/whatsapp/test`, { to, templateId });
   }
 
   /** How much of this calendar month's WhatsApp message quota the tenant has used. */

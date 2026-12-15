@@ -4,6 +4,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { NEVER, of, throwError } from 'rxjs';
 
 import { TenantCharges, TenantWhatsAppConfig } from '../../../core/models/tenant-settings.model';
+import { MessageTemplateService } from '../../../core/services/message-template.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { TenantSettingsService } from '../../../core/services/tenant-settings.service';
 import { TenantWhatsAppBridgeService } from '../../../core/services/tenant-whatsapp-bridge.service';
@@ -46,7 +47,7 @@ describe('TenantSettingsListComponent', () => {
 
   beforeEach(() => {
     service = jasmine.createSpyObj('TenantSettingsService', [
-      'getWhatsAppConfig', 'getUsage', 'getCharges', 'getWhatsAppNumber', 'setWhatsAppConnectionMode',
+      'getWhatsAppConfig', 'getUsage', 'getCharges', 'getWhatsAppNumber', 'setWhatsAppConnectionMode', 'verifyWhatsAppConfig', 'sendWhatsAppTest',
     ]);
     service.getWhatsAppConfig.and.returnValue(of(null));
     service.getUsage.and.returnValue(of({ messagesSentThisMonth: 120, maxMessagesPerMonth: 1000 }));
@@ -67,6 +68,18 @@ describe('TenantSettingsListComponent', () => {
           useValue: jasmine.createSpyObj('MetaSignupService', {
             getConfig: of({ enabled: true, appId: '1', configurationId: '2', apiVersion: 'v21.0', issue: null }),
             getStatus: NEVER,
+          }),
+        },
+        {
+          provide: MessageTemplateService,
+          useValue: jasmine.createSpyObj('MessageTemplateService', {
+            getPaged: of({
+              items: [
+                { id: 't-ok', name: 'Diwali offer', whatsAppTemplateStatus: 'Approved', isActive: true },
+                { id: 't-wait', name: 'Waiting one', whatsAppTemplateStatus: 'Pending', isActive: true },
+              ],
+              page: 1, pageSize: 100, totalCount: 2, totalPages: 1,
+            }),
           }),
         },
         { provide: NotificationService, useValue: jasmine.createSpyObj('NotificationService', ['success', 'error']) },
@@ -252,10 +265,101 @@ describe('TenantSettingsListComponent', () => {
       const root = fixture.nativeElement as HTMLElement;
 
       expect(root.querySelector('.number-card')).toBeNull();
-      expect(root.querySelector('input[type=tel]')).toBeNull();
+      expect(root.querySelector('input[type=tel]:not([data-testid="test-to"])')).toBeNull(); // the only number box is the test message's recipient
       expect(text()).not.toContain('Save number');
       expect(service.getWhatsAppNumber).not.toHaveBeenCalled();
       expect(root.querySelector('app-meta-connect-card')).toBeTruthy();
+    });
+  });
+
+  describe('verify and test message', () => {
+    const saved = {
+      phoneNumberId: '123', whatsAppBusinessAccountId: '456', hasAccessToken: true, hasAppSecret: false, apiVersion: 'v25.0',
+      apiBaseUrl: 'https://graph.facebook.com/', isConnected: true, hasWebhookVerifyToken: false, appId: null,
+      verifiedAtUtc: null, verificationError: null, verifiedDisplayPhoneNumber: null, verifiedName: null, connectionMode: 'Automatic',
+    } as unknown as TenantWhatsAppConfig;
+    const click = (id: string) => ((fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${id}"]`) as HTMLButtonElement).click();
+
+    it('shows both panels, with the buttons off until a connection is saved', () => {
+      create();
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(text()).toContain('Verify the connection');
+      expect(text()).toContain('Send a test message');
+      expect((root.querySelector('[data-testid="verify-btn"]') as HTMLButtonElement).disabled).toBeTrue();
+      expect(root.querySelector('[data-testid="verify-needs-setup"]')).not.toBeNull();
+    });
+
+    it('shows the WABA id and number once something is saved', () => {
+      service.getWhatsAppConfig.and.returnValue(of({ ...saved, verifiedDisplayPhoneNumber: '+1 555-831-0681' }));
+      create();
+
+      const ids = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="connection-ids"]')!.textContent!;
+      expect(ids).toContain('456');
+      expect(ids).toContain('+1 555-831-0681');
+    });
+
+    it('verifies and says plainly that the connection works', () => {
+      service.getWhatsAppConfig.and.returnValue(of(saved));
+      service.verifyWhatsAppConfig.and.returnValue(of({ ...saved, verifiedAtUtc: '2026-12-15T07:00:00', verifiedDisplayPhoneNumber: '+1 555-831-0681' }));
+      create();
+      click('verify-btn');
+      fixture.detectChanges();
+
+      expect(service.verifyWhatsAppConfig).toHaveBeenCalled();
+      expect(text()).toContain('Connection works. WhatsApp confirmed +1 555-831-0681');
+    });
+
+    it('explains a failed verification and what to do next', () => {
+      service.getWhatsAppConfig.and.returnValue(of(saved));
+      service.verifyWhatsAppConfig.and.returnValue(of({ ...saved, verificationError: 'The access token has expired.' }));
+      create();
+      click('verify-btn');
+      fixture.detectChanges();
+
+      expect(text()).toContain('The connection does not work yet. The access token has expired.');
+      expect(text()).toContain('Reconnect WhatsApp above');
+    });
+
+    it('sends the test message to the typed number and shows the answer', () => {
+      service.getWhatsAppConfig.and.returnValue(of(saved));
+      service.sendWhatsAppTest.and.returnValue(of({ success: true, message: 'Test message sent to +919876543210.' }));
+      create();
+      fixture.componentInstance.testTo.setValue('+919876543210');
+      click('test-btn');
+      fixture.detectChanges();
+
+      expect(service.sendWhatsAppTest).toHaveBeenCalledWith('+919876543210', null);
+      expect(text()).toContain('Test message sent to +919876543210.');
+    });
+
+    it('lists only approved templates and sends the chosen one', () => {
+      service.getWhatsAppConfig.and.returnValue(of(saved));
+      service.sendWhatsAppTest.and.returnValue(of({ success: true, message: 'Test message sent.' }));
+      create();
+
+      expect(fixture.componentInstance.approvedTemplates.map((t) => t.id)).toEqual(['t-ok']);
+      fixture.componentInstance.testTemplate.setValue('t-ok');
+      fixture.componentInstance.testTo.setValue('+919876543210');
+      click('test-btn');
+
+      expect(service.sendWhatsAppTest).toHaveBeenCalledWith('+919876543210', 't-ok');
+    });
+
+    it('does not send without a valid number', () => {
+      service.getWhatsAppConfig.and.returnValue(of(saved));
+      create();
+      fixture.componentInstance.testTo.setValue('98765');
+      click('test-btn');
+
+      expect(service.sendWhatsAppTest).not.toHaveBeenCalled();
+    });
+
+    it('is not shown for the QR connection', () => {
+      bridge.getProvider.and.returnValue(of({ override: null, effective: 'QrBridge', platformDefault: 'QrBridge' }));
+      create();
+
+      expect(fixture.nativeElement.querySelector('[data-testid="check-and-test"]')).toBeNull();
     });
   });
 
