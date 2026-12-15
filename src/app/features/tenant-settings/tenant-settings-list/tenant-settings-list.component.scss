@@ -194,3 +194,94 @@ dd {
     margin: 0 0 16px;
   }
 }
+
+// ---- Verify and test message ---------------------------------------------------------------------------------------------
+
+.check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.check-card {
+  padding: 20px 24px 24px;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 20px;
+
+  > div {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  h2 {
+    margin: 2px 0 4px;
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  &__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(0, 121, 107, 0.1);
+    color: #0d9488;
+  }
+}
+
+.test-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  mat-form-field {
+    flex: 1 1 240px;
+  }
+
+  button {
+    margin-top: 6px;
+  }
+}
+
+.small {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
+.test-result {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(27, 127, 92, 0.08);
+
+  > mat-icon {
+    flex: none;
+    color: #1b7f5c;
+  }
+
+  &--fail {
+    background: rgba(179, 38, 30, 0.07);
+
+    > mat-icon {
+      color: #b3261e;
+    }
+  }
+}

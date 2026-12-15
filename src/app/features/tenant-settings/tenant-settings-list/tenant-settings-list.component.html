@@ -63,6 +63,59 @@
     ></app-whatsapp-connection-form>
   </mat-expansion-panel>
 
+  <!-- Check and test: the same two panels as the platform's WhatsApp page. Verify only asks Meta; the test message really sends one. Not for the QR connection. -->
+  <div class="check-grid" *ngIf="!embedded && !loadingWhatsApp && !usesQr" data-testid="check-and-test">
+    <mat-card class="check-card">
+      <header class="card-head">
+        <span class="card-head__icon"><mat-icon>verified</mat-icon></span>
+        <div>
+          <h2>Verify the connection</h2>
+          <p class="muted">Asks WhatsApp whether your saved phone number, access token and Business Account work. Nothing is sent to anyone.</p>
+        </div>
+      </header>
+      <div class="test-row">
+        <button mat-flat-button color="primary" type="button" data-testid="verify-btn" [disabled]="verifying || !canCheck" (click)="verify()">
+          <mat-icon>{{ verifying ? 'hourglass_empty' : 'verified' }}</mat-icon>
+          {{ verifying ? 'Verifying…' : 'Verify' }}
+        </button>
+      </div>
+      <p class="muted small" *ngIf="!canCheck" data-testid="verify-needs-setup">Connect WhatsApp above first. Then you can verify it here.</p>
+      <div class="test-result" [class.test-result--fail]="!verifyResult.success" *ngIf="verifyResult" role="status" aria-live="polite">
+        <mat-icon>{{ verifyResult.success ? 'check_circle' : 'error' }}</mat-icon>
+        <div><strong>{{ verifyResult.message }}</strong></div>
+      </div>
+    </mat-card>
+
+    <mat-card class="check-card">
+      <header class="card-head">
+        <span class="card-head__icon"><mat-icon>send</mat-icon></span>
+        <div>
+          <h2>Send a test message</h2>
+          <p class="muted">
+            Sends WhatsApp's own sample message (<code>hello_world</code>) from your saved number to any WhatsApp number you type. It needs no
+            approval and is not charged.
+          </p>
+        </div>
+      </header>
+      <div class="test-row">
+        <mat-form-field class="field" subscriptSizing="dynamic">
+          <mat-label>Send a test message to</mat-label>
+          <input matInput type="tel" data-testid="test-to" [formControl]="testTo" autocomplete="off" placeholder="+919876543210" (keydown.enter)="sendTest()" />
+          <mat-hint>A WhatsApp number with the country code.</mat-hint>
+          <mat-error>Enter the number starting with + and the country code.</mat-error>
+        </mat-form-field>
+        <button mat-stroked-button type="button" data-testid="test-btn" [disabled]="testing || !canCheck" (click)="sendTest()">
+          <mat-icon>{{ testing ? 'hourglass_empty' : 'send' }}</mat-icon>
+          {{ testing ? 'Sending…' : 'Send test message' }}
+        </button>
+      </div>
+      <div class="test-result" [class.test-result--fail]="!testResult.success" *ngIf="testResult" role="status" aria-live="polite">
+        <mat-icon>{{ testResult.success ? 'check_circle' : 'error' }}</mat-icon>
+        <div><strong>{{ testResult.message }}</strong></div>
+      </div>
+    </mat-card>
+  </div>
+
   <div class="detail-grid">
     <mat-card class="detail-card">
       <h3>Messages</h3>

@@ -1,6 +1,9 @@
 import { Component, Inject, OnInit, Optional, ViewChild } from '@angular/core';
+import { FormBuilder, Validators } from '@angular/forms';
 import { MatButtonToggleGroup } from '@angular/material/button-toggle';
 import { finalize } from 'rxjs/operators';
+
+import { DeliveryTestResult } from '../../../core/models/platform.model';
 
 import { formatCharge } from '../../../core/models/billing.model';
 import {
@@ -79,7 +82,68 @@ export class TenantSettingsListComponent implements OnInit {
     return this.provider === 'QrBridge';
   }
 
+  // ---- Verify and test message --------------------------------------------------------------------------------------------
+
+  readonly testTo = this.fb.control('', [Validators.required, Validators.pattern(/^\s*\+[0-9 ()-]{8,20}\s*$/)]);
+  verifying = false;
+  testing = false;
+  verifyResult: DeliveryTestResult | null = null;
+  testResult: DeliveryTestResult | null = null;
+
+  /** Something is saved that Meta can be asked about: a phone number id and an access token. */
+  get canCheck(): boolean {
+    return !!this.whatsAppConfig?.phoneNumberId && !!this.whatsAppConfig?.hasAccessToken;
+  }
+
+  /** Asks Meta whether the saved details work. Nothing is sent to anyone. The answer is also kept on the connection, so the cards above refresh. */
+  verify(): void {
+    if (this.verifying || !this.canCheck) {
+      return;
+    }
+    this.verifying = true;
+    this.verifyResult = null;
+    this.tenantSettings
+      .verifyWhatsAppConfig()
+      .pipe(finalize(() => (this.verifying = false)))
+      .subscribe({
+        next: (config) => {
+          this.whatsAppConfig = config;
+          this.mode = config.connectionMode ?? this.mode;
+          this.verifyResult = config.verifiedAtUtc
+            ? {
+                success: true,
+                message: `Connection works. WhatsApp confirmed ${config.verifiedDisplayPhoneNumber ?? 'your number'}${config.verifiedName ? ' (' + config.verifiedName + ')' : ''}.`,
+              }
+            : {
+                success: false,
+                message: `The connection does not work yet. ${config.verificationError ?? 'WhatsApp did not confirm your details.'} Reconnect WhatsApp above, then verify again.`,
+              };
+        },
+        // Not verified: the error interceptor already says why.
+        error: () => undefined,
+      });
+  }
+
+  /** Sends WhatsApp's own sample message from the saved number to the number typed. */
+  sendTest(): void {
+    const to = (this.testTo.value ?? '').trim();
+    if (this.testing || !to || this.testTo.invalid) {
+      this.testTo.markAsTouched();
+      return;
+    }
+    this.testing = true;
+    this.testResult = null;
+    this.tenantSettings
+      .sendWhatsAppTest(to)
+      .pipe(finalize(() => (this.testing = false)))
+      .subscribe({
+        next: (result) => (this.testResult = result),
+        error: () => undefined,
+      });
+  }
+
   constructor(
+    private readonly fb: FormBuilder,
     private readonly tenantSettings: TenantSettingsService,
     private readonly bridge: TenantWhatsAppBridgeService,
     private readonly notify: NotificationService,
