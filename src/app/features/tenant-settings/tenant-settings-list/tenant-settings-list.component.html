@@ -73,6 +73,14 @@
           <p class="muted">Asks WhatsApp whether your saved phone number, access token and Business Account work. Nothing is sent to anyone.</p>
         </div>
       </header>
+      <dl class="connection-ids" *ngIf="canCheck" data-testid="connection-ids">
+        <dt>WhatsApp number</dt>
+        <dd>{{ whatsAppConfig?.verifiedDisplayPhoneNumber || 'Not verified yet' }}</dd>
+        <dt>WhatsApp Business Account (WABA) ID</dt>
+        <dd>{{ whatsAppConfig?.whatsAppBusinessAccountId || 'Not saved' }}</dd>
+        <dt>Phone number ID</dt>
+        <dd>{{ whatsAppConfig?.phoneNumberId }}</dd>
+      </dl>
       <div class="test-row">
         <button mat-flat-button color="primary" type="button" data-testid="verify-btn" [disabled]="verifying || !canCheck" (click)="verify()">
           <mat-icon>{{ verifying ? 'hourglass_empty' : 'verified' }}</mat-icon>

@@ -277,6 +277,15 @@ describe('TenantSettingsListComponent', () => {
       expect(root.querySelector('[data-testid="verify-needs-setup"]')).not.toBeNull();
     });
 
+    it('shows the WABA id and number once something is saved', () => {
+      service.getWhatsAppConfig.and.returnValue(of({ ...saved, verifiedDisplayPhoneNumber: '+1 555-831-0681' }));
+      create();
+
+      const ids = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="connection-ids"]')!.textContent!;
+      expect(ids).toContain('456');
+      expect(ids).toContain('+1 555-831-0681');
+    });
+
     it('verifies and says plainly that the connection works', () => {
       service.getWhatsAppConfig.and.returnValue(of(saved));
       service.verifyWhatsAppConfig.and.returnValue(of({ ...saved, verifiedAtUtc: '2026-12-15T07:00:00', verifiedDisplayPhoneNumber: '+1 555-831-0681' }));

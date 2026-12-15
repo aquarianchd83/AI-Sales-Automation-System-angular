@@ -285,3 +285,13 @@ dd {
     }
   }
 }
+
+.connection-ids {
+  margin: 0 0 16px;
+  grid-template-columns: auto 1fr;
+
+  dd {
+    font-weight: 500;
+    word-break: break-all;
+  }
+}
