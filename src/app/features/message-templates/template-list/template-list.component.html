@@ -37,6 +37,23 @@
 
   <mat-card class="table-card">
     <div class="filters">
+      <mat-form-field class="filter-account" subscriptSizing="dynamic" *ngIf="accounts && (accounts.accounts.length > 1 || accounts.unlinkedCount > 0)">
+        <mat-label>WhatsApp account</mat-label>
+        <mat-select [formControl]="accountControl" data-testid="account-select">
+          <mat-option [value]="'current'" *ngIf="accounts.currentAccountId">
+            {{ accounts.accounts[0].name ? accounts.accounts[0].name + ' (' + accounts.currentAccountId + ')' : accounts.currentAccountId }}
+            · Connected now
+          </mat-option>
+          <ng-container *ngFor="let account of accounts.accounts">
+            <mat-option *ngIf="!account.isCurrent" [value]="account.id">
+              {{ accountLabel(account) }} · Earlier account
+            </mat-option>
+          </ng-container>
+          <mat-option [value]="'unlinked'" *ngIf="accounts.unlinkedCount > 0">Not linked to an account yet ({{ accounts.unlinkedCount }})</mat-option>
+        </mat-select>
+        <mat-hint *ngIf="!viewingEarlierAccount && accountControl.value !== 'unlinked'">Showing templates of your connected account.</mat-hint>
+        <mat-hint *ngIf="accountControl.value === 'unlinked'">Older templates. Click Sync all once to link them to your connected account.</mat-hint>
+      </mat-form-field>
       <mat-form-field class="filter-search" subscriptSizing="dynamic">
         <mat-label>Search</mat-label>
         <input matInput [formControl]="searchControl" placeholder="Name or WhatsApp template name" />
@@ -47,7 +64,7 @@
         mat-stroked-button
         type="button"
         *appHasRole="['Admin']"
-        [disabled]="syncingAll"
+        [disabled]="syncingAll || viewingEarlierAccount"
         matTooltip="Send new templates to WhatsApp and bring back the latest status of every template, all at once"
         (click)="syncAll()"
       >
@@ -57,6 +74,20 @@
       <span class="muted" *ngIf="!loading">
         {{ page.totalCount }} template{{ page.totalCount === 1 ? '' : 's' }}
       </span>
+    </div>
+
+    <div class="account-note account-note--warn" *ngIf="viewingEarlierAccount" data-testid="earlier-account-note">
+      <mat-icon>info</mat-icon>
+      This WhatsApp account is not connected now, so these templates cannot be sent or synced. Switch back to your connected account to use templates.
+    </div>
+    <div class="account-note" *ngIf="!loading && !page.items.length && !viewingEarlierAccount && accountControl.value === 'current'" data-testid="no-account-templates">
+      <mat-icon>info</mat-icon>
+      <ng-container *ngIf="!accounts?.unlinkedCount; else unlinkedHelp">
+        No template has been created on this account yet. Click New template, or Sync all to send your templates to it.
+      </ng-container>
+      <ng-template #unlinkedHelp>
+        Your existing templates are not linked to this account yet. Click Sync all to link them here, or pick "Not linked to an account yet" above to see them.
+      </ng-template>
     </div>
 
     <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
@@ -156,7 +187,7 @@
               type="button"
               class="review-button"
               *appHasRole="['Admin']"
-              [disabled]="isSyncing(t)"
+              [disabled]="isSyncing(t) || viewingEarlierAccount"
               [matTooltip]="t.metaTemplateId ? 'Ask Meta for this template\'s current review status' : 'Submit this template to Meta for review, then bring back its status'"
               (click)="sync(t)"
             >

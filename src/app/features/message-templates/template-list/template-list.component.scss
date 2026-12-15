@@ -126,3 +126,23 @@
     color: #1b6b3a;
   }
 }
+
+.filter-account {
+  min-width: 300px;
+}
+
+.account-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 16px 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #e3f2fd;
+  color: #0d47a1;
+
+  &--warn {
+    background: #fff3e0;
+    color: #8a4b00;
+  }
+}
