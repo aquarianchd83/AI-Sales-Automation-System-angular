@@ -13,6 +13,7 @@ import {
   TenantCharges,
   TenantMessageUsage,
   TenantWhatsAppConfig,
+  WhatsAppPaymentStatus,
   UpdateTenantWhatsAppConfigRequest,
   WhatsAppConnectionMode,
 } from '../../../core/models/tenant-settings.model';
@@ -90,6 +91,11 @@ export class TenantSettingsListComponent implements OnInit {
   /** 'sample' = WhatsApp's own sample message; otherwise the id of one of the tenant's approved templates. */
   readonly testTemplate = this.fb.control<string>('sample');
   approvedTemplates: MessageTemplate[] = [];
+  /** What Meta shows for the payment method; null until asked (or when nothing is saved to ask about). */
+  paymentStatus: WhatsAppPaymentStatus | null = null;
+  readonly paymentFallback =
+    'Meta will not send messages until a payment method is added to your WhatsApp Business Account. ' +
+    'Open WhatsApp Manager at Meta, go to Payment settings, add a payment method, then try again.';
   verifying = false;
   testing = false;
   verifyResult: DeliveryTestResult | null = null;
@@ -98,6 +104,22 @@ export class TenantSettingsListComponent implements OnInit {
   /** Something is saved that Meta can be asked about: a phone number id and an access token. */
   get canCheck(): boolean {
     return !!this.whatsAppConfig?.phoneNumberId && !!this.whatsAppConfig?.hasAccessToken;
+  }
+
+  get paymentConfirmed(): boolean {
+    return this.paymentStatus?.status === 'Confirmed';
+  }
+
+  /** Asks Meta about the payment method. A failed call leaves the status unknown, which shows the same warning. */
+  private loadPaymentStatus(): void {
+    if (!this.canCheck) {
+      this.paymentStatus = null;
+      return;
+    }
+    this.tenantSettings.getWhatsAppPaymentStatus().subscribe({
+      next: (status) => (this.paymentStatus = status),
+      error: () => (this.paymentStatus = null),
+    });
   }
 
   /** Asks Meta whether the saved details work. Nothing is sent to anyone. The answer is also kept on the connection, so the cards above refresh. */
@@ -114,6 +136,7 @@ export class TenantSettingsListComponent implements OnInit {
         next: (config) => {
           this.whatsAppConfig = config;
           this.mode = config.connectionMode ?? this.mode;
+          this.loadPaymentStatus();
           this.verifyResult = config.verifiedAtUtc
             ? {
                 success: true,
@@ -202,6 +225,9 @@ export class TenantSettingsListComponent implements OnInit {
         this.whatsAppConfig = config;
         this.mode = config?.connectionMode ?? DEFAULT_WHATSAPP_CONNECTION_MODE;
         this.loadingWhatsApp = false;
+        if (!this.embedded) {
+          this.loadPaymentStatus();
+        }
       },
       error: () => (this.loadingWhatsApp = false),
     });

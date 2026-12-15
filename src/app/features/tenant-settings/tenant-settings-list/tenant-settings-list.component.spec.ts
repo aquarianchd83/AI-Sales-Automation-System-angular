@@ -47,9 +47,10 @@ describe('TenantSettingsListComponent', () => {
 
   beforeEach(() => {
     service = jasmine.createSpyObj('TenantSettingsService', [
-      'getWhatsAppConfig', 'getUsage', 'getCharges', 'getWhatsAppNumber', 'setWhatsAppConnectionMode', 'verifyWhatsAppConfig', 'sendWhatsAppTest',
+      'getWhatsAppConfig', 'getUsage', 'getCharges', 'getWhatsAppNumber', 'setWhatsAppConnectionMode', 'verifyWhatsAppConfig', 'sendWhatsAppTest', 'getWhatsAppPaymentStatus',
     ]);
     service.getWhatsAppConfig.and.returnValue(of(null));
+    service.getWhatsAppPaymentStatus.and.returnValue(of({ status: 'NotConfirmed', message: 'No payment method yet. Add one at Meta.' }));
     service.getUsage.and.returnValue(of({ messagesSentThisMonth: 120, maxMessagesPerMonth: 1000 }));
     service.getCharges.and.returnValue(of(charges));
     bridge = jasmine.createSpyObj('TenantWhatsAppBridgeService', ['getProvider', 'getStatus', 'connect', 'disconnect', 'remove']);
@@ -331,6 +332,31 @@ describe('TenantSettingsListComponent', () => {
 
       expect(service.sendWhatsAppTest).toHaveBeenCalledWith('+919876543210', null);
       expect(text()).toContain('Test message sent to +919876543210.');
+    });
+
+    it('warns that Meta needs a payment method until one is confirmed', () => {
+      service.getWhatsAppConfig.and.returnValue(of(saved));
+      create();
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.querySelector('[data-testid="payment-notice"]')!.textContent).toContain('No payment method yet. Add one at Meta.');
+      expect(root.querySelector('[data-testid="payment-row"]')!.textContent).toContain('Not confirmed');
+    });
+
+    it('hides the warning once Meta shows a payment method', () => {
+      service.getWhatsAppConfig.and.returnValue(of(saved));
+      service.getWhatsAppPaymentStatus.and.returnValue(of({ status: 'Confirmed', message: 'ok' }));
+      create();
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.querySelector('[data-testid="payment-notice"]')).toBeNull();
+      expect(root.querySelector('[data-testid="payment-row"]')!.textContent).toContain('Added');
+    });
+
+    it('still warns when nothing is connected yet', () => {
+      create();
+
+      expect(fixture.nativeElement.querySelector('[data-testid="payment-notice"]')!.textContent).toContain('Payment settings');
     });
 
     it('lists only approved templates and sends the chosen one', () => {

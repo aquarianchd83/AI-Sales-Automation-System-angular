@@ -64,6 +64,15 @@
   </mat-expansion-panel>
 
   <!-- Check and test: the same two panels as the platform's WhatsApp page. Verify only asks Meta; the test message really sends one. Not for the QR connection. -->
+  <!-- Meta sends nothing until a payment method is on the WhatsApp Business Account, so the tenant is told here, before a send fails. -->
+  <div class="payment-notice" role="alert" *ngIf="!embedded && !loadingWhatsApp && !usesQr && !paymentConfirmed" data-testid="payment-notice">
+    <mat-icon>payments</mat-icon>
+    <div>
+      <strong>A payment method is needed at Meta</strong>
+      <p>{{ paymentStatus?.message || paymentFallback }}</p>
+    </div>
+  </div>
+
   <div class="check-grid" *ngIf="!embedded && !loadingWhatsApp && !usesQr" data-testid="check-and-test">
     <mat-card class="check-card">
       <header class="card-head">
@@ -80,6 +89,8 @@
         <dd>{{ whatsAppConfig?.whatsAppBusinessAccountId || 'Not saved' }}</dd>
         <dt>Phone number ID</dt>
         <dd>{{ whatsAppConfig?.phoneNumberId }}</dd>
+        <dt>Meta payment method</dt>
+        <dd data-testid="payment-row">{{ paymentConfirmed ? 'Added' : paymentStatus ? 'Not confirmed' : 'Checking…' }}</dd>
       </dl>
       <div class="test-row">
         <button mat-flat-button color="primary" type="button" data-testid="verify-btn" [disabled]="verifying || !canCheck" (click)="verify()">
