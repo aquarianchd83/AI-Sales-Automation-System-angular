@@ -143,3 +143,9 @@ export interface TenantMessageUsage {
   messagesSentThisMonth: number;
   maxMessagesPerMonth: number | null;
 }
+
+/** GET /tenant-settings/whatsapp/payment-status - whether Meta shows a payment method on the WhatsApp Business Account. */
+export interface WhatsAppPaymentStatus {
+  status: 'Confirmed' | 'NotConfirmed';
+  message: string;
+}

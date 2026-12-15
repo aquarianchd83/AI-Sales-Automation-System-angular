@@ -11,6 +11,7 @@ import {
   TenantMessageUsage,
   TenantWhatsAppConfig,
   TenantWhatsAppNumber,
+  WhatsAppPaymentStatus,
   UpdateTenantWhatsAppConfigRequest,
   WhatsAppConnectionMode,
 } from '../models/tenant-settings.model';
@@ -56,6 +57,11 @@ export class TenantSettingsService {
   /** Asks Meta whether the saved credentials reach the phone number; the answer comes back on the config. */
   verifyWhatsAppConfig(): Observable<TenantWhatsAppConfig> {
     return this.http.post<TenantWhatsAppConfig>(`${this.baseUrl}/whatsapp/verify`, {}).pipe(tap(() => this.statusChanged.notify()));
+  }
+
+  /** Asks Meta whether a payment method is attached to the WhatsApp Business Account (Meta refuses to send without one). */
+  getWhatsAppPaymentStatus(): Observable<WhatsAppPaymentStatus> {
+    return this.http.get<WhatsAppPaymentStatus>(`${this.baseUrl}/whatsapp/payment-status`);
   }
 
   /** Sends WhatsApp's sample message (hello_world), or one of the tenant's approved templates when templateId is given, from the saved number to the given number. Always answers; the result says whether it worked. */
