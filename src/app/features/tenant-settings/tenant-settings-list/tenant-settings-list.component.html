@@ -122,8 +122,9 @@
           <mat-option value="sample">WhatsApp's sample message (hello_world)</mat-option>
           <mat-option *ngFor="let t of approvedTemplates" [value]="t.id">{{ t.name }}</mat-option>
         </mat-select>
-        <mat-hint *ngIf="!approvedTemplates.length">
-          No approved templates on your connected WhatsApp account yet. Only the sample message is available. Open Message Templates and click Sync all to bring your templates here.
+        <mat-hint *ngIf="!approvedTemplates.length" data-testid="no-approved-hint">
+          Your connected WhatsApp account has no approved templates yet, so WhatsApp's free sample message will be sent.
+          To test your own message, create a template in Message Templates, click Sync all, and wait for WhatsApp to approve it.
         </mat-hint>
         <mat-hint *ngIf="approvedTemplates.length">Only approved templates of your connected WhatsApp account are listed. Variables are filled with sample values.</mat-hint>
       </mat-form-field>
