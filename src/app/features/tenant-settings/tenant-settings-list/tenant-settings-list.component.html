@@ -100,11 +100,20 @@
         <div>
           <h2>Send a test message</h2>
           <p class="muted">
-            Sends WhatsApp's own sample message (<code>hello_world</code>) from your saved number to any WhatsApp number you type. It needs no
-            approval and is not charged.
+            Sends a message from your saved number to any WhatsApp number you type. Choose WhatsApp's free sample message, or one of your
+            own approved templates.
           </p>
         </div>
       </header>
+      <mat-form-field class="template-field" subscriptSizing="dynamic">
+        <mat-label>Message to send</mat-label>
+        <mat-select [formControl]="testTemplate" data-testid="test-template">
+          <mat-option value="sample">WhatsApp's sample message (hello_world)</mat-option>
+          <mat-option *ngFor="let t of approvedTemplates" [value]="t.id">{{ t.name }}</mat-option>
+        </mat-select>
+        <mat-hint *ngIf="!approvedTemplates.length">You have no approved templates yet. Approved templates will appear here.</mat-hint>
+        <mat-hint *ngIf="approvedTemplates.length">Only templates approved by WhatsApp can be sent. Variables are filled with sample values.</mat-hint>
+      </mat-form-field>
       <div class="test-row">
         <mat-form-field class="field" subscriptSizing="dynamic">
           <mat-label>Send a test message to</mat-label>

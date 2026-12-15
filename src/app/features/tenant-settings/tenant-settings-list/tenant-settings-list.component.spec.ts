@@ -4,6 +4,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { NEVER, of, throwError } from 'rxjs';
 
 import { TenantCharges, TenantWhatsAppConfig } from '../../../core/models/tenant-settings.model';
+import { MessageTemplateService } from '../../../core/services/message-template.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { TenantSettingsService } from '../../../core/services/tenant-settings.service';
 import { TenantWhatsAppBridgeService } from '../../../core/services/tenant-whatsapp-bridge.service';
@@ -67,6 +68,18 @@ describe('TenantSettingsListComponent', () => {
           useValue: jasmine.createSpyObj('MetaSignupService', {
             getConfig: of({ enabled: true, appId: '1', configurationId: '2', apiVersion: 'v21.0', issue: null }),
             getStatus: NEVER,
+          }),
+        },
+        {
+          provide: MessageTemplateService,
+          useValue: jasmine.createSpyObj('MessageTemplateService', {
+            getPaged: of({
+              items: [
+                { id: 't-ok', name: 'Diwali offer', whatsAppTemplateStatus: 'Approved', isActive: true },
+                { id: 't-wait', name: 'Waiting one', whatsAppTemplateStatus: 'Pending', isActive: true },
+              ],
+              page: 1, pageSize: 100, totalCount: 2, totalPages: 1,
+            }),
           }),
         },
         { provide: NotificationService, useValue: jasmine.createSpyObj('NotificationService', ['success', 'error']) },
@@ -316,8 +329,21 @@ describe('TenantSettingsListComponent', () => {
       click('test-btn');
       fixture.detectChanges();
 
-      expect(service.sendWhatsAppTest).toHaveBeenCalledWith('+919876543210');
+      expect(service.sendWhatsAppTest).toHaveBeenCalledWith('+919876543210', null);
       expect(text()).toContain('Test message sent to +919876543210.');
+    });
+
+    it('lists only approved templates and sends the chosen one', () => {
+      service.getWhatsAppConfig.and.returnValue(of(saved));
+      service.sendWhatsAppTest.and.returnValue(of({ success: true, message: 'Test message sent.' }));
+      create();
+
+      expect(fixture.componentInstance.approvedTemplates.map((t) => t.id)).toEqual(['t-ok']);
+      fixture.componentInstance.testTemplate.setValue('t-ok');
+      fixture.componentInstance.testTo.setValue('+919876543210');
+      click('test-btn');
+
+      expect(service.sendWhatsAppTest).toHaveBeenCalledWith('+919876543210', 't-ok');
     });
 
     it('does not send without a valid number', () => {

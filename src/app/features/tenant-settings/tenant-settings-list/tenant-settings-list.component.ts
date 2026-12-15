@@ -5,6 +5,8 @@ import { finalize } from 'rxjs/operators';
 
 import { DeliveryTestResult } from '../../../core/models/platform.model';
 
+import { MessageTemplate } from '../../../core/models/message-template.model';
+import { MessageTemplateService } from '../../../core/services/message-template.service';
 import { formatCharge } from '../../../core/models/billing.model';
 import {
   DEFAULT_WHATSAPP_CONNECTION_MODE,
@@ -85,6 +87,9 @@ export class TenantSettingsListComponent implements OnInit {
   // ---- Verify and test message --------------------------------------------------------------------------------------------
 
   readonly testTo = this.fb.control('', [Validators.required, Validators.pattern(/^\s*\+[0-9 ()-]{8,20}\s*$/)]);
+  /** 'sample' = WhatsApp's own sample message; otherwise the id of one of the tenant's approved templates. */
+  readonly testTemplate = this.fb.control<string>('sample');
+  approvedTemplates: MessageTemplate[] = [];
   verifying = false;
   testing = false;
   verifyResult: DeliveryTestResult | null = null;
@@ -134,7 +139,7 @@ export class TenantSettingsListComponent implements OnInit {
     this.testing = true;
     this.testResult = null;
     this.tenantSettings
-      .sendWhatsAppTest(to)
+      .sendWhatsAppTest(to, this.testTemplate.value === 'sample' ? null : this.testTemplate.value)
       .pipe(finalize(() => (this.testing = false)))
       .subscribe({
         next: (result) => (this.testResult = result),
@@ -147,6 +152,7 @@ export class TenantSettingsListComponent implements OnInit {
     private readonly tenantSettings: TenantSettingsService,
     private readonly bridge: TenantWhatsAppBridgeService,
     private readonly notify: NotificationService,
+    private readonly templates: MessageTemplateService,
     @Optional() @Inject(EMBEDDED_IN_ONBOARDING) embedded: boolean | null
   ) {
     this.embedded = !!embedded;
@@ -199,6 +205,15 @@ export class TenantSettingsListComponent implements OnInit {
       },
       error: () => (this.loadingWhatsApp = false),
     });
+
+    if (!this.embedded) {
+      // Only templates WhatsApp has approved can be sent. A failed load leaves just the sample message to choose.
+      this.templates.getPaged({ page: 1, pageSize: 100 }).subscribe({
+        next: (page) =>
+          (this.approvedTemplates = page.items.filter((t) => t.whatsAppTemplateStatus === 'Approved' && t.isActive)),
+        error: () => (this.approvedTemplates = []),
+      });
+    }
 
     if (this.embedded) {
       return; // the rest of the page is not part of this step

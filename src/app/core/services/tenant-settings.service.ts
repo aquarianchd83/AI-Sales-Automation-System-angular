@@ -58,9 +58,9 @@ export class TenantSettingsService {
     return this.http.post<TenantWhatsAppConfig>(`${this.baseUrl}/whatsapp/verify`, {}).pipe(tap(() => this.statusChanged.notify()));
   }
 
-  /** Sends WhatsApp's own sample message (hello_world) from the saved number to the given number. Always answers; the result says whether it worked. */
-  sendWhatsAppTest(to: string): Observable<DeliveryTestResult> {
-    return this.http.post<DeliveryTestResult>(`${this.baseUrl}/whatsapp/test`, { to });
+  /** Sends WhatsApp's sample message (hello_world), or one of the tenant's approved templates when templateId is given, from the saved number to the given number. Always answers; the result says whether it worked. */
+  sendWhatsAppTest(to: string, templateId: string | null = null): Observable<DeliveryTestResult> {
+    return this.http.post<DeliveryTestResult>(`${this.baseUrl}/whatsapp/test`, { to, templateId });
   }
 
   /** How much of this calendar month's WhatsApp message quota the tenant has used. */
