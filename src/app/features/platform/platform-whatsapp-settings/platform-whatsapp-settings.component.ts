@@ -4,7 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { finalize } from 'rxjs/operators';
 
 import { DeliveryTestResult } from '../../../core/models/platform.model';
-import { PlatformWhatsAppSettings, PlatformWhatsAppSlot, UpdatePlatformWhatsAppSettingsRequest, WhatsAppMode } from '../../../core/models/platform-whatsapp.model';
+import { PlatformWhatsAppSettings, SecretHealth, PlatformWhatsAppSlot, UpdatePlatformWhatsAppSettingsRequest, WhatsAppMode } from '../../../core/models/platform-whatsapp.model';
 import { SettingCategory, SettingItem } from '../../../core/models/settings.model';
 import { SettingsService } from '../../../core/services/settings.service';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -74,6 +74,8 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
   savingMode = false;
   loading = true;
   loadFailed = false;
+  /** Set when saved secrets can't be read any more, so the page can say why they show as not saved. */
+  secretHealth: SecretHealth | null = null;
   saving = false;
   testing = false;
   verifying = false;
@@ -94,6 +96,10 @@ export class PlatformWhatsAppSettingsComponent implements OnInit {
   ngOnInit(): void {
     this.load();
     this.loadApp();
+    this.settings.getSecretHealth().subscribe({
+      next: (health) => (this.secretHealth = health.unreadableCount > 0 ? health : null),
+      error: () => (this.secretHealth = null),
+    });
     this.form.valueChanges.subscribe(() => {
       this.testResult = null;
       this.verifyResult = null;

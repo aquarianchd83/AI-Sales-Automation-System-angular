@@ -31,7 +31,8 @@ describe('PlatformWhatsAppSettingsComponent', () => {
     ({ key, isSecret: false, hasValue: false, value: '', ...over } as SettingItem);
 
   const create = (settings: PlatformWhatsAppSettings, appItems: SettingItem[] = []) => {
-    service = jasmine.createSpyObj('PlatformWhatsAppSettingsService', ['get', 'save', 'test', 'setActiveMode']);
+    service = jasmine.createSpyObj('PlatformWhatsAppSettingsService', ['get', 'save', 'test', 'setActiveMode', 'getSecretHealth']);
+    service.getSecretHealth.and.returnValue(of({ unreadableCount: 0, unreadableKeys: [], keysFolderInsideApp: false, message: '' }));
     service.get.and.returnValue(of(settings));
     service.save.and.callFake(() => of(settings));
     notify = jasmine.createSpyObj('NotificationService', ['success', 'error', 'info']);
@@ -324,5 +325,15 @@ describe('PlatformWhatsAppSettingsComponent', () => {
     expect(empty.component.modeBlocker('live')).toContain('Save the Live phone number id');
     empty.component.chooseActiveMode('live');
     expect(service.setActiveMode).not.toHaveBeenCalled();
+  });
+
+  it('warns in plain words when saved secrets can no longer be read', () => {
+    const { component, fixture } = create(stored({}));
+    service.getSecretHealth.and.returnValue(of({ unreadableCount: 2, unreadableKeys: ['a', 'b'], keysFolderInsideApp: true, message: 'x' }));
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.secretHealth?.unreadableCount).toBe(2);
+    expect(fixture.nativeElement.textContent).toContain("Some saved secrets can't be read any more");
   });
 });

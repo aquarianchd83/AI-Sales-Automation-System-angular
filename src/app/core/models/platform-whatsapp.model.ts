@@ -180,3 +180,11 @@ export function startsOrEndsWithToken(body: string): boolean {
   const trimmed = body.trim();
   return trimmed.startsWith('{{') || trimmed.endsWith('}}');
 }
+
+/** Whether the saved secrets (app secrets, tokens, API keys) can still be read by the server. */
+export interface SecretHealth {
+  unreadableCount: number;
+  unreadableKeys: string[];
+  keysFolderInsideApp: boolean;
+  message: string;
+}

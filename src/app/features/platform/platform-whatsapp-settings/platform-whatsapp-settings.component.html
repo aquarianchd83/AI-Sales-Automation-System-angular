@@ -6,6 +6,20 @@
 
   <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
 
+  <mat-card *ngIf="secretHealth" class="wa-card secret-warning">
+    <mat-icon>lock_reset</mat-icon>
+    <div>
+      <strong>Some saved secrets can't be read any more</strong>
+      <p>
+        {{ secretHealth.unreadableCount }} saved secret(s) (for example the Meta app secret or webhook verify token) show as "Not saved yet" because the
+        server lost its encryption key folder, usually during an update. Please enter them again and save.
+        <ng-container *ngIf="secretHealth.keysFolderInsideApp">
+          Ask your server admin to keep the key folder outside the app folder so this does not happen again.
+        </ng-container>
+      </p>
+    </div>
+  </mat-card>
+
   <mat-card *ngIf="loadFailed" class="wa-card wa-card--empty">
     <mat-icon>cloud_off</mat-icon>
     <p>The platform WhatsApp settings could not be loaded.</p>
