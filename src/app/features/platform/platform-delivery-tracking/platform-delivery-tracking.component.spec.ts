@@ -38,4 +38,21 @@ describe('PlatformDeliveryTrackingComponent', () => {
     expect(c.isPlatform).toBeTrue();
     expect(c.visibleStatusOptions.some((o) => o.value === 'notsent')).toBeFalse();
   });
+
+  it('filters by a summary card and clears when the same card is clicked again or Total is clicked', () => {
+    const c = new PlatformDeliveryTrackingComponent(null as never, null as never, null as never);
+    spyOn(c, 'filtersChanged');
+    c.showOnly('delivered');
+    expect(c.status).toBe('delivered');
+    expect(c.isCardActive('delivered')).toBeTrue();
+    expect(c.isCardActive('')).toBeFalse();
+    c.showOnly('failed');
+    expect(c.status).toBe('failed');
+    c.showOnly('failed');
+    expect(c.status).toBe('');
+    expect(c.isCardActive('')).toBeTrue();
+    c.showOnly('read');
+    c.showOnly('');
+    expect(c.status).toBe('');
+  });
 });
