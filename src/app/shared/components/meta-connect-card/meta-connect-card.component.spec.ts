@@ -139,6 +139,20 @@ describe('MetaConnectCardComponent', () => {
     expect(button('Reconnect with Meta')).toBeTruthy();
   });
 
+  it('clears the old sign-in note when the page verifies the connection', () => {
+    service.getStatus.and.returnValue(of({ status: 'Completed', steps: [], issue: null, config: connected, templates: null }));
+    create(connected);
+    const card = fixture.componentInstance;
+    card.attemptIssue = issue({ title: 'Meta sign-in was not completed' });
+
+    card.config = { ...connected, verifiedAtUtc: '2026-12-16T09:00:00Z' };
+    card.ngOnChanges({ config: { previousValue: connected, currentValue: card.config, firstChange: false, isFirstChange: () => false } });
+    fixture.detectChanges();
+
+    expect(card.attemptIssue).toBeNull();
+    expect(el().textContent).not.toContain('Your new sign-in was not completed');
+  });
+
   it('keeps showing a working connection as connected when a new sign-in is closed', async () => {
     const working: MetaSignupResult = {
       status: 'Completed',
