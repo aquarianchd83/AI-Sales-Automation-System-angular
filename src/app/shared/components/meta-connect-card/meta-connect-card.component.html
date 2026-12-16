@@ -114,6 +114,34 @@
           <span class="step-status">{{ statusLabel(step) }}</span>
         </div>
         <span class="muted step-detail">{{ step.detail || stepHelp(step) }}</span>
+      <div class="meta-templates" *ngIf="connected && step.key === 'templates'">
+        <button mat-button type="button" class="meta-templates-toggle" (click)="toggleMetaTemplates()">
+          <mat-icon>{{ metaTemplatesOpen ? 'expand_less' : 'expand_more' }}</mat-icon>
+          {{ metaTemplatesOpen ? 'Hide templates on Meta' : 'Show templates on Meta' }}
+        </button>
+        <ng-container *ngIf="metaTemplatesOpen">
+          <p class="muted hint" *ngIf="loadingMetaTemplates && !metaTemplates">Reading your templates from Meta…</p>
+          <p class="muted hint meta-templates-error" *ngIf="metaTemplates?.error as err">{{ err }}</p>
+          <p class="muted hint" *ngIf="metaTemplates && !metaTemplates.error && !metaTemplates.templates.length">
+            Meta has no message templates on this WhatsApp account yet.
+          </p>
+          <div class="meta-templates-list" role="table" *ngIf="metaTemplates?.templates?.length">
+            <div class="meta-templates-head" role="row">
+              <span>Name</span><span>Language</span><span>Status</span><span>Note</span>
+            </div>
+            <div class="meta-templates-row" role="row" *ngFor="let t of metaTemplates!.templates">
+              <span>{{ t.name }}</span>
+              <span>{{ t.language }}</span>
+              <span><i class="mt-chip" [ngClass]="'mt-chip--' + (t.status === 'Approved' ? 'ok' : t.status === 'Rejected' ? 'bad' : 'wait')">{{ t.status }}</i></span>
+              <span class="muted">{{ t.note }}</span>
+            </div>
+          </div>
+          <p class="muted hint" *ngIf="metaTemplates && !metaTemplates.error && metaTemplates.whatsAppBusinessAccountId">
+            Read from Meta just now for WhatsApp account {{ metaTemplates.whatsAppBusinessAccountId }}.
+          </p>
+          <button mat-stroked-button type="button" [disabled]="loadingMetaTemplates" (click)="refreshMetaTemplates()">Refresh from Meta</button>
+        </ng-container>
+      </div>
       </div>
     </li>
   </ul>
@@ -122,33 +150,4 @@
     Message templates on this account: {{ t.approved }} approved, {{ t.pending }} awaiting Meta, {{ t.rejected }} rejected.
     Only approved templates can be sent in campaigns.
   </p>
-
-  <div class="meta-templates" *ngIf="connected">
-    <button mat-button type="button" class="meta-templates-toggle" (click)="toggleMetaTemplates()">
-      <mat-icon>{{ metaTemplatesOpen ? 'expand_less' : 'expand_more' }}</mat-icon>
-      {{ metaTemplatesOpen ? 'Hide templates on Meta' : 'Show templates on Meta' }}
-    </button>
-    <ng-container *ngIf="metaTemplatesOpen">
-      <p class="muted hint" *ngIf="loadingMetaTemplates && !metaTemplates">Reading your templates from Meta…</p>
-      <p class="muted hint meta-templates-error" *ngIf="metaTemplates?.error as err">{{ err }}</p>
-      <p class="muted hint" *ngIf="metaTemplates && !metaTemplates.error && !metaTemplates.templates.length">
-        Meta has no message templates on this WhatsApp account yet.
-      </p>
-      <div class="meta-templates-list" role="table" *ngIf="metaTemplates?.templates?.length">
-        <div class="meta-templates-head" role="row">
-          <span>Name</span><span>Language</span><span>Status</span><span>Note</span>
-        </div>
-        <div class="meta-templates-row" role="row" *ngFor="let t of metaTemplates!.templates">
-          <span>{{ t.name }}</span>
-          <span>{{ t.language }}</span>
-          <span><i class="mt-chip" [ngClass]="'mt-chip--' + (t.status === 'Approved' ? 'ok' : t.status === 'Rejected' ? 'bad' : 'wait')">{{ t.status }}</i></span>
-          <span class="muted">{{ t.note }}</span>
-        </div>
-      </div>
-      <p class="muted hint" *ngIf="metaTemplates && !metaTemplates.error && metaTemplates.whatsAppBusinessAccountId">
-        Read from Meta just now for WhatsApp account {{ metaTemplates.whatsAppBusinessAccountId }}.
-      </p>
-      <button mat-stroked-button type="button" [disabled]="loadingMetaTemplates" (click)="refreshMetaTemplates()">Refresh from Meta</button>
-    </ng-container>
-  </div>
 </section>

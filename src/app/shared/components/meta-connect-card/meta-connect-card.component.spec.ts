@@ -140,7 +140,13 @@ describe('MetaConnectCardComponent', () => {
   });
 
   it('shows the templates Meta holds when asked, and not before', () => {
-    service.getStatus.and.returnValue(of({ status: 'Completed', steps: [], issue: null, config: connected, templates: null }));
+    service.getStatus.and.returnValue(of({
+      status: 'Completed',
+      steps: [{ key: 'templates', title: 'Message templates', status: 'Completed', detail: '0 approved, 1 awaiting Meta, 0 rejected.' }],
+      issue: null,
+      config: connected,
+      templates: null,
+    }));
     service.getTemplates.and.returnValue(of({
       whatsAppBusinessAccountId: '2',
       templates: [{ name: 'initial_message', language: 'en', status: 'Awaiting Meta', note: 'Meta is still reviewing it.' }],
