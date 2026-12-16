@@ -1,11 +1,11 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, startWith, switchMap } from 'rxjs/operators';
 
-import { Campaign, toScheduledStartAtRequest, toTimeInputValue } from '../../../core/models/campaign.model';
+import { Campaign, scheduledStartToFormValues, toScheduledStartAtRequest } from '../../../core/models/campaign.model';
 import { Customer, customerDisplayName } from '../../../core/models/customer.model';
 import { MessageTemplate, WhatsAppTemplateStatus } from '../../../core/models/message-template.model';
 import { Tag } from '../../../core/models/tag.model';
@@ -14,6 +14,12 @@ import { CustomerService } from '../../../core/services/customer.service';
 import { MessageTemplateService } from '../../../core/services/message-template.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { TagService } from '../../../core/services/tag.service';
+import { TenantTimezoneService } from '../../../core/services/tenant-timezone.service';
+import { formatTenantDateTime, timezoneLabel } from '../../../core/utils/tenant-time';
+import {
+  CampaignCreatedDialogComponent,
+  CampaignCreatedDialogData,
+} from '../campaign-created-dialog/campaign-created-dialog.component';
 
 export interface CampaignFormDialogData {
   mode: 'create' | 'edit';
@@ -35,18 +41,25 @@ export class CampaignFormDialogComponent implements OnInit {
   /** The API rejects a scheduled start in the past — only enforced on create. */
   readonly today = new Date();
 
-  private readonly existingScheduledStartAt = this.data.campaign?.scheduledStartAt
-    ? new Date(this.data.campaign.scheduledStartAt)
+  private readonly dialog = inject(MatDialog);
+  private readonly tenantTimezone = inject(TenantTimezoneService);
+
+  /** The business's timezone: the start time is typed and shown on its clock, whatever the browser's own zone is. */
+  readonly timezone = this.tenantTimezone.timezone;
+  readonly timezoneLabel = timezoneLabel(new Date(), this.timezone);
+
+  private readonly existingStart = this.data.campaign?.scheduledStartAt
+    ? scheduledStartToFormValues(this.data.campaign.scheduledStartAt, this.timezone)
     : null;
 
   readonly form = this.fb.nonNullable.group({
     name: [this.data.campaign?.name ?? '', [Validators.required, Validators.maxLength(200)]],
     description: [this.data.campaign?.description ?? '', [Validators.maxLength(2000)]],
-    scheduledStartAt: [this.existingScheduledStartAt as Date | null],
+    scheduledStartAt: [(this.existingStart?.date ?? null) as Date | null],
     /** "HH:mm" — see toTimeInputValue/toScheduledStartAtRequest. Defaults to midnight so a
      * date picked with the time left untouched still schedules exactly as it did before
      * this field existed. */
-    scheduledStartTime: [this.existingScheduledStartAt ? toTimeInputValue(this.existingScheduledStartAt) : '00:00'],
+    scheduledStartTime: [this.existingStart?.time ?? '00:00'],
     /** The Initial message. Asked for on create only - afterwards steps are edited on the campaign itself. */
     messageTemplateId: [null as string | null, this.isEdit ? [] : [Validators.required]],
   });
@@ -193,7 +206,7 @@ export class CampaignFormDialogComponent implements OnInit {
       name: raw.name.trim(),
       description: raw.description.trim() || null,
       scheduledStartAt: raw.scheduledStartAt
-        ? toScheduledStartAtRequest(raw.scheduledStartAt, raw.scheduledStartTime)
+        ? toScheduledStartAtRequest(raw.scheduledStartAt, raw.scheduledStartTime, this.timezone)
         : null,
     };
 
@@ -255,6 +268,10 @@ export class CampaignFormDialogComponent implements OnInit {
             this.notify.toastInfo('Campaign created, but nobody was added - the matching customers are not opted in yet.');
           }
           this.dialogRef.close(true);
+          // A campaign with a start time is put on the schedule straight away: creating it is the person saying "start then".
+          if (campaign.scheduledStartAt) {
+            this.schedule(campaign);
+          }
         },
         error: () => {
           this.notify.error(
@@ -263,5 +280,24 @@ export class CampaignFormDialogComponent implements OnInit {
           this.dialogRef.close(true);
         },
       });
+  }
+
+  /** Moves the new campaign to Scheduled and, if anything will stop it starting at its time, says so right away. */
+  private schedule(campaign: Campaign): void {
+    this.campaigns.start(campaign.id).subscribe({
+      next: (scheduled) => {
+        const issues = scheduled.readiness?.issues ?? [];
+        const startLabel = formatTenantDateTime(scheduled.scheduledStartAt, this.timezone);
+        if (issues.length === 0) {
+          this.notify.toastInfo(`Campaign scheduled. It starts by itself at ${startLabel}.`);
+          return;
+        }
+        const data: CampaignCreatedDialogData = { campaign: scheduled, startLabel, timezone: this.timezone };
+        this.dialog.open(CampaignCreatedDialogComponent, { data, width: '600px', disableClose: true });
+      },
+      error: () => {
+        this.notify.warning('The campaign was created as a draft but could not be scheduled. Open it and press Start.');
+      },
+    });
   }
 }

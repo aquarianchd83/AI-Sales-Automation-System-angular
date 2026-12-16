@@ -6,6 +6,7 @@ import { OverlayContainer } from '@angular/cdk/overlay';
 
 import { CampaignFormDialogComponent, CampaignFormDialogData } from './campaign-form-dialog.component';
 import { SharedModule } from '../../../shared/shared.module';
+import { TenantTimezoneService } from '../../../core/services/tenant-timezone.service';
 
 describe('CampaignFormDialogComponent', () => {
   let fixture: ComponentFixture<CampaignFormDialogComponent>;
@@ -58,6 +59,7 @@ describe('CampaignFormDialogComponent (edit mode, existing scheduled date)', () 
 
   afterEach(() => {
     overlayContainer.ngOnDestroy();
+    TestBed.inject(TenantTimezoneService).set(null);
   });
 
   beforeEach(async () => {
@@ -74,7 +76,7 @@ describe('CampaignFormDialogComponent (edit mode, existing scheduled date)', () 
               name: 'Test',
               description: null,
               status: 'Draft',
-              scheduledStartAt: '2026-08-20T09:30:00',
+              scheduledStartAt: '2026-08-20T12:00:00Z', // 5:30 PM in India
               createdBy: '1',
               startedAt: null,
               stoppedAt: null,
@@ -89,13 +91,16 @@ describe('CampaignFormDialogComponent (edit mode, existing scheduled date)', () 
     }).compileComponents();
 
     overlayContainer = TestBed.inject(OverlayContainer);
+    // The time is read on the business's clock, not the browser's: pin it so the test does not depend on where it runs.
+    TestBed.inject(TenantTimezoneService).set('Asia/Kolkata');
     fixture = TestBed.createComponent(CampaignFormDialogComponent);
     fixture.detectChanges();
   });
 
-  it('pre-fills the time field from the existing scheduledStartAt and opens the calendar on toggle click', () => {
+  it('pre-fills the time field on the business clock from the existing scheduledStartAt and opens the calendar on toggle click', () => {
     const timeInput: HTMLInputElement = fixture.nativeElement.querySelector('.time-field input[type="time"]');
-    expect(timeInput.value).toBe('09:30');
+    expect(timeInput.value).toBe('17:30');
+    expect(fixture.nativeElement.querySelector('.time-field mat-label')?.textContent).toContain('IST');
 
     const toggle: HTMLButtonElement | null = fixture.nativeElement.querySelector(
       '.date-field .mat-datepicker-toggle button'

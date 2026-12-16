@@ -296,6 +296,17 @@ table.mat-mdc-table {
   color: #b3261e;
 }
 
+/* Scheduled, but its start time passed and it waits for the person to confirm. */
+.status-chip--missed {
+  background: #fdecea;
+  color: #b3261e;
+}
+
+/* The campaign Ready cell lists every check on its own line. */
+.readiness-tooltip {
+  white-space: pre-line;
+}
+
 .status-chip--completed {
   background: #ede7f6;
   color: #5e35b1;

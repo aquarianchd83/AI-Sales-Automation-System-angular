@@ -16,6 +16,7 @@ import {
 import { User } from '../models/user.model';
 import { TokenStorageService } from './token-storage.service';
 import { UserPreferencesService } from './user-preferences.service';
+import { TenantTimezoneService } from './tenant-timezone.service';
 
 const USER_KEY = 'wsa.user';
 
@@ -33,7 +34,8 @@ export class AuthService {
     private readonly http: HttpClient,
     private readonly tokens: TokenStorageService,
     private readonly router: Router,
-    private readonly preferences: UserPreferencesService
+    private readonly preferences: UserPreferencesService,
+    private readonly tenantTimezone: TenantTimezoneService
   ) {
     this.restoreSession();
   }
@@ -211,6 +213,7 @@ export class AuthService {
       // Same reasoning as USER_KEY above: localStorage is shared across same-origin tabs, so ending a
       // support session must not wipe the PlatformSuperAdmin's own display timezone in their other tab.
       this.preferences.clear();
+      this.tenantTimezone.clear();
     }
     this.currentUserSubject.next(null);
   }

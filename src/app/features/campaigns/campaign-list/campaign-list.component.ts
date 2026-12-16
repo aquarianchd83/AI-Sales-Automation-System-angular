@@ -24,6 +24,7 @@ import {
   campaignEndDate,
   campaignStatusChipClass,
   canRetireCampaign,
+  isStartMissed,
 } from '../../../core/models/campaign.model';
 import { CampaignFormDialogComponent, CampaignFormDialogData } from '../campaign-form-dialog/campaign-form-dialog.component';
 import { TenantJobsDialogComponent, TenantJobsDialogData } from '../../../shared/components/tenant-jobs-dialog/tenant-jobs-dialog.component';
@@ -31,6 +32,8 @@ import { CampaignRetireDialogComponent } from '../campaign-retire-dialog/campaig
 import { CampaignService } from '../../../core/services/campaign.service';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedQuery, PagedResult, emptyPage } from '../../../core/models/paged-result.model';
 import { NotificationService } from '../../../core/services/notification.service';
+import { TenantTimezoneService } from '../../../core/services/tenant-timezone.service';
+import { CampaignReadinessActions } from '../campaign-readiness/campaign-readiness-actions.service';
 import { EntitlementsStore } from '../../../core/services/entitlements.store';
 import { USED_UP_HINT } from '../../../core/models/wallet.model';
 
@@ -45,6 +48,7 @@ export class CampaignListComponent implements OnInit, OnDestroy {
   readonly displayedColumns = [
     'name',
     'status',
+    'ready',
     'audienceCount',
     'scheduledStartAt',
     'startedAt',
@@ -55,6 +59,7 @@ export class CampaignListComponent implements OnInit, OnDestroy {
   readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
   readonly statusClass = campaignStatusChipClass;
   readonly canRetire = canRetireCampaign;
+  readonly isMissed = isStartMissed;
   readonly endDate = campaignEndDate;
   readonly statusLegend = CAMPAIGN_STATUS_ORDER;
   readonly campaignJobTypes = CAMPAIGN_JOB_TYPES;
@@ -70,6 +75,8 @@ export class CampaignListComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
 
   private readonly featureAccess = inject(EntitlementsStore);
+  private readonly readinessActions = inject(CampaignReadinessActions);
+  private readonly tenantTimezone = inject(TenantTimezoneService);
   readonly usedUpHint = USED_UP_HINT;
 
   /** Basic's campaign limit reached: the campaigns stay readable, a new one needs Premium. */
@@ -94,6 +101,9 @@ export class CampaignListComponent implements OnInit, OnDestroy {
   readonly embedded: boolean;
 
   ngOnInit(): void {
+    // Times on this page are in the business's timezone.
+    this.tenantTimezone.refresh();
+
     // A campaign job just ran (sends, follow-ups, retries or the completion job): statuses and counts on
     // this grid may have moved, so refetch in place rather than making the user reload the page.
     this.notificationHub
@@ -142,6 +152,20 @@ export class CampaignListComponent implements OnInit, OnDestroy {
       jobTypes: CAMPAIGN_JOB_TYPES,
     };
     this.dialog.open(TenantJobsDialogComponent, { ...TenantJobsDialogComponent.config, data });
+  }
+
+  /** The button next to a "not ready" reason: turn the job on, start now, change the schedule ... Reloads when something changed. */
+  onReadinessAction(campaign: Campaign, code: string): void {
+    this.readinessActions.run(campaign, code).subscribe({
+      next: (changed) => {
+        if (changed) {
+          this.reload$.next();
+        }
+      },
+      error: () => {
+        // The error interceptor shows why.
+      },
+    });
   }
 
   create(): void {

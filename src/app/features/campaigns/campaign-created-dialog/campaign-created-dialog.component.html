@@ -1,0 +1,61 @@
+<h2 mat-dialog-title>
+  {{ jobProblem ? 'Campaign created, but it will not start by itself' : 'Campaign created, but something needs attention' }}
+</h2>
+
+<mat-dialog-content>
+  <p>
+    "{{ data.campaign.name }}" is set for <strong>{{ data.startLabel }}</strong
+    >.
+    <ng-container *ngIf="jobIsOff">The background job that starts campaigns is switched off.</ng-container>
+    <ng-container *ngIf="jobProblem && !jobIsOff">The background job does not run around that time, so the campaign would be missed.</ng-container>
+  </p>
+
+  <div class="options" *ngIf="jobProblem">
+    <p class="options-title">What would you like to do?</p>
+
+    <div class="option">
+      <div>
+        <strong>{{ jobIsOff ? 'Turn the job on (recommended)' : 'Change the job schedule (recommended)' }}</strong>
+        <span class="muted">The campaign then starts at {{ data.startLabel }} on its own.</span>
+      </div>
+      <button mat-flat-button color="primary" type="button" [disabled]="busy" (click)="run(jobIsOff ? 'TurnJobOn' : 'ChangeJobSchedule')">
+        {{ jobIsOff ? 'Turn job on' : 'Change job schedule' }}
+      </button>
+    </div>
+
+    <div class="option">
+      <div>
+        <strong>Keep it for manual start</strong>
+        <span class="muted">Nothing is sent until you press Start on the campaign.</span>
+      </div>
+      <button mat-stroked-button type="button" [disabled]="busy" (click)="run('KeepManual')">Keep as pending start</button>
+    </div>
+
+    <div class="option">
+      <div>
+        <strong>Change the start time</strong>
+      </div>
+      <button mat-stroked-button type="button" [disabled]="busy" (click)="run('ChangeSchedule')">Change schedule</button>
+    </div>
+  </div>
+
+  <div class="issues" *ngIf="otherIssues.length">
+    <p class="options-title" *ngIf="jobProblem">Also needs attention</p>
+    <div class="issue" *ngFor="let issue of otherIssues">
+      <mat-icon class="warn" aria-hidden="true">warning_amber</mat-icon>
+      <div class="issue-text">
+        <div class="reason">{{ issue.message }}</div>
+        <div class="muted">{{ issue.suggestion }}</div>
+      </div>
+      <button *ngIf="issue.action" mat-stroked-button type="button" [disabled]="busy" (click)="run(issue.action.code)">
+        {{ issue.action.label }}
+      </button>
+    </div>
+  </div>
+
+  <p class="muted footnote">All times are in your business timezone ({{ data.timezone }}). You can change it in Business profile.</p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="close()">Close</button>
+</mat-dialog-actions>

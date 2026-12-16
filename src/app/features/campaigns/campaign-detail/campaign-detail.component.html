@@ -14,7 +14,8 @@
   <ng-container *ngIf="campaign as c">
     <app-page-header [title]="c.name">
       <app-credit-cost [scenarios]="[1]"></app-credit-cost>
-      <span [class]="statusClass(c.status)">{{ c.status }}</span>
+      <span *ngIf="!isMissed(c)" [class]="statusClass(c.status)">{{ c.status }}</span>
+      <span *ngIf="isMissed(c)" class="status-chip status-chip--missed">Missed start</span>
       <span class="spacer"></span>
 
       <button mat-stroked-button type="button" [disabled]="!canEdit" (click)="edit()">
@@ -83,33 +84,36 @@
         <mat-icon inline>lock</mat-icon>
         This campaign is closed and view only. Its history stays available below.
       </p>
+      <div class="readiness-panel" *ngIf="c.readiness && !c.retiredAt && ['Draft', 'Scheduled', 'Running'].includes(c.status)">
+        <app-campaign-readiness [campaign]="c" mode="panel" (action)="onReadinessAction($event)"></app-campaign-readiness>
+      </div>
       <dl>
         <dt>Description</dt>
         <dd>{{ c.description || '—' }}</dd>
 
         <dt>Scheduled start</dt>
-        <dd>{{ (c.scheduledStartAt | date: 'full') || 'Not scheduled — starts immediately' }}</dd>
+        <dd>{{ (c.scheduledStartAt | tenantDate) || 'Not scheduled. Starts when you press Start.' }}</dd>
 
         <dt>Started</dt>
-        <dd>{{ (c.startedAt | zonedDate: 'full') || '—' }}</dd>
+        <dd>{{ (c.startedAt | tenantDate) || '—' }}</dd>
 
         <dt>{{ c.status === 'Completed' ? 'Completed' : 'Stopped' }}</dt>
-        <dd>{{ (c.stoppedAt | zonedDate: 'full') || '—' }}</dd>
+        <dd>{{ (c.stoppedAt | tenantDate) || '—' }}</dd>
 
         <dt>{{ endDate?.isEstimate === false ? 'Ended' : 'Expected end' }}</dt>
         <dd>
           <ng-container *ngIf="endDate as e; else noEndDate">
-            {{ e.date | zonedDate: 'full' }}<span *ngIf="e.isEstimate" class="muted"> (start + step delays)</span>
+            {{ e.date | tenantDate }}<span *ngIf="e.isEstimate" class="muted"> (start + step delays)</span>
             <div class="muted end-note" *ngIf="c.status === 'Running'">
               A campaign is closed by an automatic check that runs twice a day, so it can stay Running for a few hours after this date.
-              Next check: {{ nextCompletionCheck | zonedDate: 'full' }}.
+              Next check: {{ nextCompletionCheck | tenantDate }}.
             </div>
           </ng-container>
           <ng-template #noEndDate>—</ng-template>
         </dd>
 
         <dt>Created</dt>
-        <dd>{{ c.createdAt | zonedDate: 'full' }}</dd>
+        <dd>{{ c.createdAt | tenantDate }}</dd>
       </dl>
     </mat-card>
 

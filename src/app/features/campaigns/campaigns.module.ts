@@ -2,6 +2,8 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
 import { CampaignAudienceDialogComponent } from './campaign-audience-dialog/campaign-audience-dialog.component';
+import { CampaignCreatedDialogComponent } from './campaign-created-dialog/campaign-created-dialog.component';
+import { CampaignReadinessComponent } from './campaign-readiness/campaign-readiness.component';
 import { CampaignCustomerJourneyDialogComponent } from './campaign-customer-journey-dialog/campaign-customer-journey-dialog.component';
 import { CampaignDetailComponent } from './campaign-detail/campaign-detail.component';
 import { CampaignFormDialogComponent } from './campaign-form-dialog/campaign-form-dialog.component';
@@ -31,6 +33,8 @@ const routes: Routes = [
     CampaignMessageHistoryListComponent,
     CampaignStepDeliveryComponent,
     CampaignPipelineComponent,
+    CampaignReadinessComponent,
+    CampaignCreatedDialogComponent,
   ],
   imports: [SharedModule, RouterModule.forChild(routes)],
 })

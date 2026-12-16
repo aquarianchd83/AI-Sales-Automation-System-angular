@@ -1,0 +1,62 @@
+:host {
+  display: block;
+}
+
+.ready-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tick {
+  color: #1e7e34;
+}
+
+.warn {
+  color: #b45f06;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.reason {
+  color: #8a4b00;
+  font-weight: 500;
+}
+
+.suggestion {
+  margin: 2px 0 0 26px;
+  font-size: 12px;
+}
+
+.issue {
+  margin-bottom: 6px;
+}
+
+.fix-button {
+  margin-top: 6px;
+  min-height: 30px;
+  line-height: 28px;
+  font-size: 12px;
+}
+
+.more {
+  font-size: 12px;
+}
+
+.panel {
+  padding: 12px 16px;
+  border-radius: 10px;
+}
+
+.ready-no.panel {
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+}
+
+.ready-ok.panel {
+  background: #e6f4ea;
+  border: 1px solid #b7dfc1;
+}

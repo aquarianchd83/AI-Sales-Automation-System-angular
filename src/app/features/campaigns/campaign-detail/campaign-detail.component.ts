@@ -1,5 +1,5 @@
 import { ActivatedRoute, Router } from '@angular/router';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
@@ -25,6 +25,7 @@ import {
   canResumeCampaign,
   canSetAudience,
   canStartCampaign,
+  isStartMissed,
   canStopCampaign,
   formatStepTypeName,
   isAwaitingNextStep,
@@ -40,6 +41,8 @@ import { CampaignCustomerJourneyDialogComponent } from '../campaign-customer-jou
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedQuery, PagedResult, emptyPage } from '../../../core/models/paged-result.model';
 import { optInStatusChipClass, optInStatusLabel } from '../../../core/models/customer.model';
+import { CampaignReadinessActions } from '../campaign-readiness/campaign-readiness-actions.service';
+import { TenantTimezoneService } from '../../../core/services/tenant-timezone.service';
 import { CAMPAIGN_JOB_TYPES } from '../../../core/models/tenant-job.model';
 import { NotificationHubService } from '../../../core/services/notification-hub.service';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -81,6 +84,9 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
   readonly optInText = optInStatusLabel;
   readonly customerStatusDescriptionFor = campaignCustomerStatusDescription;
   readonly statusClass = campaignStatusChipClass;
+  readonly isMissed = isStartMissed;
+  private readonly readinessActions = inject(CampaignReadinessActions);
+  private readonly tenantTimezone = inject(TenantTimezoneService);
   readonly audiencePageSizeOptions = PAGE_SIZE_OPTIONS;
   readonly audienceSearchControl = new FormControl<string>('', { nonNullable: true });
 
@@ -116,6 +122,9 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    // Times on this page are in the business's timezone.
+    this.tenantTimezone.refresh();
+
     this.view = this.route.snapshot.queryParamMap.get('view') === 'classic' ? 'classic' : 'pipeline';
 
     // A campaign job just ran: this campaign's status, audience and progress (and, through progress, the
@@ -441,6 +450,24 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
           this.runAction(() => this.campaigns.stop(this.campaign!.id), 'Campaign stopped.');
         }
       });
+  }
+
+  /** The button next to a "not ready" reason. Reloads the campaign afterwards so the panel shows the new answer. */
+  onReadinessAction(code: string): void {
+    if (!this.campaign) {
+      return;
+    }
+    this.readinessActions.run(this.campaign, code).subscribe({
+      next: (changed) => {
+        if (changed) {
+          this.reload();
+          this.refreshProgress();
+        }
+      },
+      error: () => {
+        // The error interceptor shows why.
+      },
+    });
   }
 
   refreshProgress(): void {

@@ -36,13 +36,13 @@
       </mat-form-field>
 
       <mat-form-field class="time-field">
-        <mat-label>Time (IST)</mat-label>
+        <mat-label>Time ({{ timezoneLabel }})</mat-label>
         <input matInput type="time" formControlName="scheduledStartTime" />
       </mat-form-field>
     </div>
     <p class="schedule-hint muted">
-      Leave the date blank to start immediately on Start. If set, Start moves the campaign
-      to Scheduled instead of Running until that date and time.
+      Leave the date blank to start it yourself with the Start button. If you set a date and time, the campaign starts by itself
+      then. Times are in your business timezone ({{ timezone }}, {{ timezoneLabel }}).
     </p>
 
     <!-- A campaign needs something to say and somebody to say it to, so both are chosen here rather than
