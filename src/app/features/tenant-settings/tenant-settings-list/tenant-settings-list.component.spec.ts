@@ -326,11 +326,12 @@ describe('TenantSettingsListComponent', () => {
       service.getWhatsAppConfig.and.returnValue(of(saved));
       service.sendWhatsAppTest.and.returnValue(of({ success: true, message: 'Test message sent to +919876543210.' }));
       create();
+      fixture.componentInstance.testTemplate.setValue('t-ok');
       fixture.componentInstance.testTo.setValue('+919876543210');
       click('test-btn');
       fixture.detectChanges();
 
-      expect(service.sendWhatsAppTest).toHaveBeenCalledWith('+919876543210', null);
+      expect(service.sendWhatsAppTest).toHaveBeenCalledWith('+919876543210', 't-ok');
       expect(text()).toContain('Test message sent to +919876543210.');
     });
 
@@ -385,6 +386,21 @@ describe('TenantSettingsListComponent', () => {
       expect(templates.getPaged).toHaveBeenCalledTimes(2);
       expect(fixture.componentInstance.approvedTemplates).toEqual([]);
       expect(fixture.componentInstance.testTemplate.value).toBe('sample');
+    });
+
+    it('asks to create a template and disables sending when none is approved', () => {
+      service.getWhatsAppConfig.and.returnValue(of(saved));
+      create();
+      const templates = TestBed.inject(MessageTemplateService) as jasmine.SpyObj<MessageTemplateService>;
+      templates.getPaged.and.returnValue(of({ items: [], page: 1, pageSize: 100, totalCount: 0, totalPages: 0 }));
+      click('verify-btn');
+      fixture.componentInstance.approvedTemplates = [];
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.querySelector('[data-testid="no-approved-hint"]')!.textContent).toContain('Create one in Message Templates');
+      expect(root.querySelector('[data-testid="no-approved-hint"]')!.textContent).not.toContain('sample');
+      expect((root.querySelector('[data-testid="test-btn"]') as HTMLButtonElement).disabled).toBeTrue();
     });
 
     it('does not send without a valid number', () => {

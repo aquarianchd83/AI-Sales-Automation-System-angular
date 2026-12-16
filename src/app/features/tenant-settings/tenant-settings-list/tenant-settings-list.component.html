@@ -111,17 +111,15 @@
         <div>
           <h2>Send a test message</h2>
           <p class="muted">
-            Sends a message from your saved number to any WhatsApp number you type. Choose WhatsApp's free sample message, or one of your
-            own approved templates.
+            Sends a message from your saved number to any WhatsApp number you type. Pick one of your own approved templates to send.
           </p>
         </div>
       </header>
       <mat-form-field class="template-field" subscriptSizing="dynamic" *ngIf="!approvedTemplates.length">
         <mat-label>Message to send</mat-label>
-        <input matInput value="No approved templates yet" disabled data-testid="no-approved-field" />
+        <input matInput value="No approved template yet" disabled data-testid="no-approved-field" />
         <mat-hint data-testid="no-approved-hint">
-          Your connected WhatsApp account has no approved templates yet, so WhatsApp's free sample message will be sent.
-          To test your own message, create a template in Message Templates, click Sync all, and wait for WhatsApp to approve it.
+          There is no approved template to send yet. Create one in Message Templates, click Sync all, and wait for WhatsApp to approve it. Then it will appear here.
         </mat-hint>
       </mat-form-field>
       <mat-form-field class="template-field" subscriptSizing="dynamic" *ngIf="approvedTemplates.length">
@@ -139,7 +137,7 @@
           <mat-hint>A WhatsApp number with the country code.</mat-hint>
           <mat-error>Enter the number starting with + and the country code.</mat-error>
         </mat-form-field>
-        <button mat-stroked-button type="button" data-testid="test-btn" [disabled]="testing || !canCheck" (click)="sendTest()">
+        <button mat-stroked-button type="button" data-testid="test-btn" [disabled]="testing || !canCheck || !approvedTemplates.length" (click)="sendTest()">
           <mat-icon>{{ testing ? 'hourglass_empty' : 'send' }}</mat-icon>
           {{ testing ? 'Sending…' : 'Send test message' }}
         </button>
