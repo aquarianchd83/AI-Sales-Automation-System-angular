@@ -67,15 +67,32 @@ export class MetaConnectCardComponent implements OnInit, OnChanges {
     }
   }
 
+  /** Bumped when the connected account changes, so a read started for the old account is ignored. */
+  private templatesGeneration = 0;
+
   refreshMetaTemplates(): void {
     if (this.loadingMetaTemplates) {
       return;
     }
+    const generation = this.templatesGeneration;
     this.loadingMetaTemplates = true;
     this.signup
       .getTemplates()
-      .pipe(finalize(() => (this.loadingMetaTemplates = false)))
-      .subscribe({ next: (r) => (this.metaTemplates = r), error: () => undefined });
+      .pipe(finalize(() => generation === this.templatesGeneration && (this.loadingMetaTemplates = false)))
+      .subscribe({
+        next: (r) => generation === this.templatesGeneration && (this.metaTemplates = r),
+        error: () => undefined,
+      });
+  }
+
+  /** The connected WhatsApp account changed: drop the old account's list and, if it is open, read the new one. */
+  private resetMetaTemplates(): void {
+    this.templatesGeneration++;
+    this.metaTemplates = null;
+    this.loadingMetaTemplates = false;
+    if (this.metaTemplatesOpen && this.connected) {
+      this.refreshMetaTemplates();
+    }
   }
 
   constructor(private readonly signup: MetaSignupService, private readonly notify: NotificationService) {}
@@ -88,6 +105,13 @@ export class MetaConnectCardComponent implements OnInit, OnChanges {
     const c = changes['config'];
     if (!c || c.firstChange || !this.config) {
       return;
+    }
+    const prev = c.previousValue as TenantWhatsAppConfig | null;
+    if (
+      (prev?.whatsAppBusinessAccountId ?? null) !== (this.config.whatsAppBusinessAccountId ?? null) ||
+      (prev?.phoneNumberId ?? null) !== (this.config.phoneNumberId ?? null)
+    ) {
+      this.resetMetaTemplates();
     }
     const before = c.previousValue?.verifiedAtUtc ?? null;
     const now = this.config.verifiedAtUtc ?? null;
