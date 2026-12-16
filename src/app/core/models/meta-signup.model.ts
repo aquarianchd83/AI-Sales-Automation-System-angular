@@ -28,7 +28,16 @@ export interface MetaSignupStep {
   detail: string | null;
 }
 
+/** One message template as Meta holds it on the connected account. */
+export interface MetaTemplateItem {
+  name: string;
+  language: string;
+  status: string;
+  category: string;
+}
+
 export interface MetaTemplateSummary {
+  items?: MetaTemplateItem[];
   total: number;
   approved: number;
   pending: number;

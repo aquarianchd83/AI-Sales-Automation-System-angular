@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { finalize } from 'rxjs/operators';
 
-import { MetaIssue, MetaIssueAction, MetaSignupClientConfig, MetaSignupResult, MetaSignupStep } from '../../../core/models/meta-signup.model';
+import { MetaIssue, MetaIssueAction, MetaSignupClientConfig, MetaSignupResult, MetaSignupStep, MetaTemplateItem } from '../../../core/models/meta-signup.model';
 import { TenantWhatsAppConfig } from '../../../core/models/tenant-settings.model';
 import { MetaSignupService } from '../../../core/services/meta-signup.service';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -186,6 +186,19 @@ export class MetaConnectCardComponent implements OnInit, OnChanges {
 
   stepHelp(step: MetaSignupStep): string {
     return STEP_HELP[step.key] ?? '';
+  }
+
+  /** Meta's own list of templates, opened from the "Message templates" step. */
+  showTemplates = false;
+
+  get metaTemplates(): MetaTemplateItem[] {
+    return this.result?.templates?.items ?? [];
+  }
+
+  /** "IN_APPEAL" reads as "In appeal". */
+  words(value: string): string {
+    const text = value.replace(/_/g, ' ').toLowerCase();
+    return text.charAt(0).toUpperCase() + text.slice(1);
   }
 
   get steps(): MetaSignupStep[] {

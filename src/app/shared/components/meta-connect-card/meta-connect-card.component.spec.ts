@@ -139,6 +139,29 @@ describe('MetaConnectCardComponent', () => {
     expect(button('Reconnect with Meta')).toBeTruthy();
   });
 
+  it('lists the templates on Meta when the templates step is opened', () => {
+    service.getStatus.and.returnValue(
+      of({
+        status: 'Completed',
+        steps: [{ key: 'templates', title: 'Message templates', status: 'Completed', detail: '1 approved' }],
+        issue: null,
+        config: connected,
+        templates: {
+          total: 1, approved: 1, pending: 0, rejected: 0,
+          items: [{ name: 'order_update', language: 'en', status: 'APPROVED', category: 'UTILITY' }],
+        },
+      } as MetaSignupResult)
+    );
+    create(connected);
+    expect(el().textContent).not.toContain('order_update');
+
+    button('Show templates on Meta')!.click();
+    fixture.detectChanges();
+
+    expect(el().textContent).toContain('order_update');
+    expect(el().textContent).toContain('Approved');
+  });
+
   it('clears the old sign-in note when the page verifies the connection', () => {
     service.getStatus.and.returnValue(of({ status: 'Completed', steps: [], issue: null, config: connected, templates: null }));
     create(connected);
