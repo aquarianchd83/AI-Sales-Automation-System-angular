@@ -101,7 +101,7 @@ export class CampaignFormDialogComponent implements OnInit {
     // Only a template Meta has approved (and that is switched on) can actually be sent, and Start refuses anything
     // else - so those are the only ones offered.
     this.templateService
-      .getPaged({ page: 1, pageSize: 100 })
+      .getPaged({ page: 1, pageSize: 100 }, 'current')
       .pipe(
         finalize(() => {
           this.loadingTemplates = false;

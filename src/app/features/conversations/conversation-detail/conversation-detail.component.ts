@@ -104,7 +104,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy {
 
     forkJoin({
       agents: this.users.getPaged({ page: 1, pageSize: 100 }),
-      templates: this.templateService.getPaged({ page: 1, pageSize: 100 }),
+      templates: this.templateService.getPaged({ page: 1, pageSize: 100 }, 'current'),
     })
       .pipe(takeUntil(this.destroy$))
       .subscribe(({ agents, templates }) => {

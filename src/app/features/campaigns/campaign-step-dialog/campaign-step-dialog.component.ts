@@ -72,11 +72,12 @@ export class CampaignStepDialogComponent implements OnInit {
     // Admin-panel-scale assumption: one page is enough to populate a select, same as the
     // roles list in UserRolesDialog. Templates are typically a small, curated set.
     this.templateService
-      .getPaged({ page: 1, pageSize: 100 })
+      .getPaged({ page: 1, pageSize: 100 }, 'current')
       .pipe(finalize(() => (this.loadingTemplates = false)))
       .subscribe({
         next: (page) => {
-          this.templates = page.items;
+          // Only approved, active templates of the connected WhatsApp account can be sent.
+          this.templates = page.items.filter((t) => t.isActive && t.whatsAppTemplateStatus === WhatsAppTemplateStatus.Approved);
           this.refreshHeaderImage();
         },
         error: () => (this.templates = []),
