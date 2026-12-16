@@ -372,6 +372,21 @@ describe('TenantSettingsListComponent', () => {
       expect(service.sendWhatsAppTest).toHaveBeenCalledWith('+919876543210', 't-ok');
     });
 
+    it('reloads the template list when the connected WhatsApp account changes', () => {
+      service.getWhatsAppConfig.and.returnValue(of(saved));
+      service.verifyWhatsAppConfig.and.returnValue(of({ ...saved, whatsAppBusinessAccountId: '789' }));
+      create();
+      const templates = TestBed.inject(MessageTemplateService) as jasmine.SpyObj<MessageTemplateService>;
+      templates.getPaged.and.returnValue(of({ items: [], page: 1, pageSize: 100, totalCount: 0, totalPages: 0 }));
+      fixture.componentInstance.testTemplate.setValue('t-ok');
+
+      click('verify-btn');
+
+      expect(templates.getPaged).toHaveBeenCalledTimes(2);
+      expect(fixture.componentInstance.approvedTemplates).toEqual([]);
+      expect(fixture.componentInstance.testTemplate.value).toBe('sample');
+    });
+
     it('does not send without a valid number', () => {
       service.getWhatsAppConfig.and.returnValue(of(saved));
       create();
