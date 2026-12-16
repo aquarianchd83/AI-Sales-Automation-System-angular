@@ -54,7 +54,7 @@ describe('MetaConnectCardComponent', () => {
   }
 
   beforeEach(() => {
-    service = jasmine.createSpyObj('MetaSignupService', ['getConfig', 'getStatus', 'complete', 'resume', 'launch']);
+    service = jasmine.createSpyObj('MetaSignupService', ['getConfig', 'getStatus', 'getTemplates', 'complete', 'resume', 'launch']);
     TestBed.configureTestingModule({
       imports: [SharedModule, NoopAnimationsModule, RouterTestingModule],
       providers: [
@@ -137,6 +137,25 @@ describe('MetaConnectCardComponent', () => {
     expect(alert).toContain('Reconnect with Meta');
     expect(el().textContent).toContain('Action required');
     expect(button('Reconnect with Meta')).toBeTruthy();
+  });
+
+  it('shows the templates Meta holds when asked, and not before', () => {
+    service.getStatus.and.returnValue(of({ status: 'Completed', steps: [], issue: null, config: connected, templates: null }));
+    service.getTemplates.and.returnValue(of({
+      whatsAppBusinessAccountId: '2',
+      templates: [{ name: 'initial_message', language: 'en', status: 'Awaiting Meta', note: 'Meta is still reviewing it.' }],
+      error: null,
+    }));
+    create(connected);
+    expect(service.getTemplates).not.toHaveBeenCalled();
+
+    button('Show templates on Meta')!.click();
+    fixture.detectChanges();
+
+    expect(service.getTemplates).toHaveBeenCalledTimes(1);
+    expect(el().textContent).toContain('initial_message');
+    expect(el().textContent).toContain('Awaiting Meta');
+    expect(button('Hide templates on Meta')).toBeTruthy();
   });
 
   it('keeps showing a working connection as connected when a new sign-in is closed', async () => {
