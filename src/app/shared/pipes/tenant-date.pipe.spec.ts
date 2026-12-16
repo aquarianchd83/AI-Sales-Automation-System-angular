@@ -31,4 +31,11 @@ describe('TenantDatePipe', () => {
     expect(pipe.transform('2026-12-16T11:30:00Z', 'date')).toBe('16 Dec 2026');
     expect(pipe.transform(null)).toBe('');
   });
+
+  it('short mode drops the label, and the year when it is this year', () => {
+    const now = new Date();
+    const thisYear = new Date(Date.UTC(now.getUTCFullYear(), 5, 15, 11, 30)).toISOString();
+    expect(pipe.transform(thisYear, 'short')).toBe('15 Jun, 5:00 PM');
+    expect(pipe.transform('2020-12-16T11:30:00Z', 'short')).toBe('16 Dec 2020, 5:00 PM');
+  });
 });

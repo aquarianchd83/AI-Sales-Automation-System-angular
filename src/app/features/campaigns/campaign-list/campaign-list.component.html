@@ -95,23 +95,23 @@
 
         <ng-container matColumnDef="scheduledStartAt">
           <th mat-header-cell *matHeaderCellDef>Scheduled start</th>
-          <td mat-cell *matCellDef="let c">
-            {{ (c.scheduledStartAt | tenantDate) || '—' }}
+          <td mat-cell *matCellDef="let c" [title]="(c.scheduledStartAt | tenantDate) || ''">
+            {{ (c.scheduledStartAt | tenantDate: 'short') || '—' }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="startedAt">
           <th mat-header-cell *matHeaderCellDef>Start date</th>
-          <td mat-cell *matCellDef="let c">
-            {{ (c.startedAt | tenantDate) || '—' }}
+          <td mat-cell *matCellDef="let c" [title]="(c.startedAt | tenantDate) || ''">
+            {{ (c.startedAt | tenantDate: 'short') || '—' }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="endDate">
           <th mat-header-cell *matHeaderCellDef>End date</th>
-          <td mat-cell *matCellDef="let c">
+          <td mat-cell *matCellDef="let c" [title]="endDate(c) ? (endDate(c)!.date | tenantDate) : ''">
             <ng-container *ngIf="endDate(c) as e; else noEndDate">
-              {{ e.date | tenantDate }}<span *ngIf="e.isEstimate" class="muted"> (est.)</span>
+              {{ e.date | tenantDate: 'short' }}<span *ngIf="e.isEstimate" class="muted"> (est.)</span>
             </ng-container>
             <ng-template #noEndDate>—</ng-template>
           </td>
@@ -119,7 +119,7 @@
 
         <ng-container matColumnDef="createdAt">
           <th mat-header-cell *matHeaderCellDef>Created</th>
-          <td mat-cell *matCellDef="let c">{{ c.createdAt | tenantDate }}</td>
+          <td mat-cell *matCellDef="let c" [title]="c.createdAt | tenantDate">{{ c.createdAt | tenantDate: 'short' }}</td>
         </ng-container>
 
         <ng-container matColumnDef="actions">
