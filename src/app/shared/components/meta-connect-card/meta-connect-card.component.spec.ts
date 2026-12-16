@@ -164,6 +164,26 @@ describe('MetaConnectCardComponent', () => {
     expect(button('Hide templates on Meta')).toBeTruthy();
   });
 
+  it('reloads the Meta template list when the connected WhatsApp account changes', () => {
+    service.getStatus.and.returnValue(of({ status: 'Completed', steps: [{ key: 'templates', title: 'Message templates', status: 'Completed', detail: '1 approved.' }], issue: null, config: connected, templates: null }));
+    service.getTemplates.and.returnValue(of({ whatsAppBusinessAccountId: '2', templates: [{ name: 'old_one', language: 'en', status: 'Approved', note: null }], error: null } as any));
+    create(connected);
+    button('Show templates on Meta')!.click();
+    fixture.detectChanges();
+    expect(el().textContent).toContain('old_one');
+
+    service.getTemplates.and.returnValue(of({ whatsAppBusinessAccountId: '9', templates: [{ name: 'new_one', language: 'en', status: 'Approved', note: null }], error: null } as any));
+    const card = fixture.componentInstance;
+    const before = card.config!;
+    card.config = { ...before, whatsAppBusinessAccountId: '9' };
+    card.ngOnChanges({ config: { previousValue: before, currentValue: card.config, firstChange: false, isFirstChange: () => false } });
+    fixture.detectChanges();
+
+    expect(service.getTemplates).toHaveBeenCalledTimes(2);
+    expect(el().textContent).toContain('new_one');
+    expect(el().textContent).not.toContain('old_one');
+  });
+
   it('clears the old sign-in note when the page verifies the connection', () => {
     service.getStatus.and.returnValue(of({ status: 'Completed', steps: [], issue: null, config: connected, templates: null }));
     create(connected);
