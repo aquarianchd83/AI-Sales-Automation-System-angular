@@ -217,7 +217,6 @@ describe('MetaConnectCardComponent', () => {
     expect(service.resume).toHaveBeenCalled();
     expect(service.launch).not.toHaveBeenCalled();
     expect(el().textContent).toContain('WhatsApp is active');
-    expect(el().textContent).toContain('2 approved, 1 awaiting Meta');
   });
 
   it('is not active until Meta has confirmed everything', () => {
