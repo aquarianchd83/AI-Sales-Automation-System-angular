@@ -106,7 +106,7 @@ export class BookingConversationPanelComponent implements OnChanges {
       conversation: this.conversations.getById(this.conversationId),
       page: this.conversations.getMessages(this.conversationId, { page: 1, pageSize: RECENT_MESSAGES }),
       // Templates are only for a closed window; not being able to read them must not stop the chat from showing.
-      templates: this.templates.getPaged({ page: 1, pageSize: 100 }).pipe(catchError(() => of(null))),
+      templates: this.templates.getPaged({ page: 1, pageSize: 100 }, 'current').pipe(catchError(() => of(null))),
     })
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({

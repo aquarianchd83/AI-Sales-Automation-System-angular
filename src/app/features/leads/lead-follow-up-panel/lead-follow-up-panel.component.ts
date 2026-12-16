@@ -267,7 +267,7 @@ export class LeadFollowUpPanelComponent implements OnChanges {
 
   /** Only templates WhatsApp will accept for a message the business starts: approved and active. */
   private loadTemplates(): void {
-    this.templateService.getPaged({ page: 1, pageSize: 100 }).subscribe({
+    this.templateService.getPaged({ page: 1, pageSize: 100 }, 'current').subscribe({
       next: (page) => {
         this.templates = page.items.filter((t) => t.isActive && t.whatsAppTemplateStatus === WhatsAppTemplateStatus.Approved);
         if (!this.form.controls.templateId.value && this.templates.length) {
