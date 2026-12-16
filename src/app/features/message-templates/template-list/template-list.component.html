@@ -37,11 +37,11 @@
 
   <mat-card class="table-card">
     <div class="filters">
-      <mat-form-field class="filter-account" subscriptSizing="dynamic" *ngIf="accounts && (accounts.accounts.length > 1 || accounts.unlinkedCount > 0)">
+      <mat-form-field class="filter-account" subscriptSizing="dynamic" *ngIf="accounts && (accounts.currentAccountId || accounts.accounts.length > 0 || accounts.unlinkedCount > 0)">
         <mat-label>WhatsApp account</mat-label>
         <mat-select [formControl]="accountControl" data-testid="account-select">
           <mat-option [value]="'current'" *ngIf="accounts.currentAccountId">
-            {{ accounts.accounts[0].name ? accounts.accounts[0].name + ' (' + accounts.currentAccountId + ')' : accounts.currentAccountId }}
+            {{ accounts.accounts[0]?.name ? accounts.accounts[0].name + ' (' + accounts.currentAccountId + ')' : accounts.currentAccountId }}
             · Connected now
           </mat-option>
           <ng-container *ngFor="let account of accounts.accounts">
