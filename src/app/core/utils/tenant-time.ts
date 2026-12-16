@@ -87,7 +87,7 @@ export function wallClockToUtc(wall: WallClock, timeZone: string): Date {
 }
 
 /** "16 Dec 2026, 5:00 PM IST" - the time in the business's timezone, always with its label. */
-export function formatTenantDateTime(value: string | Date | null | undefined, timeZone: string, dateOnly = false): string {
+export function formatTenantDateTime(value: string | Date | null | undefined, timeZone: string, dateOnly = false, short = false): string {
   if (!value) {
     return '';
   }
@@ -110,6 +110,12 @@ export function formatTenantDateTime(value: string | Date | null | undefined, ti
   const day = `${get('day')} ${get('month')} ${get('year')}`;
   if (dateOnly) {
     return day;
+  }
+  if (short) {
+    // "16 Dec, 5:00 PM" - no zone label (it goes in the hover text) and no year unless it is not this year.
+    const thisYear = new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric' }).format(new Date());
+    const shortDay = get('year') === thisYear ? `${get('day')} ${get('month')}` : day;
+    return `${shortDay}, ${get('hour')}:${get('minute')} ${get('dayPeriod')}`;
   }
   return `${day}, ${get('hour')}:${get('minute')} ${get('dayPeriod')} ${timezoneLabel(date, zone)}`;
 }

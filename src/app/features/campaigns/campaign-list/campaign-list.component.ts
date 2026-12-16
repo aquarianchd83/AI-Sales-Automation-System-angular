@@ -45,17 +45,7 @@ import { USED_UP_HINT } from '../../../core/models/wallet.model';
 export class CampaignListComponent implements OnInit, OnDestroy {
   @ViewChild(MatPaginator) paginator?: MatPaginator;
 
-  readonly displayedColumns = [
-    'name',
-    'status',
-    'ready',
-    'audienceCount',
-    'scheduledStartAt',
-    'startedAt',
-    'endDate',
-    'createdAt',
-    'actions',
-  ];
+  readonly displayedColumns = ['name', 'audienceCount', 'timeline', 'status', 'ready', 'actions'];
   readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
   readonly statusClass = campaignStatusChipClass;
   readonly canRetire = canRetireCampaign;
