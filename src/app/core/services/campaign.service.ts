@@ -11,6 +11,7 @@ import {
   CampaignHistoryFilter,
   CampaignMessageHistoryEntry,
   CampaignProgress,
+  CampaignReadiness,
   CampaignStepDeliverySummary,
   CampaignStepRecipient,
   CreateCampaignRequest,
@@ -99,6 +100,16 @@ export class CampaignService {
    */
   start(campaignId: string): Observable<Campaign> {
     return this.http.post<Campaign>(`${this.baseUrl}/${campaignId}/start`, null);
+  }
+
+  /** Starts the campaign right now whatever its start time says - the confirmation for a missed start time. Harmless to repeat. */
+  startNow(campaignId: string): Observable<Campaign> {
+    return this.http.post<Campaign>(`${this.baseUrl}/${campaignId}/start-now`, null);
+  }
+
+  /** Whether the campaign can start and send right now, and if not, why and what to do about it. */
+  getReadiness(campaignId: string): Observable<CampaignReadiness> {
+    return this.http.get<CampaignReadiness>(`${this.baseUrl}/${campaignId}/readiness`);
   }
 
   /** Who the first message cannot reach because of consent; call before start() to warn the user. */

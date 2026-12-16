@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { TenantTimezoneService } from '../../core/services/tenant-timezone.service';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Observable, concat } from 'rxjs';
 import { finalize, last } from 'rxjs/operators';
@@ -185,8 +186,12 @@ export class BusinessProfileComponent implements OnInit {
       });
   }
 
+  private readonly tenantTimezone = inject(TenantTimezoneService);
+
   private apply(profile: TenantProfile): void {
     this.saved = profile;
+    // Campaign times everywhere follow this timezone.
+    this.tenantTimezone.set(profile.timezone);
     this.form.reset({
       companyName: profile.companyName,
       productName: profile.productName ?? '',

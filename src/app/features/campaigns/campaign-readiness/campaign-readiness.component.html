@@ -1,0 +1,49 @@
+<ng-container *ngIf="applies; else notApplicable">
+  <!-- All good -->
+  <div
+    *ngIf="readiness!.isReady"
+    class="ready-ok"
+    [class.panel]="mode === 'panel'"
+    [matTooltip]="checksTooltip"
+    matTooltipClass="readiness-tooltip"
+    data-testid="campaign-ready"
+  >
+    <mat-icon class="tick" aria-label="Ready">check_circle</mat-icon>
+    <span class="muted">{{ readyText }}</span>
+  </div>
+
+  <!-- Something is in the way -->
+  <div
+    *ngIf="!readiness!.isReady"
+    class="ready-no"
+    [class.panel]="mode === 'panel'"
+    [matTooltip]="checksTooltip"
+    matTooltipClass="readiness-tooltip"
+    data-testid="campaign-not-ready"
+  >
+    <div class="issue" *ngFor="let issue of readiness!.issues; let first = first">
+      <div class="reason" *ngIf="mode === 'panel' || first">
+        <mat-icon class="warn" aria-hidden="true">warning_amber</mat-icon>
+        <span>{{ issue.message }}</span>
+      </div>
+      <div class="suggestion muted" *ngIf="mode === 'panel'">{{ issue.suggestion }}</div>
+      <ng-container *ngIf="mode === 'panel' || first">
+        <button
+          *ngFor="let a of actionsFor(issue); let primary = first"
+          mat-stroked-button
+          [color]="primary ? 'primary' : undefined"
+          type="button"
+          class="fix-button"
+          (click)="press(a.code, $event)"
+        >
+          {{ a.label }}
+        </button>
+      </ng-container>
+    </div>
+    <div class="more muted" *ngIf="mode === 'cell' && readiness!.issues.length > 1">
+      + {{ readiness!.issues.length - 1 }} more. Open the campaign to see all.
+    </div>
+  </div>
+</ng-container>
+
+<ng-template #notApplicable><span class="muted">—</span></ng-template>

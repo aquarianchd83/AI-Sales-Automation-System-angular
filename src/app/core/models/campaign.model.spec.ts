@@ -14,8 +14,9 @@ import {
   isLastStep,
   nextStepNumber,
   parseStepTypeName,
+  isStartMissed,
+  scheduledStartToFormValues,
   toScheduledStartAtRequest,
-  toTimeInputValue,
   CAMPAIGN_CUSTOMER_STATUS_DESCRIPTIONS,
   CAMPAIGN_CUSTOMER_STATUS_ORDER,
   campaignCustomerStatusChipClass,
@@ -93,38 +94,65 @@ describe('isLastStep', () => {
  * shows up here instead of as a silent 409 behind a button the UI still offers.
  */
 /**
- * The backend reads ScheduledStartAt's literal digits as IST, ignoring any offset/'Z'
- * suffix — Date.toISOString() converts through UTC first, which is exactly what caused
- * a locally-picked date to silently land on the previous day server-side. This must
- * write the Date's own local fields untouched, with no UTC conversion.
+ * A start time is picked on the business's clock (the date picker's day plus an "HH:mm") and sent as the real UTC instant with a
+ * trailing Z - whatever timezone the browser itself is in.
  */
 describe('toScheduledStartAtRequest', () => {
-  it('writes the local calendar date/time, not the UTC-shifted one', () => {
-    // A local midnight pick — the datepicker's actual output shape (date-only, no time UI).
-    const localMidnight = new Date(2026, 7, 20, 0, 0, 0); // August (0-indexed) 20 2026, local
-    expect(toScheduledStartAtRequest(localMidnight)).toBe('2026-08-20T00:00:00');
+  it('turns 5:00 PM in India into 11:30 UTC', () => {
+    const pickedDay = new Date(2026, 11, 16); // the calendar day the person picked
+    expect(toScheduledStartAtRequest(pickedDay, '17:00', 'Asia/Kolkata')).toBe('2026-12-16T11:30:00.000Z');
   });
 
-  it('pads single-digit month, day, hour, minute and second', () => {
-    const date = new Date(2026, 0, 5, 3, 4, 5); // Jan 5 2026, 03:04:05 local
-    expect(toScheduledStartAtRequest(date)).toBe('2026-01-05T03:04:05');
+  it('follows the business timezone, not the browser one', () => {
+    const pickedDay = new Date(2026, 11, 16);
+    expect(toScheduledStartAtRequest(pickedDay, '17:00', 'America/New_York')).toBe('2026-12-16T22:00:00.000Z');
+    expect(toScheduledStartAtRequest(pickedDay, '17:00', 'UTC')).toBe('2026-12-16T17:00:00.000Z');
   });
 
-  it('overrides the date\'s own time with an "HH:mm" time argument, seconds zeroed', () => {
-    const datePickerValue = new Date(2026, 7, 20, 0, 0, 0); // midnight, as the datepicker sets it
-    expect(toScheduledStartAtRequest(datePickerValue, '14:30')).toBe('2026-08-20T14:30:00');
+  it('applies daylight saving for the chosen date', () => {
+    const summer = new Date(2026, 6, 16);
+    expect(toScheduledStartAtRequest(summer, '17:00', 'America/New_York')).toBe('2026-07-16T21:00:00.000Z');
+  });
+
+  it('keeps the picked calendar day even when the UTC day is different', () => {
+    // 1:00 AM on 17 Dec in India is still 16 Dec in UTC.
+    const pickedDay = new Date(2026, 11, 17);
+    expect(toScheduledStartAtRequest(pickedDay, '01:00', 'Asia/Kolkata')).toBe('2026-12-16T19:30:00.000Z');
   });
 
   it('pads a single-digit hour/minute in the time argument', () => {
-    const date = new Date(2026, 7, 20);
-    expect(toScheduledStartAtRequest(date, '9:5')).toBe('2026-08-20T09:05:00');
+    expect(toScheduledStartAtRequest(new Date(2026, 7, 20), '9:5', 'UTC')).toBe('2026-08-20T09:05:00.000Z');
+  });
+
+  it("falls back to the picked date's own time when no time argument is given", () => {
+    expect(toScheduledStartAtRequest(new Date(2026, 7, 20, 14, 30), undefined, 'UTC')).toBe('2026-08-20T14:30:00.000Z');
   });
 });
 
-describe('toTimeInputValue', () => {
-  it('formats HH:mm, zero-padded, for a native time input', () => {
-    expect(toTimeInputValue(new Date(2026, 7, 20, 9, 5))).toBe('09:05');
-    expect(toTimeInputValue(new Date(2026, 7, 20, 23, 59))).toBe('23:59');
+describe('scheduledStartToFormValues', () => {
+  it('reads a saved UTC time back on the business clock', () => {
+    const { date, time } = scheduledStartToFormValues('2026-12-16T11:30:00Z', 'Asia/Kolkata');
+    expect(time).toBe('17:00');
+    expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([2026, 11, 16]);
+  });
+
+  it('round-trips with toScheduledStartAtRequest', () => {
+    const iso = '2026-12-16T19:30:00Z';
+    const { date, time } = scheduledStartToFormValues(iso, 'Asia/Kolkata');
+    expect(date.getDate()).toBe(17);
+    expect(time).toBe('01:00');
+    expect(toScheduledStartAtRequest(date, time, 'Asia/Kolkata')).toBe('2026-12-16T19:30:00.000Z');
+  });
+});
+
+describe('isStartMissed', () => {
+  const missed = { isReady: false, startMissed: true, jobNextRunAtUtc: null, issues: [], checks: [] };
+
+  it('is true only for a Scheduled campaign flagged as missed', () => {
+    expect(isStartMissed({ status: CampaignStatus.Scheduled, readiness: missed })).toBeTrue();
+    expect(isStartMissed({ status: CampaignStatus.Draft, readiness: missed })).toBeFalse();
+    expect(isStartMissed({ status: CampaignStatus.Scheduled, readiness: { ...missed, startMissed: false } })).toBeFalse();
+    expect(isStartMissed({ status: CampaignStatus.Scheduled })).toBeFalse();
   });
 });
 

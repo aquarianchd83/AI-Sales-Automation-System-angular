@@ -1,3 +1,4 @@
+import { WallClock, utcToWallClock, wallClockToUtc } from '../utils/tenant-time';
 import { parseUtc } from '../utils/utc-date';
 
 /** Campaign.Status. */
@@ -159,7 +160,55 @@ export interface Campaign {
   /** Set when the tenant retired the campaign (kept as a record, closed to change). */
   retiredAt?: string | null;
   retiredReason?: string | null;
+  /** Whether the campaign can start and send right now, and if not why. Set for Draft, Scheduled and Running campaigns. */
+  readiness?: CampaignReadiness | null;
 }
+
+/** A button next to a reason. `code` is what the screen acts on. */
+export type CampaignReadinessActionCode =
+  | 'TurnJobOn'
+  | 'ChangeJobSchedule'
+  | 'ChangeSchedule'
+  | 'StartNow'
+  | 'OpenMessage'
+  | 'AddCustomers'
+  | 'AddCredits'
+  | 'ReviewPlan'
+  | 'KeepManual';
+
+export interface CampaignReadinessAction {
+  code: CampaignReadinessActionCode | string;
+  label: string;
+}
+
+/** One thing stopping a campaign, in plain words, with what to do about it. */
+export interface CampaignReadinessIssue {
+  code: string;
+  message: string;
+  suggestion: string;
+  action: CampaignReadinessAction | null;
+}
+
+/** One condition that was looked at - shown in the hover list, passed or not. */
+export interface CampaignReadinessCheck {
+  code: string;
+  label: string;
+  passed: boolean;
+  detail?: string | null;
+}
+
+export interface CampaignReadiness {
+  isReady: boolean;
+  /** A Scheduled campaign whose start time passed more than an hour ago: it will not start by itself. */
+  startMissed: boolean;
+  /** When the background job next fires after the start time (UTC), when that is too late for the campaign. */
+  jobNextRunAtUtc: string | null;
+  issues: CampaignReadinessIssue[];
+  checks: CampaignReadinessCheck[];
+}
+
+/** The campaign job that starts Scheduled campaigns and sends first messages. */
+export const CAMPAIGN_START_JOB_TYPE = 'campaign-initial-sends';
 
 export interface CreateCampaignRequest {
   name: string;
@@ -398,48 +447,43 @@ export function campaignEndDate(campaign: {
 
   const totalDelayDays = activeSteps.reduce((sum, s) => sum + s.delayDaysAfterPrevious, 0);
 
-  // startedAt is a UTC instant; scheduledStartAt is the tenant's own wall-clock time and is read as written.
-  const date = campaign.startedAt ? parseUtc(campaign.startedAt) : new Date(startAt);
+  // Both are UTC instants (the API sends a trailing Z).
+  const date = parseUtc(campaign.startedAt ?? startAt);
   date.setDate(date.getDate() + totalDelayDays);
   return { date, isEstimate: true };
 }
 
 /**
- * Campaign.ScheduledStartAt is compared against IST, and the backend reads a request's
- * literal digits as IST — ignoring any 'Z'/offset suffix entirely (see
- * CreateCampaignRequest / Campaign.ScheduledStartAt's doc comments). `Date.toISOString()`
- * converts through UTC first, so for any timezone ahead of UTC (IST included) it silently
- * rolls a locally-picked midnight back onto the previous calendar day before the backend
- * ever sees it — the exact "picking the previous day" bug this exists to avoid. This
- * writes the Date's own local year/month/day/time fields (what the datepicker actually
- * set) out as literal digits instead, with no timezone conversion at all.
+ * The request value for a start time the person picked: a calendar day plus "HH:mm", both read on the clock of the business's
+ * timezone (`timeZone`, an IANA id), turned into the real instant and written as UTC with a trailing Z - the API refuses a
+ * time with no timezone. The day comes from the date picker's own year/month/day (what the person saw on the calendar), never
+ * from `toISOString()`, which would shift it by the browser's own offset.
  *
- * `time`, if given, is an "HH:mm" string (a native `<input type="time">`'s value) that
- * overrides the date's own hour/minute — the datepicker's calendar UI only ever carries a
- * date, so the time-of-day has to come from a second, separate control.
+ * `time`, if given, is a native `<input type="time">` value; without it the picked Date's own time of day is used.
  */
-export function toScheduledStartAtRequest(date: Date, time?: string): string {
-  const pad = (n: number) => n.toString().padStart(2, '0');
-  let hours = date.getHours();
-  let minutes = date.getMinutes();
-  const seconds = time ? 0 : date.getSeconds();
+export function toScheduledStartAtRequest(date: Date, time: string | undefined, timeZone: string): string {
+  let hour = date.getHours();
+  let minute = date.getMinutes();
   if (time) {
     const [h, m] = time.split(':').map(Number);
-    hours = Number.isFinite(h) ? h : 0;
-    minutes = Number.isFinite(m) ? m : 0;
+    hour = Number.isFinite(h) ? h : 0;
+    minute = Number.isFinite(m) ? m : 0;
   }
-  return (
-    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
-    `T${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
-  );
+  const wall: WallClock = { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate(), hour, minute };
+  return wallClockToUtc(wall, timeZone).toISOString();
 }
 
-/** "HH:mm" for a native `<input type="time">`, from the same Date the time is later
- * combined back onto via toScheduledStartAtRequest — round-trips a campaign's existing
- * ScheduledStartAt into the time field when opening the form to edit it. */
-export function toTimeInputValue(date: Date): string {
+/** A saved start time (a UTC instant) as the date and "HH:mm" to show in the form, read on the business's clock. The Date holds
+ * the calendar day at local midnight so the date picker shows the right day whatever the browser's timezone is. */
+export function scheduledStartToFormValues(iso: string, timeZone: string): { date: Date; time: string } {
+  const w = utcToWallClock(parseUtc(iso), timeZone);
   const pad = (n: number) => n.toString().padStart(2, '0');
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return { date: new Date(w.year, w.month - 1, w.day), time: `${pad(w.hour)}:${pad(w.minute)}` };
+}
+
+/** Scheduled, but the start time passed and the campaign will not start until the person confirms. */
+export function isStartMissed(campaign: { status: string; readiness?: CampaignReadiness | null }): boolean {
+  return campaign.status === CampaignStatus.Scheduled && !!campaign.readiness?.startMissed;
 }
 
 export function campaignStatusChipClass(status: string): string {

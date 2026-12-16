@@ -16,6 +16,7 @@ import { HasRoleDirective } from './directives/has-role.directive';
 import { InViewportDirective } from './directives/in-viewport.directive';
 import { MaterialModule } from './material.module';
 import { ZonedDatePipe } from './pipes/zoned-date.pipe';
+import { TenantDatePipe } from './pipes/tenant-date.pipe';
 import { CustomerHistoryDialogComponent } from './components/customer-history-dialog/customer-history-dialog.component';
 import { TenantJobsDialogComponent } from './components/tenant-jobs-dialog/tenant-jobs-dialog.component';
 import { TenantJobListComponent } from './components/tenant-job-list/tenant-job-list.component';
@@ -40,6 +41,7 @@ const DECLARATIONS = [
   ModuleFlowsButtonComponent,
   ModuleFlowsDialogComponent,
   ZonedDatePipe,
+  TenantDatePipe,
   TenantJobListComponent,
   TenantJobsDialogComponent,
   CustomerHistoryDialogComponent,

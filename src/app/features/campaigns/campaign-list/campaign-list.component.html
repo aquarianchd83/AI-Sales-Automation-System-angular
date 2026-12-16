@@ -65,13 +65,26 @@
         <ng-container matColumnDef="status">
           <th mat-header-cell *matHeaderCellDef>Status</th>
           <td mat-cell *matCellDef="let c">
-            <span [class]="statusClass(c.status)">{{ c.status }}</span>
+            <span *ngIf="!isMissed(c)" [class]="statusClass(c.status)">{{ c.status }}</span>
+            <span
+              *ngIf="isMissed(c)"
+              class="status-chip status-chip--missed"
+              matTooltip="The start time passed and nothing was sent. It will not start until you confirm."
+              >Missed start</span
+            >
             <span
               *ngIf="c.retiredAt"
               class="status-chip status-chip--draft retired-chip"
               [matTooltip]="'Retired: ' + c.retiredReason"
               >Retired</span
             >
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="ready">
+          <th mat-header-cell *matHeaderCellDef>Ready</th>
+          <td mat-cell *matCellDef="let c" class="ready-cell">
+            <app-campaign-readiness [campaign]="c" (action)="onReadinessAction(c, $event)"></app-campaign-readiness>
           </td>
         </ng-container>
 
@@ -83,14 +96,14 @@
         <ng-container matColumnDef="scheduledStartAt">
           <th mat-header-cell *matHeaderCellDef>Scheduled start</th>
           <td mat-cell *matCellDef="let c">
-            {{ (c.scheduledStartAt | date: 'full') || '—' }}
+            {{ (c.scheduledStartAt | tenantDate) || '—' }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="startedAt">
           <th mat-header-cell *matHeaderCellDef>Start date</th>
           <td mat-cell *matCellDef="let c">
-            {{ (c.startedAt | zonedDate: 'full') || '—' }}
+            {{ (c.startedAt | tenantDate) || '—' }}
           </td>
         </ng-container>
 
@@ -98,7 +111,7 @@
           <th mat-header-cell *matHeaderCellDef>End date</th>
           <td mat-cell *matCellDef="let c">
             <ng-container *ngIf="endDate(c) as e; else noEndDate">
-              {{ e.date | zonedDate: 'full' }}<span *ngIf="e.isEstimate" class="muted"> (est.)</span>
+              {{ e.date | tenantDate }}<span *ngIf="e.isEstimate" class="muted"> (est.)</span>
             </ng-container>
             <ng-template #noEndDate>—</ng-template>
           </td>
@@ -106,7 +119,7 @@
 
         <ng-container matColumnDef="createdAt">
           <th mat-header-cell *matHeaderCellDef>Created</th>
-          <td mat-cell *matCellDef="let c">{{ c.createdAt | zonedDate: 'fullDate' }}</td>
+          <td mat-cell *matCellDef="let c">{{ c.createdAt | tenantDate }}</td>
         </ng-container>
 
         <ng-container matColumnDef="actions">
