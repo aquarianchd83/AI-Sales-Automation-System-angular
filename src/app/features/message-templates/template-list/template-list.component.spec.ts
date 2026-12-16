@@ -84,6 +84,16 @@ describe('TemplateListComponent review vs Meta sync', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="earlier-account-note"]')).not.toBeNull();
   });
 
+  it('still shows the account dropdown when there is only one connected account and nothing unlinked', () => {
+    http.match((r) => r.url === `${environment.apiBaseUrl}/message-templates/accounts`)[0].flush({
+      currentAccountId: '111',
+      accounts: [{ id: '111', name: 'nayan Care', isCurrent: true, templateCount: 9 }],
+      unlinkedCount: 0,
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="account-select"]')).not.toBeNull();
+  });
+
   it('offers Sync on every template, and Review only on one that is not on Meta yet', () => {
     const rows = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('tr.mat-mdc-row'));
     const visible = (row: HTMLElement, label: string) =>
