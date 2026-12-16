@@ -106,7 +106,7 @@
 
   <!-- Progress, one line per step. -->
   <ul class="steps" *ngIf="steps.length && (connected || issue)">
-    <li *ngFor="let step of steps" [ngClass]="'step--' + step.status">
+    <li *ngFor="let step of steps" [ngClass]="'step--' + step.status" [class.step--opens]="opensTemplates(step)" (click)="toggleTemplates(step)">
       <mat-icon>{{ stepIcon(step) }}</mat-icon>
       <div class="step-main">
         <div class="step-line">
@@ -115,12 +115,12 @@
         </div>
         <span class="muted step-detail">{{ step.detail || stepHelp(step) }}</span>
 
-        <ng-container *ngIf="step.key === 'templates' && metaTemplates.length">
-          <button type="button" class="templates-toggle" [attr.aria-expanded]="showTemplates" (click)="showTemplates = !showTemplates">
+        <ng-container *ngIf="opensTemplates(step)">
+          <button type="button" class="templates-toggle" [attr.aria-expanded]="showTemplates">
             <mat-icon>{{ showTemplates ? 'expand_less' : 'expand_more' }}</mat-icon>
             {{ showTemplates ? 'Hide' : 'Show' }} templates on Meta
           </button>
-          <ul class="meta-templates" *ngIf="showTemplates">
+          <ul class="meta-templates" *ngIf="showTemplates" (click)="$event.stopPropagation()">
             <li *ngFor="let t of metaTemplates">
               <span class="meta-templates__name">{{ t.name }}</span>
               <span class="muted">{{ t.language }} · {{ words(t.category) }}</span>

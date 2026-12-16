@@ -318,6 +318,10 @@ mat-progress-bar {
   }
 }
 
+.steps li.step--opens {
+  cursor: pointer;
+}
+
 .templates-toggle {
   display: inline-flex;
   align-items: center;

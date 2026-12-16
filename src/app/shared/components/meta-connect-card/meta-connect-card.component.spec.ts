@@ -160,6 +160,15 @@ describe('MetaConnectCardComponent', () => {
 
     expect(el().textContent).toContain('order_update');
     expect(el().textContent).toContain('Approved');
+
+    // A click inside the list keeps it open; a click anywhere else on the row closes it.
+    el().querySelector<HTMLElement>('.meta-templates li')!.click();
+    fixture.detectChanges();
+    expect(el().querySelector('.meta-templates')).not.toBeNull();
+
+    el().querySelector<HTMLElement>('.step--opens .step-title')!.click();
+    fixture.detectChanges();
+    expect(el().querySelector('.meta-templates')).toBeNull();
   });
 
   it('clears the old sign-in note when the page verifies the connection', () => {

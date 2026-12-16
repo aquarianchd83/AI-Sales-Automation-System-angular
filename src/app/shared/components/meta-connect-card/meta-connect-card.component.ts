@@ -195,6 +195,17 @@ export class MetaConnectCardComponent implements OnInit, OnChanges {
     return this.result?.templates?.items ?? [];
   }
 
+  opensTemplates(step: MetaSignupStep): boolean {
+    return step.key === 'templates' && this.metaTemplates.length > 0;
+  }
+
+  /** The whole "Message templates" row opens and closes the list. */
+  toggleTemplates(step: MetaSignupStep): void {
+    if (this.opensTemplates(step)) {
+      this.showTemplates = !this.showTemplates;
+    }
+  }
+
   /** "IN_APPEAL" reads as "In appeal". */
   words(value: string): string {
     const text = value.replace(/_/g, ' ').toLowerCase();
