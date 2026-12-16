@@ -1,3 +1,4 @@
+import { SecretHealthService } from '../../../core/services/secret-health.service';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
@@ -40,6 +41,7 @@ describe('PlatformWhatsAppSettingsComponent', () => {
       declarations: [PlatformWhatsAppSettingsComponent],
       imports: [SharedModule, NoopAnimationsModule],
       providers: [
+        { provide: SecretHealthService, useValue: { get: () => of({ unreadableCount: 0, unreadableKeys: [], keysFolderInsideApp: false, message: '' }) } },
         { provide: PlatformWhatsAppSettingsService, useValue: service },
         { provide: NotificationService, useValue: notify },
         { provide: SettingsService, useValue: { getCategory: () => of({ category: 'WhatsApp', items: appItems }), update: () => of(undefined) } },
@@ -325,4 +327,5 @@ describe('PlatformWhatsAppSettingsComponent', () => {
     empty.component.chooseActiveMode('live');
     expect(service.setActiveMode).not.toHaveBeenCalled();
   });
+
 });

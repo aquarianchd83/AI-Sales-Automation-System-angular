@@ -1,3 +1,4 @@
+import { SecretHealthService } from '../../core/services/secret-health.service';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
@@ -75,6 +76,7 @@ describe('RazorpayTestPageComponent', () => {
       declarations: [RazorpayTestPageComponent],
       imports: [SharedModule, NoopAnimationsModule],
       providers: [
+        { provide: SecretHealthService, useValue: { get: () => of({ unreadableCount: 0, unreadableKeys: [], keysFolderInsideApp: false, message: '' }) } },
         { provide: RazorpayTestService, useValue: api },
         { provide: RazorpayCheckoutService, useValue: checkout },
         { provide: NotificationService, useValue: notify },

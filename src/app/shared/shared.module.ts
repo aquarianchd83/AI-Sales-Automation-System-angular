@@ -3,6 +3,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 
+import { SecretHealthComponent } from './components/secret-health/secret-health.component';
 import { ConfirmDialogComponent } from './components/confirm-dialog/confirm-dialog.component';
 import { CreditCostComponent } from './components/credit-cost/credit-cost.component';
 import { StateSelectComponent } from './components/state-select/state-select.component';
@@ -27,6 +28,7 @@ import { CreditHistoryComponent } from './components/credit-history/credit-histo
 import { WhatsAppConnectionFormComponent } from './components/whatsapp-connection-form/whatsapp-connection-form.component';
 
 const DECLARATIONS = [
+  SecretHealthComponent,
   ConfirmDialogComponent,
   CreditCostComponent,
   PageHeaderComponent,

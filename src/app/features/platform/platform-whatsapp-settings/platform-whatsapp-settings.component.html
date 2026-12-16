@@ -6,6 +6,8 @@
 
   <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
 
+  <app-secret-health module="platform-whatsapp"></app-secret-health>
+
   <mat-card *ngIf="loadFailed" class="wa-card wa-card--empty">
     <mat-icon>cloud_off</mat-icon>
     <p>The platform WhatsApp settings could not be loaded.</p>
