@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { finalize } from 'rxjs/operators';
 
 import { MetaIssue, MetaIssueAction, MetaSignupClientConfig, MetaSignupResult, MetaSignupStep, MetaTemplateList } from '../../../core/models/meta-signup.model';
@@ -36,7 +36,7 @@ export type ConnectState = 'unavailable' | 'active' | 'attention' | 'connected' 
   templateUrl: './meta-connect-card.component.html',
   styleUrls: ['./meta-connect-card.component.scss'],
 })
-export class MetaConnectCardComponent implements OnInit {
+export class MetaConnectCardComponent implements OnInit, OnChanges {
   /** The saved connection, if any (null: not connected yet). */
   @Input() config: TenantWhatsAppConfig | null = null;
   /** After a sign-in or a retry: the connection as it stands now. */
@@ -79,6 +79,28 @@ export class MetaConnectCardComponent implements OnInit {
   }
 
   constructor(private readonly signup: MetaSignupService, private readonly notify: NotificationService) {}
+
+  /**
+   * The page's Verify button updates `config` from outside this card. When it confirms the connection works, any
+   * earlier failure note is out of date, so clear it and re-read the status so the badge and steps match the truth.
+   */
+  ngOnChanges(changes: SimpleChanges): void {
+    const c = changes['config'];
+    if (!c || c.firstChange || !this.config) {
+      return;
+    }
+    const before = c.previousValue?.verifiedAtUtc ?? null;
+    const now = this.config.verifiedAtUtc ?? null;
+    if (now && now !== before && !this.config.verificationError && !this.busy) {
+      this.attemptIssue = null;
+      this.localIssue = null;
+      this.working = 'status';
+      this.signup
+        .getStatus()
+        .pipe(finalize(() => (this.working = null)))
+        .subscribe({ next: (r) => (this.result = r), error: () => undefined });
+    }
+  }
 
   ngOnInit(): void {
     this.signup.getConfig().subscribe({
@@ -135,7 +157,7 @@ export class MetaConnectCardComponent implements OnInit {
     if (this.active) {
       return 'active';
     }
-    if (this.issue || this.steps.some((s) => s.status === 'ActionRequired' || s.status === 'Failed')) {
+    if (this.issue || this.steps.some((s) => s.key !== 'templates' && (s.status === 'ActionRequired' || s.status === 'Failed'))) {
       return 'attention';
     }
     return this.connected ? 'connected' : 'idle';

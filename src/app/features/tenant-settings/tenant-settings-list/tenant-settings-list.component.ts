@@ -48,7 +48,28 @@ export class TenantSettingsListComponent implements OnInit {
   loadingUsage = true;
   loadingCharges = true;
 
-  whatsAppConfig: TenantWhatsAppConfig | null = null;
+  private config: TenantWhatsAppConfig | null = null;
+
+  get whatsAppConfig(): TenantWhatsAppConfig | null {
+    return this.config;
+  }
+
+  /** Every route that changes the connection ends here. Templates belong to one WhatsApp account, so a new account needs a new list. */
+  set whatsAppConfig(config: TenantWhatsAppConfig | null) {
+    const before = this.connectedAccountId;
+    this.config = config;
+    if (!this.loadingWhatsApp && !this.embedded && this.connectedAccountId !== before) {
+      this.approvedTemplates = [];
+      this.testTemplate.setValue('sample');
+      this.testResult = null;
+      this.loadApprovedTemplates();
+    }
+  }
+
+  private get connectedAccountId(): string {
+    return this.config?.whatsAppBusinessAccountId ?? '';
+  }
+
   usage: TenantMessageUsage | null = null;
   charges: TenantCharges | null = null;
 
@@ -119,6 +140,23 @@ export class TenantSettingsListComponent implements OnInit {
     this.tenantSettings.getWhatsAppPaymentStatus().subscribe({
       next: (status) => (this.paymentStatus = status),
       error: () => (this.paymentStatus = null),
+    });
+  }
+
+  /** Only templates WhatsApp has approved can be sent. A failed load leaves just the sample message to choose. */
+  private loadApprovedTemplates(): void {
+    const accountId = this.connectedAccountId;
+    this.templates.getPaged({ page: 1, pageSize: 100 }, TEMPLATE_ACCOUNT_CURRENT).subscribe({
+      next: (page) => {
+        if (accountId !== this.connectedAccountId) {
+          return; // the account changed while this was loading; a newer request is on its way
+        }
+        // Only a template recorded on the connected account counts: one never sent to WhatsApp has no account and cannot be sent.
+        this.approvedTemplates = page.items.filter(
+          (t) => t.whatsAppTemplateStatus === 'Approved' && t.isActive && !!t.whatsAppBusinessAccountId
+        );
+      },
+      error: () => (this.approvedTemplates = []),
     });
   }
 
@@ -227,22 +265,11 @@ export class TenantSettingsListComponent implements OnInit {
         this.loadingWhatsApp = false;
         if (!this.embedded) {
           this.loadPaymentStatus();
+          this.loadApprovedTemplates();
         }
       },
       error: () => (this.loadingWhatsApp = false),
     });
-
-    if (!this.embedded) {
-      // Only templates WhatsApp has approved can be sent. A failed load leaves just the sample message to choose.
-      this.templates.getPaged({ page: 1, pageSize: 100 }, TEMPLATE_ACCOUNT_CURRENT).subscribe({
-        next: (page) =>
-          // Only a template recorded on the connected account counts: one never sent to WhatsApp has no account and cannot be sent.
-          (this.approvedTemplates = page.items.filter(
-            (t) => t.whatsAppTemplateStatus === 'Approved' && t.isActive && !!t.whatsAppBusinessAccountId
-          )),
-        error: () => (this.approvedTemplates = []),
-      });
-    }
 
     if (this.embedded) {
       return; // the rest of the page is not part of this step
