@@ -46,12 +46,12 @@
   </mat-card>
 
   <div class="cards" *ngIf="summary as s">
-    <button type="button" class="card total" (click)="showOnly('')"><b>{{ s.total }}</b><span>Total messages</span></button>
-    <button type="button" class="card queued" (click)="showOnly('queued')"><b>{{ s.queued }}</b><span>Waiting to be sent</span></button>
-    <button type="button" class="card sent" (click)="showOnly('sent')"><b>{{ s.sentNoReceipt }}</b><span>Sent, no receipt yet</span></button>
-    <button type="button" class="card delivered" (click)="showOnly('delivered')"><b>{{ s.delivered }}</b><span>Delivered</span></button>
-    <button type="button" class="card read" (click)="showOnly('read')"><b>{{ s.read }}</b><span>Read</span></button>
-    <button type="button" class="card failed" (click)="showOnly('failed')"><b>{{ s.failed }}</b><span>Not delivered / failed</span></button>
+    <button type="button" class="card total" [class.active]="isCardActive('')" [attr.aria-pressed]="isCardActive('')" [matTooltip]="isCardActive('') ? 'Showing all messages' : 'Show all messages'" (click)="showOnly('')"><b>{{ s.total }}</b><span>Total messages</span></button>
+    <button type="button" class="card queued" [class.active]="isCardActive('queued')" [attr.aria-pressed]="isCardActive('queued')" [matTooltip]="isCardActive('queued') ? 'Click again to show all messages' : 'Show only these messages'" (click)="showOnly('queued')"><b>{{ s.queued }}</b><span>Waiting to be sent</span></button>
+    <button type="button" class="card sent" [class.active]="isCardActive('sent')" [attr.aria-pressed]="isCardActive('sent')" [matTooltip]="isCardActive('sent') ? 'Click again to show all messages' : 'Show only these messages'" (click)="showOnly('sent')"><b>{{ s.sentNoReceipt }}</b><span>Sent, no receipt yet</span></button>
+    <button type="button" class="card delivered" [class.active]="isCardActive('delivered')" [attr.aria-pressed]="isCardActive('delivered')" [matTooltip]="isCardActive('delivered') ? 'Click again to show all messages' : 'Show only these messages'" (click)="showOnly('delivered')"><b>{{ s.delivered }}</b><span>Delivered</span></button>
+    <button type="button" class="card read" [class.active]="isCardActive('read')" [attr.aria-pressed]="isCardActive('read')" [matTooltip]="isCardActive('read') ? 'Click again to show all messages' : 'Show only these messages'" (click)="showOnly('read')"><b>{{ s.read }}</b><span>Read</span></button>
+    <button type="button" class="card failed" [class.active]="isCardActive('failed')" [attr.aria-pressed]="isCardActive('failed')" [matTooltip]="isCardActive('failed') ? 'Click again to show all messages' : 'Show only these messages'" (click)="showOnly('failed')"><b>{{ s.failed }}</b><span>Not delivered / failed</span></button>
   </div>
 
   <mat-card class="table-card">

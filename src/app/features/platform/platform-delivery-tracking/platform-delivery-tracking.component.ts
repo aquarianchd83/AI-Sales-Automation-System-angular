@@ -156,10 +156,15 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
     this.filtersChanged();
   }
 
-  /** Clicking a summary card shows just those messages. */
+  /** Clicking a summary card shows just those messages; clicking the active card again (or Total) shows everything. */
   showOnly(status: string): void {
-    this.status = status;
+    this.status = this.status === status ? '' : status;
     this.filtersChanged();
+  }
+
+  /** The card to highlight: Total when no status is picked. A status with no card (e.g. "Never sent") highlights none. */
+  isCardActive(status: string): boolean {
+    return this.status === status;
   }
 
   toggle(row: DeliveryTrackingRow): void {

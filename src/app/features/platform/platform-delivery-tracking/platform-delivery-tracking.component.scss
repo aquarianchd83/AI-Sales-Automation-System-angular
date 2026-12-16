@@ -4,6 +4,14 @@
 .filters .search { flex: 1 1 220px; }
 .cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 12px; }
 .card { background: #fff; border: 0; border-top: 4px solid #999; border-radius: 8px; padding: 12px; text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, .12); font: inherit; }
+.card { position: relative; transition: box-shadow .15s, background-color .15s; }
+.card:hover { box-shadow: 0 1px 6px rgba(0, 0, 0, .2); }
+.card.active { background: #eaf5ef; box-shadow: 0 0 0 2px #1b7f4b; }
+.card.active.total { background: #f0f0f0; box-shadow: 0 0 0 2px #888; }
+.card.active.failed { background: #fdecea; box-shadow: 0 0 0 2px #d33; }
+.card.active.queued { background: #fff8e1; box-shadow: 0 0 0 2px #e0a100; }
+.card.active.sent { background: #e8f1fd; box-shadow: 0 0 0 2px #2f80ed; }
+.card.active:not(.total)::after { content: '✕ Click again to clear'; position: absolute; right: 8px; top: 8px; font-size: 11px; opacity: .7; }
 .card b { display: block; font-size: 24px; }
 .card span { font-size: 12px; opacity: .7; }
 .card.queued { border-top-color: #e0a100; }
