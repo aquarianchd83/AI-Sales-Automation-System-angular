@@ -62,3 +62,21 @@
   padding-top: 8px;
   padding-bottom: 8px;
 }
+
+.timeline-cell {
+  min-width: 210px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.timeline-row {
+  white-space: nowrap;
+  line-height: 1.5;
+}
+
+.timeline-label {
+  display: inline-block;
+  width: 70px;
+  color: #6b7488;
+  font-size: 12px;
+}
