@@ -457,6 +457,10 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
     if (!this.campaign) {
       return;
     }
+    if (code === 'OpenMessage') {
+      this.openMessageStep();
+      return;
+    }
     this.readinessActions.run(this.campaign, code).subscribe({
       next: (changed) => {
         if (changed) {
@@ -468,6 +472,23 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
         // The error interceptor shows why.
       },
     });
+  }
+
+  /** "Open message": this page is already open, so go straight to the first step's message picker. */
+  private openMessageStep(): void {
+    if (!this.campaign) {
+      return;
+    }
+    if (!this.canEditStepsNow) {
+      this.notify.error('The message can only be changed while the campaign is Draft or Paused. Pause the campaign first.');
+      return;
+    }
+    const initial = this.campaign.steps.find((s) => s.stepNumber === 0);
+    if (initial) {
+      this.editStep(initial);
+    } else {
+      this.addStep();
+    }
   }
 
   refreshProgress(): void {
