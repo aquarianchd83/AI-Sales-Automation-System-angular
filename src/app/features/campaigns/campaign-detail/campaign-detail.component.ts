@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
@@ -12,6 +13,9 @@ import {
   Campaign,
   CampaignAudienceMember,
   CampaignProgress,
+  CampaignStartInfo,
+  StartNotice,
+  describeStartInfo,
   CampaignStep,
   campaignCustomerStatusChipClass,
   campaignCustomerStatusDescription,
@@ -42,6 +46,8 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedQuery, PagedResult, emptyPag
 import { optInStatusChipClass, optInStatusLabel } from '../../../core/models/customer.model';
 import { CAMPAIGN_JOB_TYPES } from '../../../core/models/tenant-job.model';
 import { NotificationHubService } from '../../../core/services/notification-hub.service';
+import { UserPreferencesService } from '../../../core/services/user-preferences.service';
+import { ZonedDatePipe } from '../../../shared/pipes/zoned-date.pipe';
 import { NotificationService } from '../../../core/services/notification.service';
 
 /** Which audience layout the page shows. */
@@ -112,8 +118,59 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
     private readonly campaigns: CampaignService,
     private readonly dialog: MatDialog,
     private readonly notify: NotificationService,
-    private readonly notificationHub: NotificationHubService
+    private readonly notificationHub: NotificationHubService,
+    private readonly preferences: UserPreferencesService
   ) {}
+
+  /** How a Scheduled campaign gets started (scheduler on/off, how often it checks); null when not Scheduled. */
+  startInfo: CampaignStartInfo | null = null;
+  startNowInFlight = false;
+
+  get startNotice(): StartNotice | null {
+    const scheduled = this.campaign?.scheduledStartAt;
+    return describeStartInfo(this.startInfo, this.scheduledText(scheduled), (utc) => this.nextCheckText(utc));
+  }
+
+  get nextCheckLabel(): string {
+    return this.startInfo?.nextCheckUtc ? this.nextCheckText(this.startInfo.nextCheckUtc) : '';
+  }
+
+  private scheduledText(value: string | null | undefined): string {
+    // scheduledStartAt is the tenant's own wall-clock time and is shown as written.
+    return value ? (new DatePipe('en-US').transform(value, "EEEE, d MMMM y 'at' h:mm a") ?? '') : 'its start time';
+  }
+
+  private nextCheckText(utc: string): string {
+    return new ZonedDatePipe(this.preferences).transform(utc, 'medium');
+  }
+
+  private loadStartInfo(): void {
+    const c = this.campaign;
+    if (!c || c.status !== 'Scheduled') {
+      this.startInfo = null;
+      return;
+    }
+    this.campaigns
+      .getStartInfo(c.id)
+      .pipe(catchError(() => of(null)))
+      .subscribe((info) => (this.startInfo = info));
+  }
+
+  startNow(): void {
+    if (!this.campaign) {
+      return;
+    }
+    this.startNowInFlight = true;
+    this.campaigns
+      .startNow(this.campaign.id)
+      .pipe(finalize(() => (this.startNowInFlight = false)))
+      .subscribe((campaign) => {
+        this.campaign = campaign;
+        this.startInfo = null;
+        this.notify.success('Campaign started. The first messages are going out now.');
+        this.refreshProgress();
+      });
+  }
 
   ngOnInit(): void {
     this.view = this.route.snapshot.queryParamMap.get('view') === 'classic' ? 'classic' : 'pipeline';
@@ -144,6 +201,7 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (campaign) => {
           this.campaign = campaign;
+          this.loadStartInfo();
           this.loadProgress(campaign.id);
           this.reloadAudience$.next();
         },
@@ -523,12 +581,39 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (campaign) => {
           this.campaign = campaign;
+          this.loadStartInfo();
           this.notify.success(successMessage);
           this.refreshProgress();
+          if (campaign.status === 'Scheduled' && successMessage === 'Campaign started.') {
+            this.showScheduledNotice(campaign);
+          }
         },
         error: () => {
           // ErrorInterceptor toasts the specifics (e.g. which step is missing a template).
         },
+      });
+  }
+
+  private showScheduledNotice(campaign: Campaign): void {
+    // Only when the scheduler is healthy: otherwise the warning on the page already says what is wrong.
+    this.campaigns
+      .getStartInfo(campaign.id)
+      .pipe(catchError(() => of(null)))
+      .subscribe((info) => {
+        if (info?.status !== 'OnTime') {
+          return;
+        }
+        const minutes = info.checkEveryMinutes ?? 5;
+        const data: ConfirmDialogData = {
+          title: 'Campaign scheduled',
+          message:
+            `"${campaign.name}" will start on ${this.scheduledText(campaign.scheduledStartAt)}. Our automatic scheduler checks for ` +
+            `due campaigns ${minutes > 1 ? `every ${minutes} minutes` : 'every minute'}, so the first messages may go out up to ${minutes} ` +
+            `${minutes > 1 ? 'minutes' : 'minute'} after that time. You do not need to keep this page open.`,
+          confirmLabel: 'Got it',
+          hideCancel: true,
+        };
+        this.dialog.open(ConfirmDialogComponent, { data, width: '520px' });
       });
   }
 
@@ -551,7 +636,10 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
     this.campaigns
       .getById(this.campaign.id)
       .pipe(finalize(() => (this.loading = false)))
-      .subscribe((campaign) => (this.campaign = campaign));
+      .subscribe((campaign) => {
+        this.campaign = campaign;
+        this.loadStartInfo();
+      });
   }
 
   private loadProgress(campaignId: string): void {

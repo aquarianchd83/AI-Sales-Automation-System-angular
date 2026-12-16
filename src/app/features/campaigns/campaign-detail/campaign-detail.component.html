@@ -83,12 +83,30 @@
         <mat-icon inline>lock</mat-icon>
         This campaign is closed and view only. Its history stays available below.
       </p>
+      <div class="start-notice" *ngIf="c.status === 'Scheduled' && startNotice as n" [ngClass]="'start-' + n.severity">
+        <mat-icon>{{ n.severity === 'info' ? 'schedule' : n.severity === 'warn' ? 'warning_amber' : 'block' }}</mat-icon>
+        <div>
+          <strong>{{ n.title }}</strong>
+          <span>{{ n.text }}</span>
+          <div class="start-actions" *ngIf="n.offerFix">
+            <button mat-flat-button color="primary" type="button" [disabled]="startNowInFlight || actionInFlight" (click)="startNow()">
+              Start now
+            </button>
+            <a mat-stroked-button routerLink="/tenant-settings/jobs">Open Jobs settings</a>
+          </div>
+        </div>
+      </div>
       <dl>
         <dt>Description</dt>
         <dd>{{ c.description || '—' }}</dd>
 
         <dt>Scheduled start</dt>
         <dd>{{ (c.scheduledStartAt | date: 'full') || 'Not scheduled — starts immediately' }}</dd>
+
+        <ng-container *ngIf="c.status === 'Scheduled' && nextCheckLabel">
+          <dt>Next check</dt>
+          <dd>{{ nextCheckLabel }}</dd>
+        </ng-container>
 
         <dt>Started</dt>
         <dd>{{ (c.startedAt | zonedDate: 'full') || '—' }}</dd>
