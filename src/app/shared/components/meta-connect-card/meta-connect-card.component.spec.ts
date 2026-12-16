@@ -140,10 +140,10 @@ describe('MetaConnectCardComponent', () => {
   });
 
   it('clears the old sign-in note when the page verifies the connection', () => {
+    service.getStatus.and.returnValue(of({ status: 'Completed', steps: [], issue: null, config: connected, templates: null }));
     create(connected);
     const card = fixture.componentInstance;
     card.attemptIssue = issue({ title: 'Meta sign-in was not completed' });
-    service.getStatus.and.returnValue(of({ status: 'Completed', steps: [], issue: null, config: connected, templates: null }));
 
     card.config = { ...connected, verifiedAtUtc: '2026-12-16T09:00:00Z' };
     card.ngOnChanges({ config: { previousValue: connected, currentValue: card.config, firstChange: false, isFirstChange: () => false } });
