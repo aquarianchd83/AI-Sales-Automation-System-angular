@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { finalize } from 'rxjs/operators';
 
-import { MetaIssue, MetaIssueAction, MetaSignupClientConfig, MetaSignupResult, MetaSignupStep } from '../../../core/models/meta-signup.model';
+import { MetaIssue, MetaIssueAction, MetaSignupClientConfig, MetaSignupResult, MetaSignupStep, MetaTemplateList } from '../../../core/models/meta-signup.model';
 import { TenantWhatsAppConfig } from '../../../core/models/tenant-settings.model';
 import { MetaSignupService } from '../../../core/services/meta-signup.service';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -54,6 +54,29 @@ export class MetaConnectCardComponent implements OnInit, OnChanges {
    * shown as a short note and never replaces the real status of the saved connection.
    */
   attemptIssue: MetaIssue | null = null;
+
+  /** The "templates on Meta" list: closed until asked for, then read live from Meta. */
+  metaTemplatesOpen = false;
+  metaTemplates: MetaTemplateList | null = null;
+  loadingMetaTemplates = false;
+
+  toggleMetaTemplates(): void {
+    this.metaTemplatesOpen = !this.metaTemplatesOpen;
+    if (this.metaTemplatesOpen && !this.metaTemplates) {
+      this.refreshMetaTemplates();
+    }
+  }
+
+  refreshMetaTemplates(): void {
+    if (this.loadingMetaTemplates) {
+      return;
+    }
+    this.loadingMetaTemplates = true;
+    this.signup
+      .getTemplates()
+      .pipe(finalize(() => (this.loadingMetaTemplates = false)))
+      .subscribe({ next: (r) => (this.metaTemplates = r), error: () => undefined });
+  }
 
   constructor(private readonly signup: MetaSignupService, private readonly notify: NotificationService) {}
 

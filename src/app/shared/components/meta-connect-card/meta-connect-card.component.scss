@@ -303,7 +303,67 @@ mat-progress-bar {
   font-size: 12px;
 }
 
+.meta-templates {
+  margin-top: 8px;
+
+  .meta-templates-list {
+    margin: 8px 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 13px;
+  }
+
+  .meta-templates-head,
+  .meta-templates-row {
+    display: grid;
+    grid-template-columns: 2fr 70px 120px 2fr;
+    gap: 8px;
+    padding: 9px 12px;
+    align-items: center;
+  }
+
+  .meta-templates-head {
+    background: #f8fafb;
+    color: #6b7280;
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+
+  .meta-templates-row {
+    border-top: 1px solid #eef0f2;
+  }
+
+  .mt-chip {
+    font-style: normal;
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    display: inline-block;
+  }
+
+  .mt-chip--ok {
+    background: #e1f5ee;
+    color: #0f6e56;
+  }
+
+  .mt-chip--wait {
+    background: #fff3d6;
+    color: #8a5a00;
+  }
+
+  .mt-chip--bad {
+    background: #fde4e4;
+    color: #a12626;
+  }
+}
+
 @media (max-width: 600px) {
+  .meta-templates .meta-templates-head,
+  .meta-templates .meta-templates-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .connect-button {
     width: 100%;
   }

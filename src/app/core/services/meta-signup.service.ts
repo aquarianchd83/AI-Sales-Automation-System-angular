@@ -6,7 +6,7 @@ import { tap } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import { WhatsAppStatusChangedService } from './whatsapp-status-changed.service';
-import { CompleteMetaSignupRequest, MetaSignupClientConfig, MetaSignupResult } from '../models/meta-signup.model';
+import { CompleteMetaSignupRequest, MetaSignupClientConfig, MetaSignupResult, MetaTemplateList } from '../models/meta-signup.model';
 
 export const META_SDK_SCRIPT = 'https://connect.facebook.net/en_US/sdk.js';
 
@@ -46,6 +46,11 @@ export class MetaSignupService {
   /** Where each step stands now, read from Meta with the saved credentials. */
   getStatus(): Observable<MetaSignupResult> {
     return this.http.get<MetaSignupResult>(`${this.baseUrl}/status`);
+  }
+
+  /** The templates Meta holds for the connected account, read live. */
+  getTemplates(): Observable<MetaTemplateList> {
+    return this.http.get<MetaTemplateList>(`${this.baseUrl}/templates`);
   }
 
   complete(request: CompleteMetaSignupRequest): Observable<MetaSignupResult> {

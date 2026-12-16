@@ -28,6 +28,21 @@ export interface MetaSignupStep {
   detail: string | null;
 }
 
+/** MetaTemplateItemDto: one template as Meta holds it. */
+export interface MetaTemplateItem {
+  name: string;
+  language: string;
+  status: 'Approved' | 'Awaiting Meta' | 'Rejected';
+  note: string;
+}
+
+/** MetaTemplateListDto: the templates on the connected account, read from Meta just now. `error` is a plain reason when Meta could not be read. */
+export interface MetaTemplateList {
+  whatsAppBusinessAccountId: string | null;
+  templates: MetaTemplateItem[];
+  error: string | null;
+}
+
 export interface MetaTemplateSummary {
   total: number;
   approved: number;

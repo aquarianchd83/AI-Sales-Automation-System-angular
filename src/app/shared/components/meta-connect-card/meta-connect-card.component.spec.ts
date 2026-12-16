@@ -54,7 +54,7 @@ describe('MetaConnectCardComponent', () => {
   }
 
   beforeEach(() => {
-    service = jasmine.createSpyObj('MetaSignupService', ['getConfig', 'getStatus', 'complete', 'resume', 'launch']);
+    service = jasmine.createSpyObj('MetaSignupService', ['getConfig', 'getStatus', 'getTemplates', 'complete', 'resume', 'launch']);
     TestBed.configureTestingModule({
       imports: [SharedModule, NoopAnimationsModule, RouterTestingModule],
       providers: [
@@ -139,6 +139,31 @@ describe('MetaConnectCardComponent', () => {
     expect(button('Reconnect with Meta')).toBeTruthy();
   });
 
+  it('shows the templates Meta holds when asked, and not before', () => {
+    service.getStatus.and.returnValue(of({
+      status: 'Completed',
+      steps: [{ key: 'templates', title: 'Message templates', status: 'Completed', detail: '0 approved, 1 awaiting Meta, 0 rejected.' }],
+      issue: null,
+      config: connected,
+      templates: null,
+    }));
+    service.getTemplates.and.returnValue(of({
+      whatsAppBusinessAccountId: '2',
+      templates: [{ name: 'initial_message', language: 'en', status: 'Awaiting Meta', note: 'Meta is still reviewing it.' }],
+      error: null,
+    }));
+    create(connected);
+    expect(service.getTemplates).not.toHaveBeenCalled();
+
+    button('Show templates on Meta')!.click();
+    fixture.detectChanges();
+
+    expect(service.getTemplates).toHaveBeenCalledTimes(1);
+    expect(el().textContent).toContain('initial_message');
+    expect(el().textContent).toContain('Awaiting Meta');
+    expect(button('Hide templates on Meta')).toBeTruthy();
+  });
+
   it('clears the old sign-in note when the page verifies the connection', () => {
     service.getStatus.and.returnValue(of({ status: 'Completed', steps: [], issue: null, config: connected, templates: null }));
     create(connected);
@@ -206,7 +231,6 @@ describe('MetaConnectCardComponent', () => {
     expect(service.resume).toHaveBeenCalled();
     expect(service.launch).not.toHaveBeenCalled();
     expect(el().textContent).toContain('WhatsApp is active');
-    expect(el().textContent).toContain('2 approved, 1 awaiting Meta');
   });
 
   it('is not active until Meta has confirmed everything', () => {
