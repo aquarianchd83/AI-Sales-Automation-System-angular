@@ -39,6 +39,16 @@ describe('PlatformDeliveryTrackingComponent', () => {
     expect(c.visibleStatusOptions.some((o) => o.value === 'notsent')).toBeFalse();
   });
 
+  it('lists only test messages on the Test Message tab and asks the API for them', () => {
+    const c = new PlatformDeliveryTrackingComponent(null as never, null as never, null as never);
+    c.view = 'test';
+    expect(c.isPlatform).toBeTrue();
+    expect(c.visibleStatusOptions.some((o) => o.value === 'notsent')).toBeFalse();
+    expect((c as unknown as { buildQuery: () => { source?: string; campaignId?: string } }).buildQuery().source).toBe('test');
+    c.view = 'campaign';
+    expect((c as unknown as { buildQuery: () => { source?: string } }).buildQuery().source).toBeUndefined();
+  });
+
   it('filters by a summary card and clears when the same card is clicked again or Total is clicked', () => {
     const c = new PlatformDeliveryTrackingComponent(null as never, null as never, null as never);
     spyOn(c, 'filtersChanged');

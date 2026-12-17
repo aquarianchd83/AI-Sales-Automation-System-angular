@@ -68,7 +68,7 @@ export interface DeliveryTrackingQuery {
   page?: number;
   pageSize?: number;
   /** 'platform' = the platform's own notices and chat messages; empty = campaign messages. */
-  source?: 'platform';
+  source?: 'platform' | 'test';
 }
 
 /** One step in a message's history (Queued, Sent, Delivered, Read or Failed). `atUtc` is UTC - show it with `zonedDate`. */

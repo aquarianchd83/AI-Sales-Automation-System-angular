@@ -1,7 +1,7 @@
 <div class="page">
   <p class="intro">
     See which WhatsApp messages went out, whether they reached the person, and if not, why and where they got stuck. Use the switch below to see
-    campaign messages sent by tenants, or notices and chat messages the platform sent to tenants from its own number.
+    campaign messages sent by tenants, notices and chat messages the platform sent to tenants from its own number, or the test messages sent from the "Send test message" buttons.
     Messages that were never created because something blocked them are listed under
     <a routerLink="/platform/send-issues">Monitoring &gt; Send Issues</a>.
   </p>
@@ -9,6 +9,7 @@
   <mat-button-toggle-group class="view-switch" [(ngModel)]="view" (change)="onViewChanged()" aria-label="Which messages to show">
     <mat-button-toggle value="campaign">Campaign messages</mat-button-toggle>
     <mat-button-toggle value="platform">Platform notices &amp; messages</mat-button-toggle>
+    <mat-button-toggle value="test">Test Message</mat-button-toggle>
   </mat-button-toggle-group>
 
   <mat-card class="filters">
@@ -114,7 +115,7 @@
     </div>
     <div class="empty" *ngIf="!loading && page.items.length === 0">
       <mat-icon class="empty-icon">mark_chat_read</mat-icon>
-      <p>{{ isPlatform ? 'No platform notices or messages match this filter.' : 'No messages match this filter.' }}</p>
+      <p>{{ view === 'test' ? 'No test messages match this filter.' : isPlatform ? 'No platform notices or messages match this filter.' : 'No messages match this filter.' }}</p>
     </div>
     <mat-paginator [length]="page.total" [pageSize]="page.pageSize" [pageIndex]="page.page - 1" [pageSizeOptions]="pageSizeOptions" (page)="onPage($event)"></mat-paginator>
   </mat-card>

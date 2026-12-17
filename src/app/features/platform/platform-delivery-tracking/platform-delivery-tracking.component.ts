@@ -55,8 +55,8 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
   campaignId = '';
   status = '';
   rangeDays = 7;
-  /** 'campaign' = tenants' campaign messages, 'platform' = notices and chat messages the platform sent from its own number. */
-  view: 'campaign' | 'platform' = 'campaign';
+  /** 'campaign' = tenants' campaign messages, 'platform' = notices and chat messages the platform sent from its own number, 'test' = "send a test message" sends. */
+  view: 'campaign' | 'platform' | 'test' = 'campaign';
 
   page: DeliveryTrackingPage = { items: [], total: 0, page: 1, pageSize: 50 };
   summary: DeliveryTrackingSummary | null = null;
@@ -140,7 +140,7 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
   }
 
   get isPlatform(): boolean {
-    return this.view === 'platform';
+    return this.view !== 'campaign';
   }
 
   /** Status choices; "never sent" is a campaign idea, so the platform view leaves it out. */
@@ -207,7 +207,7 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
     return {
       tenantId: this.tenantId || undefined,
       campaignId: this.isPlatform ? undefined : this.campaignId || undefined,
-      source: this.isPlatform ? 'platform' : undefined,
+      source: this.view === 'campaign' ? undefined : this.view,
       status: this.status || undefined,
       from,
       search: this.searchControl.value || undefined,
