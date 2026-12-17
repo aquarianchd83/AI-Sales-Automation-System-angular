@@ -46,7 +46,7 @@ import { USED_UP_HINT } from '../../../core/models/wallet.model';
 export class CampaignListComponent implements OnInit, OnDestroy {
   @ViewChild(MatPaginator) paginator?: MatPaginator;
 
-  readonly displayedColumns = ['name', 'audienceCount', 'timeline', 'status', 'ready', 'actions'];
+  readonly displayedColumns = ['name', 'audienceCount', 'success', 'timeline', 'status', 'ready', 'actions'];
   readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
   readonly statusClass = campaignStatusChipClass;
   readonly canRetire = canRetireCampaign;
@@ -128,6 +128,18 @@ export class CampaignListComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  /** Plain-words breakdown shown on hover: who replied, and how many only after a follow-up. */
+  successTooltip(c: Campaign): string {
+    const s = c.success;
+    if (!s) return '';
+    const first = s.repliedCount - s.repliedAfterFollowUpCount;
+    return (
+      `${s.repliedCount} of ${s.reachedCount} customers replied. ` +
+      `${first} replied to the first message and ${s.repliedAfterFollowUpCount} replied after a follow-up. ` +
+      'Success = customers who replied out of customers messaged, follow-ups included.'
+    );
   }
 
   onSort(sort: Sort): void {
