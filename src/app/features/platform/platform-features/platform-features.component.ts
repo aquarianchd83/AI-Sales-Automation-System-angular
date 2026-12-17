@@ -4,7 +4,7 @@ import { finalize } from 'rxjs/operators';
 
 import { NotificationService } from '../../../core/services/notification.service';
 import { PlatformFeatureSwitchService } from '../../../core/services/platform-feature-switch.service';
-import { MetaAdsSwitch, PLATFORM_FEATURE_ICONS, PlatformFeature, PlatformFeatureSwitch } from '../../../core/models/wallet.model';
+import { MetaAdsSwitch, PLATFORM_FEATURE_ICONS, PlatformFeature, PlatformFeatureSwitch, TestMessagePanelSwitch } from '../../../core/models/wallet.model';
 
 /**
  * The Platform Admin Console's Features page: publish or unpublish each feature for the whole platform. An unpublished feature disappears from every
@@ -22,6 +22,9 @@ export class PlatformFeaturesComponent implements OnInit {
   /** The Meta Ads switch: on unless the platform admin has turned it off. */
   metaAds: MetaAdsSwitch = { enabled: true, updatedAtUtc: null };
   savingMetaAds = false;
+  /** The tenants' "Send a test message" panel switch: on unless the platform admin has turned it off. */
+  testPanel: TestMessagePanelSwitch = { enabled: true, updatedAtUtc: null };
+  savingTestPanel = false;
   /** The feature whose switch is being saved: its toggle is disabled meanwhile. */
   saving: PlatformFeature | null = null;
 
@@ -43,12 +46,13 @@ export class PlatformFeaturesComponent implements OnInit {
   load(): void {
     this.loading = true;
     this.loadFailed = false;
-    forkJoin({ features: this.switches.getAll(), metaAds: this.switches.getMetaAds() })
+    forkJoin({ features: this.switches.getAll(), metaAds: this.switches.getMetaAds(), testPanel: this.switches.getTestMessagePanel() })
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
-        next: ({ features, metaAds }) => {
+        next: ({ features, metaAds, testPanel }) => {
           this.features = features;
           this.metaAds = metaAds;
+          this.testPanel = testPanel;
         },
         error: () => (this.loadFailed = true),
       });
@@ -86,6 +90,24 @@ export class PlatformFeaturesComponent implements OnInit {
         error: () => {
           this.metaAds = { ...this.metaAds };
           this.notify.error(`Could not switch Meta Ads ${enabled ? 'on' : 'off'}. Nothing was changed.`);
+        },
+      });
+  }
+
+  toggleTestPanel(enabled: boolean): void {
+    this.savingTestPanel = true;
+    this.switches
+      .setTestMessagePanel(enabled)
+      .pipe(finalize(() => (this.savingTestPanel = false)))
+      .subscribe({
+        next: (updated) => {
+          this.testPanel = updated;
+          this.notify.success(`Test message panel switched ${updated.enabled ? 'on' : 'off'} for all tenants.`);
+        },
+        // The toggle already moved on screen: put it back to what the server still holds.
+        error: () => {
+          this.testPanel = { ...this.testPanel };
+          this.notify.error(`Could not switch the test message panel ${enabled ? 'on' : 'off'}. Nothing was changed.`);
         },
       });
   }

@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { MetaAdsSwitch, PlatformFeature, PlatformFeatureSwitch } from '../models/wallet.model';
+import { MetaAdsSwitch, PlatformFeature, PlatformFeatureSwitch, TestMessagePanelSwitch } from '../models/wallet.model';
 
 @Injectable({ providedIn: 'root' })
 export class PlatformFeatureSwitchService {
@@ -22,6 +22,15 @@ export class PlatformFeatureSwitchService {
   /** Switches Meta Ads on or off for every tenant. Takes effect on the next request, no restart. */
   setMetaAds(enabled: boolean): Observable<MetaAdsSwitch> {
     return this.http.put<MetaAdsSwitch>(`${this.baseUrl}/meta-ads`, { enabled });
+  }
+
+  getTestMessagePanel(): Observable<TestMessagePanelSwitch> {
+    return this.http.get<TestMessagePanelSwitch>(`${this.baseUrl}/test-message-panel`);
+  }
+
+  /** Shows or hides the "Send a test message" panel for every tenant. Takes effect on the next request, no restart. */
+  setTestMessagePanel(enabled: boolean): Observable<TestMessagePanelSwitch> {
+    return this.http.put<TestMessagePanelSwitch>(`${this.baseUrl}/test-message-panel`, { enabled });
   }
 
   /** Takes effect on the next request, no restart. */

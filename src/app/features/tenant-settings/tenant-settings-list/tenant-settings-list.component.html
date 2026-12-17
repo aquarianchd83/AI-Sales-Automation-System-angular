@@ -105,7 +105,7 @@
       </div>
     </mat-card>
 
-    <mat-card class="check-card">
+    <mat-card class="check-card" *ngIf="testPanelEnabled" data-testid="test-panel">
       <header class="card-head">
         <span class="card-head__icon"><mat-icon>send</mat-icon></span>
         <div>

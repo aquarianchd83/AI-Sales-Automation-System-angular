@@ -47,9 +47,10 @@ describe('TenantSettingsListComponent', () => {
 
   beforeEach(() => {
     service = jasmine.createSpyObj('TenantSettingsService', [
-      'getWhatsAppConfig', 'getUsage', 'getCharges', 'getWhatsAppNumber', 'setWhatsAppConnectionMode', 'verifyWhatsAppConfig', 'sendWhatsAppTest', 'getWhatsAppPaymentStatus',
+      'getWhatsAppConfig', 'getUsage', 'getCharges', 'getWhatsAppNumber', 'setWhatsAppConnectionMode', 'verifyWhatsAppConfig', 'sendWhatsAppTest', 'getWhatsAppPaymentStatus', 'getWhatsAppTestAvailability',
     ]);
     service.getWhatsAppConfig.and.returnValue(of(null));
+    service.getWhatsAppTestAvailability.and.returnValue(of({ enabled: true }));
     service.getWhatsAppPaymentStatus.and.returnValue(of({ status: 'NotConfirmed', message: 'No payment method yet. Add one at Meta.' }));
     service.getUsage.and.returnValue(of({ messagesSentThisMonth: 120, maxMessagesPerMonth: 1000 }));
     service.getCharges.and.returnValue(of(charges));
@@ -447,5 +448,12 @@ describe('TenantSettingsListComponent', () => {
       expect(service.getUsage).not.toHaveBeenCalled();
       expect(service.getCharges).not.toHaveBeenCalled();
     });
+  });
+  it('hides the test message panel when the platform admin switched it off', () => {
+    service.getWhatsAppTestAvailability.and.returnValue(of({ enabled: false }));
+    service.getWhatsAppConfig.and.returnValue(of({ phoneNumberId: '1', hasAccessToken: true } as any));
+    create();
+
+    expect(fixture.nativeElement.querySelector('[data-testid="test-panel"]')).toBeNull();
   });
 });

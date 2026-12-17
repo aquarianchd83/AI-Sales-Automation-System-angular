@@ -64,6 +64,11 @@ export class TenantSettingsService {
     return this.http.get<WhatsAppPaymentStatus>(`${this.baseUrl}/whatsapp/payment-status`);
   }
 
+  /** Whether the platform admin has the test message panel switched on. */
+  getWhatsAppTestAvailability(): Observable<{ enabled: boolean }> {
+    return this.http.get<{ enabled: boolean }>(`${this.baseUrl}/whatsapp/test-availability`);
+  }
+
   /** Sends WhatsApp's sample message (hello_world), or one of the tenant's approved templates when templateId is given, from the saved number to the given number. Always answers; the result says whether it worked. */
   sendWhatsAppTest(to: string, templateId: string | null = null): Observable<DeliveryTestResult> {
     return this.http.post<DeliveryTestResult>(`${this.baseUrl}/whatsapp/test`, { to, templateId });

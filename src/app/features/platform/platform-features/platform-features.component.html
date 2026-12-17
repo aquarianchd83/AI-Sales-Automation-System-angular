@@ -65,6 +65,28 @@
           {{ metaAds.enabled ? 'On' : 'Off' }}
         </mat-slide-toggle>
       </div>
+      <div class="row" [class.row--off]="!testPanel.enabled" data-testid="test-panel-row">
+        <mat-icon class="row__icon">send</mat-icon>
+        <div class="row__text">
+          <h2>
+            Test message panel
+            <span class="badge" [class.badge--off]="!testPanel.enabled">{{ testPanel.enabled ? 'On' : 'Off' }}</span>
+          </h2>
+          <p class="muted">
+            The "Send a test message" box on each tenant's WhatsApp Settings page. When off, tenants no longer see it and test messages cannot be sent.
+            The Verify box and real campaign messages are not affected.
+          </p>
+          <p class="muted small" *ngIf="testPanel.updatedAtUtc">Last changed {{ testPanel.updatedAtUtc | zonedDate: 'medium' }}</p>
+        </div>
+        <mat-slide-toggle
+          [checked]="testPanel.enabled"
+          [disabled]="savingTestPanel"
+          (change)="toggleTestPanel($event.checked)"
+          [attr.aria-label]="testPanel.enabled ? 'Switch test message panel off' : 'Switch test message panel on'"
+        >
+          {{ testPanel.enabled ? 'On' : 'Off' }}
+        </mat-slide-toggle>
+      </div>
     </mat-card>
   </ng-container>
 </div>

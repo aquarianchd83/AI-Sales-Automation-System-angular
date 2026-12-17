@@ -22,9 +22,10 @@ describe('PlatformFeaturesComponent', () => {
   let notify: jasmine.SpyObj<NotificationService>;
 
   const create = (features: PlatformFeatureSwitch[]) => {
-    service = jasmine.createSpyObj('PlatformFeatureSwitchService', ['getAll', 'setPublished', 'getMetaAds', 'setMetaAds']);
+    service = jasmine.createSpyObj('PlatformFeatureSwitchService', ['getAll', 'setPublished', 'getMetaAds', 'setMetaAds', 'getTestMessagePanel', 'setTestMessagePanel']);
     service.getAll.and.returnValue(of(features));
     service.getMetaAds.and.returnValue(of({ enabled: true, updatedAtUtc: null }));
+    service.getTestMessagePanel.and.returnValue(of({ enabled: true, updatedAtUtc: null }));
     notify = jasmine.createSpyObj('NotificationService', ['success', 'error', 'info']);
     TestBed.configureTestingModule({
       declarations: [PlatformFeaturesComponent],
@@ -85,5 +86,16 @@ describe('PlatformFeaturesComponent', () => {
 
     expect(fixture.componentInstance.metaAds.enabled).toBeTrue();
     expect(notify.error).toHaveBeenCalled();
+  });
+
+  it('switches the test message panel off for every tenant', () => {
+    const fixture = create([item()]);
+    service.setTestMessagePanel.and.returnValue(of({ enabled: false, updatedAtUtc: '2026-12-17T10:00:00Z' }));
+
+    fixture.componentInstance.toggleTestPanel(false);
+
+    expect(service.setTestMessagePanel).toHaveBeenCalledWith(false);
+    expect(fixture.componentInstance.testPanel.enabled).toBeFalse();
+    expect(notify.success).toHaveBeenCalled();
   });
 });
