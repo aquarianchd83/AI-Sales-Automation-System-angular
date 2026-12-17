@@ -21,16 +21,16 @@
     <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
 
     <div class="table-scroll">
-      <table mat-table [dataSource]="page.items">
+      <table mat-table matSort (matSortChange)="onSort($event)" [dataSource]="page.items">
         <ng-container matColumnDef="tenant">
-          <th mat-header-cell *matHeaderCellDef>Tenant</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="tenant">Tenant</th>
           <td mat-cell *matCellDef="let row">
             <a [routerLink]="['/platform/tenants', row.tenantId]">{{ row.tenantName }}</a>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="messages">
-          <th mat-header-cell *matHeaderCellDef>Messages (mo.)</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="messages">Messages (mo.)</th>
           <td mat-cell *matCellDef="let row">
             <span [class.quota-breached]="row.messageQuotaBreached">
               {{ row.messagesSentThisMonth }} / {{ row.messageLimit ?? '∞' }}
@@ -39,7 +39,7 @@
         </ng-container>
 
         <ng-container matColumnDef="users">
-          <th mat-header-cell *matHeaderCellDef>Users</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="users">Users</th>
           <td mat-cell *matCellDef="let row">
             <span [class.quota-breached]="row.userQuotaBreached">
               {{ row.userCount }} / {{ row.userLimit ?? '∞' }}
@@ -48,7 +48,7 @@
         </ng-container>
 
         <ng-container matColumnDef="ai">
-          <th mat-header-cell *matHeaderCellDef>AI (mo.)</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="ai">AI (mo.)</th>
           <td mat-cell *matCellDef="let row">
             {{ row.aiInteractionsThisMonth }} interactions ·
             {{ formatCharge(row.estimatedAiSpendThisMonthLocal, row.currencySymbol) }}
@@ -56,7 +56,7 @@
         </ng-container>
 
         <ng-container matColumnDef="whatsAppSpend">
-          <th mat-header-cell *matHeaderCellDef>WhatsApp (mo.)</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="whatsAppSpend">WhatsApp (mo.)</th>
           <td mat-cell *matCellDef="let row">
             {{ row.billableWhatsAppMessagesThisMonth | number }} billable ·
             {{ formatCharge(row.estimatedWhatsAppSpendThisMonthLocal, row.currencySymbol) }}
@@ -64,7 +64,7 @@
         </ng-container>
 
         <ng-container matColumnDef="discovery">
-          <th mat-header-cell *matHeaderCellDef>Lead discovery (mo.)</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="discovery">Lead discovery (mo.)</th>
           <td mat-cell *matCellDef="let row">
             {{ row.leadDiscoveryRunsThisMonth }} run{{ row.leadDiscoveryRunsThisMonth === 1 ? '' : 's' }} ·
             {{ formatCharge(row.estimatedLeadDiscoverySpendThisMonthLocal, row.currencySymbol) }}
@@ -72,7 +72,7 @@
         </ng-container>
 
         <ng-container matColumnDef="total">
-          <th mat-header-cell *matHeaderCellDef>Total (mo.)</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="total">Total (mo.)</th>
           <td mat-cell *matCellDef="let row">
             <strong
               [matTooltip]="

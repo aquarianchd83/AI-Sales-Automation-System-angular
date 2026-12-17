@@ -33,6 +33,9 @@ export interface SendIssueSummary {
 }
 
 export interface SendIssueQuery {
+  /** The column the user clicked to sort by and its direction. */
+  sortBy?: string;
+  sortDir?: 'asc' | 'desc';
   tenantId?: string;
   code?: string;
   state: 'open' | 'resolved' | 'all';
@@ -56,6 +59,7 @@ export class PlatformSendIssueService {
       ...(query.tenantId ? { tenantId: query.tenantId } : {}),
       ...(query.code ? { code: query.code } : {}),
       ...(query.search ? { search: query.search } : {}),
+      ...(query.sortBy && query.sortDir ? { sortBy: query.sortBy, sortDir: query.sortDir } : {}),
     };
     return this.http.get<PagedResult<SendIssue>>(this.baseUrl, { params });
   }

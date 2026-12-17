@@ -1,11 +1,16 @@
+import { Sort } from '@angular/material/sort';
+import { GridSortKeys } from '../../shared/pipes/grid-sort.pipe';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Observable, Subject, of } from 'rxjs';
 import { catchError, map, takeUntil } from 'rxjs/operators';
 
 import {
+  AiModelRow,
   AiPerformanceReport,
   CampaignPerformanceReport,
+  CampaignPerformanceRow,
   HumanAgentPerformanceReport,
+  HumanAgentRow,
   LeadFunnelReport,
   REPORT_WINDOWS,
 } from '../../core/models/report.model';
@@ -33,6 +38,38 @@ function emptyPanel<T>(): Panel<T> {
   styleUrls: ['./reports.component.scss'],
 })
 export class ReportsComponent implements OnInit, OnDestroy {
+  campaignSort: Sort | null = null;
+  agentSort: Sort | null = null;
+  modelSort: Sort | null = null;
+
+  /** What each sortable column of the report tables orders by. */
+  readonly campaignSortKeys: GridSortKeys<CampaignPerformanceRow> = {
+    name: (c) => c.name,
+    audience: (c) => c.audience,
+    sent: (c) => c.messagesSent,
+    delivered: (c) => c.delivered,
+    read: (c) => c.read,
+    responded: (c) => c.responded,
+    optedOut: (c) => c.optedOut,
+    handedOff: (c) => c.handedOff,
+  };
+  readonly agentSortKeys: GridSortKeys<HumanAgentRow> = {
+    name: (a) => a.name,
+    leads: (a) => a.leadsAssigned,
+    won: (a) => a.leadsWon,
+    winRate: (a) => a.winRate,
+    handoffs: (a) => a.handoffsAssigned,
+    resolved: (a) => a.handoffsResolved,
+    open: (a) => a.handoffsOpen,
+    resolution: (a) => a.averageResolutionMinutes,
+  };
+  readonly modelSortKeys: GridSortKeys<AiModelRow> = {
+    model: (m) => m.model,
+    interactions: (m) => m.interactions,
+    confidence: (m) => m.averageConfidence,
+    latency: (m) => m.averageLatencyMs,
+  };
+
   readonly windows = REPORT_WINDOWS;
   readonly campaignColumns = ['name', 'audience', 'sent', 'delivered', 'read', 'responded', 'optedOut', 'handedOff'];
   readonly agentColumns = ['name', 'leads', 'won', 'winRate', 'handoffs', 'resolved', 'open', 'resolution'];

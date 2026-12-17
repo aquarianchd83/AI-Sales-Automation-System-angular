@@ -1,3 +1,4 @@
+import { Sort } from '@angular/material/sort';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
@@ -45,6 +46,8 @@ export class AuditLogComponent implements OnInit, OnDestroy {
   readonly describe = describeAuditEntry;
   readonly recordTypes = AUDIT_RECORD_TYPES;
 
+  private sortBy?: string;
+  private sortDir?: 'asc' | 'desc';
   private pageIndex = 1;
   private pageSize = DEFAULT_PAGE_SIZE;
   private readonly reload$ = new Subject<void>();
@@ -86,6 +89,13 @@ export class AuditLogComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  onSort(sort: Sort): void {
+    this.sortBy = sort.direction ? sort.active : undefined;
+    this.sortDir = sort.direction || undefined;
+    this.pageIndex = 1;
+    this.reload$.next();
+  }
+
   onPage(event: PageEvent): void {
     this.pageIndex = event.pageIndex + 1;
     this.pageSize = event.pageSize;
@@ -114,6 +124,8 @@ export class AuditLogComponent implements OnInit, OnDestroy {
       action: f.action.trim() || undefined,
       from: dayBoundary(f.from, false),
       to: dayBoundary(f.to, true),
+      sortBy: this.sortBy,
+      sortDir: this.sortDir,
     };
   }
 }

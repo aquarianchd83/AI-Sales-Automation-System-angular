@@ -1,3 +1,4 @@
+import { Sort } from '@angular/material/sort';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
@@ -16,7 +17,7 @@ import {
   takeUntil,
 } from 'rxjs/operators';
 
-import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedResult, emptyPage } from '../../../core/models/paged-result.model';
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedResult, emptyPage, withSort } from '../../../core/models/paged-result.model';
 import {
   LOG_LEVELS,
   PlatformLogEntry,
@@ -181,6 +182,11 @@ export class PlatformLogsComponent implements OnInit, OnDestroy {
   }
 
   refresh(): void {
+    this.reload$.next();
+  }
+
+  onSort(sort: Sort): void {
+    this.query = withSort(this.query, sort);
     this.reload$.next();
   }
 

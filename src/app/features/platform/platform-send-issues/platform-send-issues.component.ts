@@ -1,10 +1,11 @@
+import { Sort } from '@angular/material/sort';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { Observable, Subject, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, map, startWith, switchMap, takeUntil } from 'rxjs/operators';
 
-import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedResult, emptyPage } from '../../../core/models/paged-result.model';
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedResult, emptyPage, withSort } from '../../../core/models/paged-result.model';
 import { PlatformTenantListItem } from '../../../core/models/platform.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import {
@@ -192,6 +193,12 @@ export class PlatformSendIssuesComponent implements OnInit, OnDestroy {
 
   label(code: string): string {
     return SEND_ISSUE_LABELS[code] ?? code;
+  }
+
+  onSort(sort: Sort): void {
+    this.selectedIds.clear();
+    this.query = withSort(this.query, sort);
+    this.reload$.next();
   }
 
   onPage(event: PageEvent): void {
