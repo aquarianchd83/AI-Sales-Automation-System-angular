@@ -145,6 +145,15 @@
             <button
               mat-icon-button
               type="button"
+              matTooltip="Clone campaign"
+              aria-label="Clone campaign"
+              (click)="clone(c, $event)"
+            >
+              <mat-icon>content_copy</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
               matTooltip="Retire campaign"
               aria-label="Retire campaign"
               [disabled]="!canRetire(c)"

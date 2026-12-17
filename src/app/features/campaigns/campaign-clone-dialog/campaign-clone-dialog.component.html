@@ -1,0 +1,25 @@
+<h2 mat-dialog-title>Clone "{{ data.campaign.name }}"?</h2>
+
+<mat-dialog-content>
+  <p class="muted">A new Draft campaign is created from this one. Nothing is sent until you start it.</p>
+
+  <form [formGroup]="form" novalidate>
+    <mat-form-field class="full-width" style="width: 100%">
+      <mat-label>New campaign name</mat-label>
+      <input matInput formControlName="name" [maxlength]="maxLength" />
+      <mat-error *ngIf="form.controls.name.hasError('required')">Enter a name for the new campaign.</mat-error>
+    </mat-form-field>
+  </form>
+
+  <p>
+    <strong>Copied:</strong> the messages and follow-ups, and the same customers (only those still opted in).<br />
+    <strong>Not copied:</strong> start date, sent messages, replies and results.
+  </p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cancel()">Cancel</button>
+  <button mat-flat-button color="primary" type="button" [disabled]="saving" (click)="clone()">
+    {{ saving ? 'Cloning…' : 'Clone campaign' }}
+  </button>
+</mat-dialog-actions>

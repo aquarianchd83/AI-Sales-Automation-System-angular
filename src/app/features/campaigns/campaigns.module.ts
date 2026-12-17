@@ -10,6 +10,7 @@ import { CampaignFormDialogComponent } from './campaign-form-dialog/campaign-for
 import { CampaignListComponent } from './campaign-list/campaign-list.component';
 import { CampaignMessageHistoryListComponent } from './campaign-message-history-list/campaign-message-history-list.component';
 import { CampaignPipelineComponent } from './campaign-pipeline/campaign-pipeline.component';
+import { CampaignCloneDialogComponent } from './campaign-clone-dialog/campaign-clone-dialog.component';
 import { CampaignRetireDialogComponent } from './campaign-retire-dialog/campaign-retire-dialog.component';
 import { CampaignStepDeliveryComponent } from './campaign-step-delivery/campaign-step-delivery.component';
 import { CampaignStepDialogComponent } from './campaign-step-dialog/campaign-step-dialog.component';
@@ -28,6 +29,7 @@ const routes: Routes = [
     CampaignCustomerJourneyDialogComponent,
     CampaignFormDialogComponent,
     CampaignRetireDialogComponent,
+    CampaignCloneDialogComponent,
     CampaignStepDialogComponent,
     CampaignAudienceDialogComponent,
     CampaignMessageHistoryListComponent,

@@ -60,6 +60,11 @@ export class CampaignService {
     return this.http.get<CampaignCustomerJourney>(`${this.baseUrl}/${campaignId}/audience/${customerId}/journey`);
   }
 
+  /** Any campaign: creates a new Draft with the same steps and (opted-in) audience, no schedule or results. */
+  clone(id: string, name: string): Observable<Campaign> {
+    return this.http.post<Campaign>(`${this.baseUrl}/${id}/clone`, { name });
+  }
+
   /** Draft, Stopped or Completed only. Keeps the campaign as a record; the reason is required. */
   retire(id: string, reason: string): Observable<Campaign> {
     return this.http.post<Campaign>(`${this.baseUrl}/${id}/retire`, { reason });
