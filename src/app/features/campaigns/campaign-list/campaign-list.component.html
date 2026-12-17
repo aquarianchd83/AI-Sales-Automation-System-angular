@@ -93,6 +93,25 @@
           <td mat-cell *matCellDef="let c">{{ c.audienceCount }}</td>
         </ng-container>
 
+        <ng-container matColumnDef="success">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="success">Success</th>
+          <td mat-cell *matCellDef="let c" class="success-cell">
+            <div
+              *ngIf="c.success?.percent != null; else notStarted"
+              [matTooltip]="successTooltip(c)"
+              matTooltipClass="success-tooltip"
+              data-testid="campaign-success"
+            >
+              <span class="success-bar"><i [style.width.%]="c.success.percent"></i></span>
+              <span class="success-pct">{{ c.success.percent }}%</span>
+              <div class="muted success-sub">{{ c.success.repliedCount }} of {{ c.success.reachedCount }} replied</div>
+            </div>
+            <ng-template #notStarted
+              ><span class="muted">{{ c.status === 'Draft' || c.status === 'Scheduled' ? 'Not started yet' : 'No messages sent yet' }}</span></ng-template
+            >
+          </td>
+        </ng-container>
+
         <ng-container matColumnDef="timeline">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="timeline">Timeline</th>
           <td mat-cell *matCellDef="let c" class="timeline-cell">

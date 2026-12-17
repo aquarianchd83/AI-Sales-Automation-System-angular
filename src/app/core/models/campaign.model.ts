@@ -162,6 +162,8 @@ export interface Campaign {
   retiredReason?: string | null;
   /** Whether the campaign can start and send right now, and if not why. Set for Draft, Scheduled and Running campaigns. */
   readiness?: CampaignReadiness | null;
+  /** Replies against customers messaged so far (follow-ups included); null/absent before anything is sent. */
+  success?: CampaignSuccess | null;
 }
 
 /** A button next to a reason. `code` is what the screen acts on. */
@@ -714,4 +716,13 @@ export interface CampaignCustomerJourney {
   optInStatus: string;
   campaignStatus: string;
   steps: CampaignJourneyStep[];
+}
+
+/** How well a campaign is doing: replied / reached, with how many of the replies came after a follow-up. */
+export interface CampaignSuccess {
+  reachedCount: number;
+  repliedCount: number;
+  repliedAfterFollowUpCount: number;
+  /** Whole percent, null until at least one customer has been messaged. */
+  percent: number | null;
 }

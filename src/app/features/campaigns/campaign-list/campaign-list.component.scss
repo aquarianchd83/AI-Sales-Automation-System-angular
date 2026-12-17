@@ -63,6 +63,36 @@
   padding-bottom: 8px;
 }
 
+.success-cell {
+  min-width: 150px;
+}
+
+.success-bar {
+  display: inline-block;
+  width: 70px;
+  height: 7px;
+  border-radius: 4px;
+  background: #e4e8f0;
+  vertical-align: middle;
+  margin-right: 8px;
+  overflow: hidden;
+
+  i {
+    display: block;
+    height: 100%;
+    background: #1e7e34;
+  }
+}
+
+.success-pct {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.success-sub {
+  font-size: 12px;
+}
+
 .timeline-cell {
   min-width: 210px;
   padding-top: 8px;
