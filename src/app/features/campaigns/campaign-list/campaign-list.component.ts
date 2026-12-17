@@ -29,6 +29,7 @@ import {
 } from '../../../core/models/campaign.model';
 import { CampaignFormDialogComponent, CampaignFormDialogData } from '../campaign-form-dialog/campaign-form-dialog.component';
 import { TenantJobsDialogComponent, TenantJobsDialogData } from '../../../shared/components/tenant-jobs-dialog/tenant-jobs-dialog.component';
+import { CampaignCloneDialogComponent } from '../campaign-clone-dialog/campaign-clone-dialog.component';
 import { CampaignRetireDialogComponent } from '../campaign-retire-dialog/campaign-retire-dialog.component';
 import { CampaignService } from '../../../core/services/campaign.service';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedQuery, PagedResult, emptyPage, withSort } from '../../../core/models/paged-result.model';
@@ -187,6 +188,20 @@ export class CampaignListComponent implements OnInit, OnDestroy {
   viewHistory(campaign: Campaign, event: Event): void {
     event.stopPropagation();
     void this.router.navigate([campaign.id, 'history'], { relativeTo: this.route });
+  }
+
+  /** Makes a Draft copy (same steps and audience) and opens it, so it can be checked before starting. */
+  clone(campaign: Campaign, event: Event): void {
+    event.stopPropagation();
+    this.dialog
+      .open(CampaignCloneDialogComponent, { data: { campaign }, width: '480px', disableClose: true })
+      .afterClosed()
+      .subscribe((copy: Campaign | undefined) => {
+        if (copy) {
+          this.reload$.next();
+          void this.router.navigate([copy.id], { relativeTo: this.route });
+        }
+      });
   }
 
   /** Retiring replaces deleting in the grid: the campaign stays as a record, with the reason, listed last. */
