@@ -56,6 +56,17 @@ describe('WhatsAppConnectionFormComponent', () => {
     expect(button('Verify connection').disabled).toBeTrue();
   });
 
+  it('warns when a verified connection could not be switched on for delivery updates, and says nothing otherwise', () => {
+    create({ ...saved, verifiedAtUtc: '2026-12-17T08:00:00', webhookWarning: null });
+    expect(el().querySelector('.webhook-warning')).toBeNull();
+
+    component.config = { ...saved, verifiedAtUtc: '2026-12-17T08:00:00', webhookWarning: 'Message statuses may stay on "Sent".' };
+    fixture.detectChanges();
+    const warning = el().querySelector('.webhook-warning')!;
+    expect(warning.textContent).toContain('Delivery updates are not switched on');
+    expect(warning.textContent).toContain('Message statuses may stay on "Sent".');
+  });
+
   it('asks for the secrets on a first save and sends only what was typed', () => {
     create(null);
     component.form.patchValue({ phoneNumberId: ' 1098765 ', whatsAppBusinessAccountId: '2233445', accessToken: 'EAAG', appSecret: 's3cret' });
