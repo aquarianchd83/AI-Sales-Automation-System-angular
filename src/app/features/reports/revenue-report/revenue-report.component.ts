@@ -1,3 +1,5 @@
+import { Sort } from '@angular/material/sort';
+import { GridSortKeys } from '../../../shared/pipes/grid-sort.pipe';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { of } from 'rxjs';
 import { catchError, map, takeUntil } from 'rxjs/operators';
@@ -38,6 +40,17 @@ export function formatChange(percent: number | null): string | null {
   styleUrls: ['./revenue-report.component.scss'],
 })
 export class RevenueReportComponent implements OnInit, OnDestroy {
+  packageSort: Sort | null = null;
+
+  /** What each sortable column of the package table orders by. */
+  readonly packageSortKeys: GridSortKeys<PackageRevenueRow> = {
+    rank: (p) => p.rank,
+    name: (p) => p.name,
+    sales: (p) => p.salesCount,
+    revenue: (p) => p.revenue,
+    customers: (p) => p.uniqueCustomers,
+  };
+
   readonly periods = REVENUE_PERIODS;
   readonly packageColumns = ['rank', 'name', 'sales', 'revenue', 'customers', 'target'];
   readonly barPercent = barPercent;

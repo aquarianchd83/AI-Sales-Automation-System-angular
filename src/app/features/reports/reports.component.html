@@ -45,52 +45,52 @@
 
           <mat-card class="table-card">
             <div class="table-scroll">
-              <table mat-table [dataSource]="r.campaigns">
+              <table mat-table matSort (matSortChange)="campaignSort = $event" [dataSource]="r.campaigns | gridSort: campaignSort : campaignSortKeys">
                 <ng-container matColumnDef="name">
-                  <th mat-header-cell *matHeaderCellDef>Campaign</th>
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header="name">Campaign</th>
                   <td mat-cell *matCellDef="let c">
                     <a [routerLink]="['/campaigns', c.campaignId]" class="primary-cell">{{ c.name }}</a>
                     <span class="muted small">{{ c.status }}</span>
                   </td>
                 </ng-container>
                 <ng-container matColumnDef="audience">
-                  <th mat-header-cell *matHeaderCellDef class="num">Audience</th>
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header="audience" class="num">Audience</th>
                   <td mat-cell *matCellDef="let c" class="num">{{ c.audience | number }}</td>
                 </ng-container>
                 <ng-container matColumnDef="sent">
-                  <th mat-header-cell *matHeaderCellDef class="num">Sent</th>
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header="sent" class="num">Sent</th>
                   <td mat-cell *matCellDef="let c" class="num">{{ c.messagesSent | number }}</td>
                 </ng-container>
                 <ng-container matColumnDef="delivered">
-                  <th mat-header-cell *matHeaderCellDef class="num">Delivered</th>
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header="delivered" class="num">Delivered</th>
                   <td mat-cell *matCellDef="let c" class="num">
                     {{ c.delivered | number }}
                     <span class="muted small">{{ (c.deliveryRate | percent: '1.0-0') ?? '' }}</span>
                   </td>
                 </ng-container>
                 <ng-container matColumnDef="read">
-                  <th mat-header-cell *matHeaderCellDef class="num">Read</th>
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header="read" class="num">Read</th>
                   <td mat-cell *matCellDef="let c" class="num">
                     {{ c.read | number }}
                     <span class="muted small">{{ (c.readRate | percent: '1.0-0') ?? '' }}</span>
                   </td>
                 </ng-container>
                 <ng-container matColumnDef="responded">
-                  <th mat-header-cell *matHeaderCellDef class="num">Responded</th>
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header="responded" class="num">Responded</th>
                   <td mat-cell *matCellDef="let c" class="num">
                     {{ c.responded | number }}
                     <span class="muted small">{{ (c.responseRate | percent: '1.0-0') ?? '' }}</span>
                   </td>
                 </ng-container>
                 <ng-container matColumnDef="optedOut">
-                  <th mat-header-cell *matHeaderCellDef class="num">Opted out</th>
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header="optedOut" class="num">Opted out</th>
                   <td mat-cell *matCellDef="let c" class="num">
                     {{ c.optedOut | number }}
                     <span class="muted small">{{ (c.optOutRate | percent: '1.0-0') ?? '' }}</span>
                   </td>
                 </ng-container>
                 <ng-container matColumnDef="handedOff">
-                  <th mat-header-cell *matHeaderCellDef class="num">Handed off</th>
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header="handedOff" class="num">Handed off</th>
                   <td mat-cell *matCellDef="let c" class="num">{{ c.handedOff | number }}</td>
                 </ng-container>
 
@@ -182,37 +182,37 @@
             scoring are on <a routerLink="/agent-performance">Agent performance</a>.
           </p>
           <div class="table-scroll">
-            <table mat-table [dataSource]="r.agents">
+            <table mat-table matSort (matSortChange)="agentSort = $event" [dataSource]="r.agents | gridSort: agentSort : agentSortKeys">
               <ng-container matColumnDef="name">
-                <th mat-header-cell *matHeaderCellDef>Agent</th>
+                <th mat-header-cell *matHeaderCellDef mat-sort-header="name">Agent</th>
                 <td mat-cell *matCellDef="let a">{{ a.name || 'Unknown user' }}</td>
               </ng-container>
               <ng-container matColumnDef="leads">
-                <th mat-header-cell *matHeaderCellDef class="num">Leads assigned</th>
+                <th mat-header-cell *matHeaderCellDef mat-sort-header="leads" class="num">Leads assigned</th>
                 <td mat-cell *matCellDef="let a" class="num">{{ a.leadsAssigned | number }}</td>
               </ng-container>
               <ng-container matColumnDef="won">
-                <th mat-header-cell *matHeaderCellDef class="num">Won / lost</th>
+                <th mat-header-cell *matHeaderCellDef mat-sort-header="won" class="num">Won / lost</th>
                 <td mat-cell *matCellDef="let a" class="num">{{ a.leadsWon | number }} / {{ a.leadsLost | number }}</td>
               </ng-container>
               <ng-container matColumnDef="winRate">
-                <th mat-header-cell *matHeaderCellDef class="num">Win rate</th>
+                <th mat-header-cell *matHeaderCellDef mat-sort-header="winRate" class="num">Win rate</th>
                 <td mat-cell *matCellDef="let a" class="num">{{ (a.winRate | percent: '1.0-0') ?? '—' }}</td>
               </ng-container>
               <ng-container matColumnDef="handoffs">
-                <th mat-header-cell *matHeaderCellDef class="num">Handoffs</th>
+                <th mat-header-cell *matHeaderCellDef mat-sort-header="handoffs" class="num">Handoffs</th>
                 <td mat-cell *matCellDef="let a" class="num">{{ a.handoffsAssigned | number }}</td>
               </ng-container>
               <ng-container matColumnDef="resolved">
-                <th mat-header-cell *matHeaderCellDef class="num">Resolved</th>
+                <th mat-header-cell *matHeaderCellDef mat-sort-header="resolved" class="num">Resolved</th>
                 <td mat-cell *matCellDef="let a" class="num">{{ a.handoffsResolved | number }}</td>
               </ng-container>
               <ng-container matColumnDef="open">
-                <th mat-header-cell *matHeaderCellDef class="num">Still open</th>
+                <th mat-header-cell *matHeaderCellDef mat-sort-header="open" class="num">Still open</th>
                 <td mat-cell *matCellDef="let a" class="num">{{ a.handoffsOpen | number }}</td>
               </ng-container>
               <ng-container matColumnDef="resolution">
-                <th mat-header-cell *matHeaderCellDef class="num">Avg time to resolve</th>
+                <th mat-header-cell *matHeaderCellDef mat-sort-header="resolution" class="num">Avg time to resolve</th>
                 <td mat-cell *matCellDef="let a" class="num">
                   {{ a.averageResolutionMinutes == null ? '—' : (a.averageResolutionMinutes | number: '1.0-0') + ' min' }}
                 </td>
@@ -288,21 +288,21 @@
             <mat-card class="detail-card">
               <h2>By model</h2>
               <div class="table-scroll" *ngIf="r.byModel.length; else noModels">
-                <table mat-table [dataSource]="r.byModel">
+                <table mat-table matSort (matSortChange)="modelSort = $event" [dataSource]="r.byModel | gridSort: modelSort : modelSortKeys">
                   <ng-container matColumnDef="model">
-                    <th mat-header-cell *matHeaderCellDef>Model</th>
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header="model">Model</th>
                     <td mat-cell *matCellDef="let m">{{ m.model || 'Unknown' }}</td>
                   </ng-container>
                   <ng-container matColumnDef="interactions">
-                    <th mat-header-cell *matHeaderCellDef class="num">Interactions</th>
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header="interactions" class="num">Interactions</th>
                     <td mat-cell *matCellDef="let m" class="num">{{ m.interactions | number }}</td>
                   </ng-container>
                   <ng-container matColumnDef="confidence">
-                    <th mat-header-cell *matHeaderCellDef class="num">Confidence</th>
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header="confidence" class="num">Confidence</th>
                     <td mat-cell *matCellDef="let m" class="num">{{ (m.averageConfidence | percent: '1.0-0') ?? '—' }}</td>
                   </ng-container>
                   <ng-container matColumnDef="latency">
-                    <th mat-header-cell *matHeaderCellDef class="num">Latency</th>
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header="latency" class="num">Latency</th>
                     <td mat-cell *matCellDef="let m" class="num">
                       {{ m.averageLatencyMs == null ? '—' : (m.averageLatencyMs | number: '1.0-0') + ' ms' }}
                     </td>

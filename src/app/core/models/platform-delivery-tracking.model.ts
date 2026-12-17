@@ -58,6 +58,9 @@ export interface DeliveryTrackingCampaignOption {
 }
 
 export interface DeliveryTrackingQuery {
+  /** The column the user clicked to sort by (the grid's own column key) and its direction. */
+  sortBy?: string;
+  sortDir?: 'asc' | 'desc';
   tenantId?: string;
   campaignId?: string;
   /** queued | sent | delivered | read | failed | notdelivered | notsent */

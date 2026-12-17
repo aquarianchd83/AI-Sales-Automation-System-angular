@@ -89,16 +89,16 @@
     <mat-card>
       <h3>Top tenants</h3>
       <p class="muted" *ngIf="!report.topTenants.length">Nothing yet.</p>
-      <table class="plain" *ngIf="report.topTenants.length">
+      <table class="plain" *ngIf="report.topTenants.length" matSort (matSortChange)="topTenantSort = $event">
         <thead>
           <tr>
-            <th>Tenant</th>
-            <th class="num">Payments</th>
-            <th>Last paid</th>
-            <th class="num">Net</th>
+            <th mat-sort-header="tenant">Tenant</th>
+            <th mat-sort-header="payments" class="num">Payments</th>
+            <th mat-sort-header="lastPaid">Last paid</th>
+            <th mat-sort-header="net" class="num">Net</th>
           </tr>
         </thead>
-        <tr *ngFor="let t of report.topTenants">
+        <tr *ngFor="let t of report.topTenants | gridSort: topTenantSort : topTenantSortKeys">
           <td><a [routerLink]="['/platform/revenue/tenants', t.tenantId]" data-testid="tenant-link">{{ t.tenantName }}</a></td>
           <td class="num">{{ t.payments }}</td>
           <td>{{ t.lastPaidAtUtc ? (t.lastPaidAtUtc | zonedDate: 'dd MMM yyyy') : '-' }}</td>

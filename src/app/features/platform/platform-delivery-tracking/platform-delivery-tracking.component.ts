@@ -1,3 +1,4 @@
+import { Sort } from '@angular/material/sort';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -63,6 +64,8 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
   loading = true;
   expanded: DeliveryTrackingRow | null = null;
 
+  private sortBy?: string;
+  private sortDir?: 'asc' | 'desc';
   private pageIndex = 1;
   private pageSize = 50;
   private readonly reload$ = new Subject<void>();
@@ -128,6 +131,14 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
   }
 
   filtersChanged(): void {
+    this.pageIndex = 1;
+    this.expanded = null;
+    this.reload$.next();
+  }
+
+  onSort(sort: Sort): void {
+    this.sortBy = sort.direction ? sort.active : undefined;
+    this.sortDir = sort.direction || undefined;
     this.pageIndex = 1;
     this.expanded = null;
     this.reload$.next();
@@ -213,6 +224,8 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
       search: this.searchControl.value || undefined,
       page: this.pageIndex,
       pageSize: this.pageSize,
+      sortBy: this.sortBy,
+      sortDir: this.sortDir,
     };
   }
 }

@@ -1,8 +1,10 @@
+import { Sort } from '@angular/material/sort';
+import { GridSortKeys } from '../../../shared/pipes/grid-sort.pipe';
 import { Component, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
 
-import { PlatformRevenueReport, RevenueFigures } from '../../../core/models/platform.model';
+import { PlatformRevenueReport, RevenueFigures, RevenueTenant } from '../../../core/models/platform.model';
 import { PlatformRevenueService } from '../../../core/services/platform-revenue.service';
 
 const KIND_LABELS: Record<string, string> = { Subscription: 'Plan subscriptions', CreditPack: 'Credit packs', Refund: 'Refunds' };
@@ -34,6 +36,16 @@ interface Bar {
   styleUrls: ['./platform-revenue.component.scss'],
 })
 export class PlatformRevenueComponent implements OnInit {
+  topTenantSort: Sort | null = null;
+
+  /** What each sortable column of the Top tenants table orders by. */
+  readonly topTenantSortKeys: GridSortKeys<RevenueTenant> = {
+    tenant: (t) => t.tenantName,
+    payments: (t) => t.payments,
+    lastPaid: (t) => (t.lastPaidAtUtc ? new Date(t.lastPaidAtUtc + (/[zZ]|[+-]\d\d:?\d\d$/.test(t.lastPaidAtUtc) ? '' : 'Z')).getTime() : null),
+    net: (t) => t.net,
+  };
+
   readonly chartWidth = 720;
   readonly chartHeight = 220;
   readonly fromControl = new FormControl<Date | null>(null);

@@ -524,6 +524,9 @@ export const PLATFORM_PAYMENT_KIND_LABELS: Record<string, string> = {
 };
 
 export interface PlatformPaymentQuery {
+  /** The column the user clicked to sort by (the grid's own column key) and its direction. */
+  sortBy?: string;
+  sortDir?: 'asc' | 'desc';
   page: number;
   pageSize: number;
   search?: string;
@@ -716,6 +719,9 @@ export interface PlatformUserSearchResult {
 // ---------------------------------------------------------------------------
 
 export interface PlatformAuditLogQuery {
+  /** The column the user clicked to sort by (the grid's own column key) and its direction. */
+  sortBy?: string;
+  sortDir?: 'asc' | 'desc';
   page?: number;
   pageSize?: number;
   search?: string;
@@ -746,6 +752,9 @@ export const LOG_LEVELS = ['Fatal', 'Error', 'Warning', 'Information', 'Debug', 
  * `levels` matches any of them (empty/omitted means every level). `module` is a substring match on
  * the logging class. */
 export interface PlatformLogQuery {
+  /** The column the user clicked to sort by (the grid's own column key) and its direction. */
+  sortBy?: string;
+  sortDir?: 'asc' | 'desc';
   page?: number;
   pageSize?: number;
   search?: string;
@@ -1647,6 +1656,9 @@ export interface ErrorLogSummary {
 }
 
 export interface ErrorLogQuery {
+  /** The column the user clicked to sort by (the grid's own column key) and its direction. */
+  sortBy?: string;
+  sortDir?: 'asc' | 'desc';
   /** Defaults to open on the API. */
   status?: 'open' | 'resolved' | 'all';
   page?: number;
