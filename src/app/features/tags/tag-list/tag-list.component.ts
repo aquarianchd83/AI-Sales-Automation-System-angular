@@ -1,3 +1,4 @@
+import { Sort } from '@angular/material/sort';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -14,7 +15,7 @@ import {
 } from 'rxjs/operators';
 
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
-import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedQuery, PagedResult, emptyPage } from '../../../core/models/paged-result.model';
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedQuery, PagedResult, emptyPage, withSort } from '../../../core/models/paged-result.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import { Tag } from '../../../core/models/tag.model';
 import { TagFormDialogComponent, TagFormDialogData } from '../tag-form-dialog/tag-form-dialog.component';
@@ -72,6 +73,11 @@ export class TagListComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  onSort(sort: Sort): void {
+    this.query = withSort(this.query, sort);
+    this.reload$.next();
   }
 
   onPage(event: PageEvent): void {

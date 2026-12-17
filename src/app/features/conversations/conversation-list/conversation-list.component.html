@@ -23,9 +23,9 @@
     <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
 
     <div class="table-scroll">
-      <table mat-table [dataSource]="page.items">
+      <table mat-table matSort (matSortChange)="onSort($event)" [dataSource]="page.items">
         <ng-container matColumnDef="customer">
-          <th mat-header-cell *matHeaderCellDef>Customer</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="customer">Customer</th>
           <td mat-cell *matCellDef="let c">
             <span class="primary-cell">{{ c.customerName || c.customerPhoneNumberE164 }}</span>
             <div class="muted phone-cell">{{ c.customerPhoneNumberE164 }}</div>
@@ -33,19 +33,19 @@
         </ng-container>
 
         <ng-container matColumnDef="status">
-          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="status">Status</th>
           <td mat-cell *matCellDef="let c">
             <span [class]="statusClass(c.status)">{{ c.status }}</span>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="mode">
-          <th mat-header-cell *matHeaderCellDef>Mode</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="mode">Mode</th>
           <td mat-cell *matCellDef="let c">{{ c.mode }}</td>
         </ng-container>
 
         <ng-container matColumnDef="leadScore">
-          <th mat-header-cell *matHeaderCellDef>Lead</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="leadScore">Lead</th>
           <td mat-cell *matCellDef="let c">
             <span *ngIf="c.lastLeadScore; else noScore" [class]="scoreClass(c.lastLeadScore)">{{ c.lastLeadScore }}</span>
             <ng-template #noScore>—</ng-template>
@@ -53,12 +53,12 @@
         </ng-container>
 
         <ng-container matColumnDef="lastMessageAt">
-          <th mat-header-cell *matHeaderCellDef>Last message</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="lastMessageAt">Last message</th>
           <td mat-cell *matCellDef="let c">{{ (c.lastMessageAt | zonedDate: 'medium') || '—' }}</td>
         </ng-container>
 
         <ng-container matColumnDef="lastInboundMessageAt">
-          <th mat-header-cell *matHeaderCellDef>Last inbound</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="lastInboundMessageAt">Last inbound</th>
           <td mat-cell *matCellDef="let c">{{ (c.lastInboundMessageAt | zonedDate: 'medium') || '—' }}</td>
         </ng-container>
 

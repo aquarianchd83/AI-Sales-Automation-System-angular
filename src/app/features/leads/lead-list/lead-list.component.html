@@ -38,9 +38,9 @@
     <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
 
     <div class="table-scroll">
-      <table mat-table [dataSource]="page.items">
+      <table mat-table matSort (matSortChange)="onSort($event)" [dataSource]="page.items">
         <ng-container matColumnDef="customer">
-          <th mat-header-cell *matHeaderCellDef>Customer</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="customer">Customer</th>
           <td mat-cell *matCellDef="let l">
             <span class="primary-cell">{{ l.customerName || l.customerPhoneNumberE164 }}</span>
             <div class="muted phone-cell">{{ l.customerPhoneNumberE164 }}</div>
@@ -48,14 +48,14 @@
         </ng-container>
 
         <ng-container matColumnDef="stage">
-          <th mat-header-cell *matHeaderCellDef>Stage</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="stage">Stage</th>
           <td mat-cell *matCellDef="let l">
             <span [class]="stageClass(l.stage)">{{ l.stage }}</span>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="score">
-          <th mat-header-cell *matHeaderCellDef>Score</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="score">Score</th>
           <td mat-cell *matCellDef="let l">
             <span [class]="scoreClass(l.score)">{{ l.score }}</span>
             <span class="muted score-numeric"> {{ l.scoreNumeric }}</span>
@@ -68,7 +68,7 @@
         </ng-container>
 
         <ng-container matColumnDef="lastActivityAt">
-          <th mat-header-cell *matHeaderCellDef>Last activity</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="lastActivityAt">Last activity</th>
           <td mat-cell *matCellDef="let l">{{ (l.lastActivityAt | zonedDate: 'medium') || '—' }}</td>
         </ng-container>
 

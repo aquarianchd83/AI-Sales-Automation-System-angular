@@ -1,3 +1,4 @@
+import { Sort } from '@angular/material/sort';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Component, Inject, OnDestroy, OnInit, Optional, ViewChild, inject } from '@angular/core';
 import { EMBEDDED_IN_ONBOARDING } from '../../../core/tokens/embedded-in-onboarding';
@@ -30,7 +31,7 @@ import { CampaignFormDialogComponent, CampaignFormDialogData } from '../campaign
 import { TenantJobsDialogComponent, TenantJobsDialogData } from '../../../shared/components/tenant-jobs-dialog/tenant-jobs-dialog.component';
 import { CampaignRetireDialogComponent } from '../campaign-retire-dialog/campaign-retire-dialog.component';
 import { CampaignService } from '../../../core/services/campaign.service';
-import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedQuery, PagedResult, emptyPage } from '../../../core/models/paged-result.model';
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedQuery, PagedResult, emptyPage, withSort } from '../../../core/models/paged-result.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import { TenantTimezoneService } from '../../../core/services/tenant-timezone.service';
 import { CampaignReadinessActions } from '../campaign-readiness/campaign-readiness-actions.service';
@@ -127,6 +128,11 @@ export class CampaignListComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  onSort(sort: Sort): void {
+    this.query = withSort(this.query, sort);
+    this.reload$.next();
   }
 
   onPage(event: PageEvent): void {
