@@ -24,16 +24,37 @@ describe('NotificationService', () => {
     expect(toasts.length).toBe(0);
   }));
 
-  it('keeps an error toast that carries an Error ID until it is dismissed', fakeAsync(() => {
+  it('shows an error as a banner, with its Error ID, when a banner area is on the page', () => {
+    const unregister = service.registerBannerHost();
+    service.error('Something broke', 'ERR-ABC123');
+
+    expect(toasts.length).toBe(0);
+    expect(banners.length).toBe(1);
+    expect(banners[0].kind).toBe('error');
+    expect((banners[0] as { errorId?: string }).errorId).toBe('ERR-ABC123');
+    unregister();
+  });
+
+  it('keeps an error toast that carries an Error ID until it is dismissed when there is no banner area', fakeAsync(() => {
     service.error('Something broke', 'ERR-ABC123');
     tick(TOAST_AUTO_HIDE_MS * 4);
     expect(toasts.length).toBe(1);
   }));
 
-  it('hides an error toast without an Error ID after 5 seconds', fakeAsync(() => {
-    service.error('Could not delete it');
+  it('shows an error as a toast while a pop-up window is open', fakeAsync(() => {
+    const unregister = service.registerBannerHost();
+    const dialog = document.createElement('div');
+    dialog.className = 'cdk-overlay-container';
+    dialog.innerHTML = '<div class="mat-mdc-dialog-container"></div>';
+    document.body.appendChild(dialog);
+
+    service.error('Could not save');
+    expect(banners.length).toBe(0);
+    expect(toasts.length).toBe(1);
+
     tick(TOAST_AUTO_HIDE_MS);
-    expect(toasts.length).toBe(0);
+    dialog.remove();
+    unregister();
   }));
 
   it('shows info as a banner, once, when a banner area is on the page', () => {
@@ -65,7 +86,7 @@ describe('NotificationService', () => {
 
     service.success('one');
     service.error('two');
-    service.toastInfo('three');
+    service.success('three');
     expect(shown).toEqual(['one', 'two', 'three']);
 
     let ids: number[] = [];

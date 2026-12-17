@@ -16,6 +16,8 @@ export interface Banner {
   id: number;
   kind: BannerKind;
   message: string;
+  /** Set on an error banner for an unexpected failure: the code the platform team looks up in Error Logs. */
+  errorId?: string;
 }
 
 /** How long a toast stays on screen before it hides itself. */
@@ -24,11 +26,12 @@ export const TOAST_AUTO_HIDE_MS = 5000;
 /**
  * The two kinds of messages the app shows:
  *
- * - Toast (success / error / toastInfo): the result of an action on a record (add, edit, delete, publish).
- *   Shown top-right and hides itself after 5 seconds. A failure that carries an Error ID stays until the
- *   user presses Dismiss, so the ID can be copied.
- * - Banner (info / warning / bannerError): everything else (hints, status, warnings, "nothing to save").
- *   Shown at the top of the current page by BannerHostComponent until closed or the user leaves the page.
+ * - Toast (success only): a task finished. Shown top-right and hides itself after 5 seconds.
+ * - Banner (everything else: error, warning, info): shown at the top of the current page by BannerHostComponent
+ *   until closed or the user leaves the page. An error with an Error ID shows the ID with a Copy button.
+ * - Fallback: where nobody could see a banner (no banner area on the page, e.g. sign-in, or a pop-up window is
+ *   open on top of the page), the message is shown as a toast instead so it is never lost. An error with an
+ *   Error ID stays until Dismiss in that case.
  */
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
@@ -43,19 +46,10 @@ export class NotificationService {
   /** The banners currently on the page, oldest first. */
   readonly banners$: Observable<Banner[]> = this.bannersSubject.asObservable();
 
-  // ---- Toasts: action on a record ----
+  // ---- Toast: success ----
 
   success(message: string): void {
     this.pushToast('success', message);
-  }
-
-  error(message: string, errorId?: string): void {
-    this.pushToast('error', message, errorId);
-  }
-
-  /** A neutral outcome of an action on a record (for example "Deleted 2 of 3"). */
-  toastInfo(message: string): void {
-    this.pushToast('info', message);
   }
 
   dismiss(id: number): void {
@@ -63,6 +57,16 @@ export class NotificationService {
   }
 
   // ---- Banners: everything else ----
+
+  /** A failure (shown in a banner on the page; see the class note for the fallback). */
+  error(message: string, errorId?: string): void {
+    this.pushBanner('error', message, errorId);
+  }
+
+  /** A neutral outcome of an action (for example "Deleted 2 of 3"). */
+  toastInfo(message: string): void {
+    this.pushBanner('info', message);
+  }
 
   /** A hint or status note shown on the current page. */
   info(message: string): void {
@@ -105,16 +109,20 @@ export class NotificationService {
     };
   }
 
-  private pushBanner(kind: BannerKind, message: string): void {
-    // Pages without a banner area (for example the sign-in page) still need to show the message.
-    if (this.bannerHosts === 0) {
-      this.pushToast(kind === 'error' ? 'error' : 'info', message);
+  private pushBanner(kind: BannerKind, message: string, errorId?: string): void {
+    // No banner area on the page (for example sign-in), or a pop-up covers the page: a toast is the only way to be seen.
+    if (this.bannerHosts === 0 || this.dialogIsOpen()) {
+      this.pushToast(kind === 'error' ? 'error' : 'info', message, errorId);
       return;
     }
     // The same note shown twice in a row (for example a repeated click) stays a single banner.
-    if (this.bannersSubject.value.some((b) => b.kind === kind && b.message === message)) {
+    if (this.bannersSubject.value.some((b) => b.kind === kind && b.message === message && b.errorId === errorId)) {
       return;
     }
-    this.bannersSubject.next([...this.bannersSubject.value, { id: this.nextId++, kind, message }]);
+    this.bannersSubject.next([...this.bannersSubject.value, { id: this.nextId++, kind, message, errorId }]);
+  }
+
+  private dialogIsOpen(): boolean {
+    return typeof document !== 'undefined' && !!document.querySelector('.cdk-overlay-container .mat-mdc-dialog-container');
   }
 }
