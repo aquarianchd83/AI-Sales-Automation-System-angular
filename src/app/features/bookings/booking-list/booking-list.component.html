@@ -24,14 +24,14 @@
       </p>
 
       <div class="table-scroll">
-        <table mat-table [dataSource]="page.items" data-testid="bookings-table">
+        <table mat-table matSort (matSortChange)="onSort($event)" [dataSource]="page.items" data-testid="bookings-table">
           <ng-container matColumnDef="createdAt">
-            <th mat-header-cell *matHeaderCellDef>Booked</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="createdAt">Booked</th>
             <td mat-cell *matCellDef="let b">{{ b.createdAtUtc | zonedDate: 'medium' }}</td>
           </ng-container>
 
           <ng-container matColumnDef="customer">
-            <th mat-header-cell *matHeaderCellDef>Customer</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="customer">Customer</th>
             <td mat-cell *matCellDef="let b">
               <ng-container *ngIf="b.isTest; else real">
                 <span class="status-chip" data-testid="test-chip">Test chat</span>
@@ -44,7 +44,7 @@
           </ng-container>
 
           <ng-container matColumnDef="kind">
-            <th mat-header-cell *matHeaderCellDef>Type</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="kind">Type</th>
             <td mat-cell *matCellDef="let b"><span class="status-chip status-chip--opted-in">{{ b.kind }}</span></td>
           </ng-container>
 
@@ -68,7 +68,7 @@
           </ng-container>
 
           <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="status">Status</th>
             <td mat-cell *matCellDef="let b">
               <mat-form-field class="status-field" subscriptSizing="dynamic">
                 <mat-select

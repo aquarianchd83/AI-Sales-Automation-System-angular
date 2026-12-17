@@ -1,3 +1,4 @@
+import { Sort } from '@angular/material/sort';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
@@ -16,7 +17,7 @@ import {
 import { Conversation, ConversationStatus, conversationStatusChipClass } from '../../../core/models/conversation.model';
 import { leadScoreChipClass } from '../../../core/models/lead.model';
 import { ConversationService } from '../../../core/services/conversation.service';
-import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedQuery, PagedResult, emptyPage } from '../../../core/models/paged-result.model';
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedQuery, PagedResult, emptyPage, withSort } from '../../../core/models/paged-result.model';
 
 @Component({
   selector: 'app-conversation-list',
@@ -81,6 +82,11 @@ export class ConversationListComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  onSort(sort: Sort): void {
+    this.query = withSort(this.query, sort);
+    this.reload$.next();
   }
 
   onPage(event: PageEvent): void {

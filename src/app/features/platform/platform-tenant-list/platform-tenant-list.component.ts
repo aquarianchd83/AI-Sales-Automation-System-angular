@@ -1,3 +1,4 @@
+import { Sort } from '@angular/material/sort';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -14,7 +15,7 @@ import {
   takeUntil,
 } from 'rxjs/operators';
 
-import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedResult, emptyPage } from '../../../core/models/paged-result.model';
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedResult, emptyPage, withSort } from '../../../core/models/paged-result.model';
 import {
   PlatformTenantListItem,
   PlatformTenantQuery,
@@ -103,6 +104,11 @@ export class PlatformTenantListComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  onSort(sort: Sort): void {
+    this.query = withSort(this.query, sort);
+    this.reload$.next();
   }
 
   onPage(event: PageEvent): void {

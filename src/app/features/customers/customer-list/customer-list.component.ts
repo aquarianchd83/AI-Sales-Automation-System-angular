@@ -1,3 +1,4 @@
+import { Sort } from '@angular/material/sort';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
@@ -24,7 +25,7 @@ import { CustomerSettingsDialogComponent } from '../customer-settings-dialog/cus
 import { CustomerHistoryDialogComponent } from '../../../shared/components/customer-history-dialog/customer-history-dialog.component';
 import { CustomerOptInDialogComponent } from '../customer-opt-in-dialog/customer-opt-in-dialog.component';
 import { CustomerService } from '../../../core/services/customer.service';
-import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedQuery, PagedResult, emptyPage } from '../../../core/models/paged-result.model';
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedQuery, PagedResult, emptyPage, withSort } from '../../../core/models/paged-result.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import { EntitlementsStore } from '../../../core/services/entitlements.store';
 import { USED_UP_HINT } from '../../../core/models/wallet.model';
@@ -118,6 +119,11 @@ export class CustomerListComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  onSort(sort: Sort): void {
+    this.query = withSort(this.query, sort);
+    this.reload$.next();
   }
 
   onPage(event: PageEvent): void {

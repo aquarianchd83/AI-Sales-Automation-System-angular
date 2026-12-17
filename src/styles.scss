@@ -573,3 +573,10 @@ app-page-header h1 {
     padding: 0 9px;
   }
 }
+
+/* Click-to-sort headers (matches the approved sort-header mockup): faint arrow when sortable, blue header + solid arrow when active. */
+.mat-sort-header-container { gap: 2px; }
+.mat-sort-header-arrow { color: #b8bccb; }
+.mat-sort-header-sorted .mat-sort-header-content,
+.mat-sort-header-sorted .mat-sort-header-arrow { color: #3f51b5; }
+.mat-mdc-header-cell.mat-sort-header-sorted { color: #3f51b5; }

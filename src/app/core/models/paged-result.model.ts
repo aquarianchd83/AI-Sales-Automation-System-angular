@@ -1,3 +1,5 @@
+import { Sort } from '@angular/material/sort';
+
 /**
  * Mirrors the backend's PagedResult<T> (verified against /swagger/v1/swagger.json).
  * Note the field is `page`, not `pageNumber`.
@@ -12,13 +14,22 @@ export interface PagedResult<T> {
 
 /**
  * Query string for the paged list endpoints. The API binds PascalCase names
- * (`Page`, `PageSize`, `Search`) and supports nothing else — no sorting, no
- * per-field filters — so this interface stays deliberately small.
+ * (`Page`, `PageSize`, `Search`, `SortBy`, `SortDir`). `sortBy` is the grid's own column key; the API only
+ * sorts the columns that grid lists and keeps its default order for anything else.
  */
 export interface PagedQuery {
   page?: number;
   pageSize?: number;
   search?: string;
+  sortBy?: string;
+  sortDir?: 'asc' | 'desc';
+}
+
+/** The query after a header click: sorted by that column from page 1, or back to the default order when the sort is cleared. */
+export function withSort<T extends PagedQuery>(query: T, sort: Sort): T {
+  return sort.direction
+    ? { ...query, page: 1, sortBy: sort.active, sortDir: sort.direction }
+    : { ...query, page: 1, sortBy: undefined, sortDir: undefined };
 }
 
 export const DEFAULT_PAGE_SIZE = 25;
@@ -39,6 +50,10 @@ export function toPagedParams(query: PagedQuery): Record<string, string> {
   }
   if (query.search) {
     params['Search'] = query.search;
+  }
+  if (query.sortBy && query.sortDir) {
+    params['SortBy'] = query.sortBy;
+    params['SortDir'] = query.sortDir;
   }
   return params;
 }
