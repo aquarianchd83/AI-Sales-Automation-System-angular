@@ -28,6 +28,8 @@ export interface TenantWhatsAppConfig {
   verifiedName?: string | null;
   /** How the tenant chose to connect. Null: not chosen yet (connections saved before this existed) - read as Automatic. */
   connectionMode?: WhatsAppConnectionMode | null;
+  /** Set when the number works but WhatsApp could not be told to send delivery updates and replies to AiSaarthi. Cleared by a later successful Verify or by a save. */
+  webhookWarning?: string | null;
 }
 
 /** "Automatic" is Connect with Meta; "Manual" is entering the details by hand. */
