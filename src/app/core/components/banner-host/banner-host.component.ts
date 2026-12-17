@@ -21,7 +21,13 @@ import { Banner, NotificationService } from '../../services/notification.service
         class="banner banner--{{ b.kind }}"
         [attr.role]="b.kind === 'info' ? 'status' : 'alert'"
       >
-        <span class="banner-message">{{ b.message }}</span>
+        <span class="banner-message">
+          {{ b.message }}
+          <span class="banner-error-id" *ngIf="b.errorId">
+            Error ID: <strong>{{ b.errorId }}</strong> · share this with support
+            <button type="button" class="banner-copy" (click)="copy(b.errorId)">Copy</button>
+          </span>
+        </span>
         <button type="button" class="banner-close" (click)="notify.dismissBanner(b.id)">Close</button>
       </div>
     </div>
@@ -68,6 +74,21 @@ import { Banner, NotificationService } from '../../services/notification.service
         white-space: pre-line;
         overflow-wrap: anywhere;
       }
+      .banner-error-id {
+        display: block;
+        margin-top: 4px;
+        font-size: 12px;
+      }
+      .banner-copy {
+        margin-left: 4px;
+        padding: 0 6px;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        background: transparent;
+        border: 1px solid currentColor;
+        border-radius: 6px;
+      }
       .banner-close {
         flex: 0 0 auto;
         padding: 2px 10px;
@@ -105,6 +126,11 @@ export class BannerHostComponent implements OnDestroy {
   ngOnDestroy(): void {
     this.sub.unsubscribe();
     this.unregister();
+  }
+
+  /** Copies the Error ID so it can be pasted to support; silently does nothing where the browser blocks clipboard access. */
+  copy(errorId: string): void {
+    navigator.clipboard?.writeText(errorId).catch(() => undefined);
   }
 
   trackBanner(_: number, b: Banner): number {
