@@ -1,3 +1,4 @@
+import { Sort } from '@angular/material/sort';
 import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
@@ -13,7 +14,7 @@ import {
   messageOutcome,
   slotText,
 } from '../../../core/models/booking.model';
-import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedQuery, PagedResult, emptyPage } from '../../../core/models/paged-result.model';
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedQuery, PagedResult, emptyPage, withSort } from '../../../core/models/paged-result.model';
 import { BookingService } from '../../../core/services/booking.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { TenantProfileService } from '../../../core/services/tenant-profile.service';
@@ -86,8 +87,13 @@ export class BookingListComponent implements OnInit {
     this.restart();
   }
 
+  onSort(sort: Sort): void {
+    this.query = withSort(this.query, sort);
+    this.load();
+  }
+
   onPage(event: PageEvent): void {
-    this.query = { page: event.pageIndex + 1, pageSize: event.pageSize };
+    this.query = { ...this.query, page: event.pageIndex + 1, pageSize: event.pageSize };
     this.load();
   }
 
