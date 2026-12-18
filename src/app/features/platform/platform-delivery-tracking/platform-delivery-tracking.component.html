@@ -47,12 +47,36 @@
   </mat-card>
 
   <div class="cards" *ngIf="summary as s">
-    <button type="button" class="card total" [class.active]="isCardActive('')" [attr.aria-pressed]="isCardActive('')" [matTooltip]="isCardActive('') ? 'Showing all messages' : 'Show all messages'" (click)="showOnly('')"><b>{{ s.total }}</b><span>Total messages</span></button>
-    <button type="button" class="card queued" [class.active]="isCardActive('queued')" [attr.aria-pressed]="isCardActive('queued')" [matTooltip]="isCardActive('queued') ? 'Click again to show all messages' : 'Show only these messages'" (click)="showOnly('queued')"><b>{{ s.queued }}</b><span>Waiting to be sent</span></button>
-    <button type="button" class="card sent" [class.active]="isCardActive('sent')" [attr.aria-pressed]="isCardActive('sent')" [matTooltip]="isCardActive('sent') ? 'Click again to show all messages' : 'Show only these messages'" (click)="showOnly('sent')"><b>{{ s.sentNoReceipt }}</b><span>Sent, no receipt yet</span></button>
-    <button type="button" class="card delivered" [class.active]="isCardActive('delivered')" [attr.aria-pressed]="isCardActive('delivered')" [matTooltip]="isCardActive('delivered') ? 'Click again to show all messages' : 'Show only these messages'" (click)="showOnly('delivered')"><b>{{ s.delivered }}</b><span>Delivered</span></button>
-    <button type="button" class="card read" [class.active]="isCardActive('read')" [attr.aria-pressed]="isCardActive('read')" [matTooltip]="isCardActive('read') ? 'Click again to show all messages' : 'Show only these messages'" (click)="showOnly('read')"><b>{{ s.read }}</b><span>Read</span></button>
-    <button type="button" class="card failed" [class.active]="isCardActive('failed')" [attr.aria-pressed]="isCardActive('failed')" [matTooltip]="isCardActive('failed') ? 'Click again to show all messages' : 'Show only these messages'" (click)="showOnly('failed')"><b>{{ s.failed }}</b><span>Not delivered / failed</span></button>
+    <button type="button" class="card total" [class.active]="isCardActive('')" [attr.aria-pressed]="isCardActive('')" [matTooltip]="isCardActive('') ? 'Showing all messages' : 'Show all messages'" (click)="showOnly('')">
+      <div class="top"><span class="ic"><mat-icon>summarize</mat-icon></span><span class="badge">{{ s.total | number }}</span></div>
+      <b>{{ s.total | number }}</b><span class="lbl">Total messages</span>
+      <div class="bar"><i style="width: 100%"></i></div>
+    </button>
+    <button type="button" class="card queued" [class.active]="isCardActive('queued')" [attr.aria-pressed]="isCardActive('queued')" [matTooltip]="isCardActive('queued') ? 'Click again to show all messages' : 'Show only these messages'" (click)="showOnly('queued')">
+      <div class="top"><span class="ic"><mat-icon>schedule</mat-icon></span><span class="badge" [matTooltip]="pct(s.queued, s.total) + '% of all messages'">{{ pct(s.queued, s.total) }}%</span></div>
+      <b>{{ s.queued | number }}</b><span class="lbl">Waiting to be sent</span>
+      <div class="bar"><i [style.width.%]="pct(s.queued, s.total)"></i></div>
+    </button>
+    <button type="button" class="card sent" [class.active]="isCardActive('sent')" [attr.aria-pressed]="isCardActive('sent')" [matTooltip]="isCardActive('sent') ? 'Click again to show all messages' : 'Show only these messages'" (click)="showOnly('sent')">
+      <div class="top"><span class="ic"><mat-icon>done</mat-icon></span><span class="badge" [matTooltip]="pct(s.sentNoReceipt, s.total) + '% of all messages'">{{ pct(s.sentNoReceipt, s.total) }}%</span></div>
+      <b>{{ s.sentNoReceipt | number }}</b><span class="lbl">Sent, no receipt yet</span>
+      <div class="bar"><i [style.width.%]="pct(s.sentNoReceipt, s.total)"></i></div>
+    </button>
+    <button type="button" class="card delivered" [class.active]="isCardActive('delivered')" [attr.aria-pressed]="isCardActive('delivered')" [matTooltip]="isCardActive('delivered') ? 'Click again to show all messages' : 'Show only these messages'" (click)="showOnly('delivered')">
+      <div class="top"><span class="ic"><mat-icon>done_all</mat-icon></span><span class="badge" [matTooltip]="pct(s.delivered, s.total) + '% of all messages'">{{ pct(s.delivered, s.total) }}%</span></div>
+      <b>{{ s.delivered | number }}</b><span class="lbl">Delivered</span>
+      <div class="bar"><i [style.width.%]="pct(s.delivered, s.total)"></i></div>
+    </button>
+    <button type="button" class="card read" [class.active]="isCardActive('read')" [attr.aria-pressed]="isCardActive('read')" [matTooltip]="isCardActive('read') ? 'Click again to show all messages' : 'Show only these messages'" (click)="showOnly('read')">
+      <div class="top"><span class="ic"><mat-icon>visibility</mat-icon></span><span class="badge" [matTooltip]="pct(s.read, s.total) + '% of all messages'">{{ pct(s.read, s.total) }}%</span></div>
+      <b>{{ s.read | number }}</b><span class="lbl">Read</span>
+      <div class="bar"><i [style.width.%]="pct(s.read, s.total)"></i></div>
+    </button>
+    <button type="button" class="card failed" [class.active]="isCardActive('failed')" [attr.aria-pressed]="isCardActive('failed')" [matTooltip]="isCardActive('failed') ? 'Click again to show all messages' : 'Show only these messages'" (click)="showOnly('failed')">
+      <div class="top"><span class="ic"><mat-icon>error_outline</mat-icon></span><span class="badge" [matTooltip]="pct(s.failed, s.total) + '% of all messages'">{{ pct(s.failed, s.total) }}%</span></div>
+      <b>{{ s.failed | number }}</b><span class="lbl">Not delivered / failed</span>
+      <div class="bar"><i [style.width.%]="pct(s.failed, s.total)"></i></div>
+    </button>
   </div>
 
   <mat-card class="table-card">

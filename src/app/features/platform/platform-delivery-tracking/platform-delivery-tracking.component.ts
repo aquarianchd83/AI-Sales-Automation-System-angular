@@ -181,6 +181,11 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
     return this.status === status;
   }
 
+  /** Share of all messages, as a whole percent for the summary box badges (0 when there are no messages). */
+  pct(count: number, total: number): number {
+    return total > 0 ? Math.round((count / total) * 100) : 0;
+  }
+
   toggle(row: DeliveryTrackingRow): void {
     this.expanded = this.expanded?.id === row.id ? null : row;
   }
