@@ -1,3 +1,4 @@
+import { Sort } from '@angular/material/sort';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, ValidationErrors, Validators } from '@angular/forms';
 import { PageEvent } from '@angular/material/paginator';
@@ -66,6 +67,7 @@ export class WalletRechargeComponent implements OnInit, OnDestroy {
 
   history: PagedResult<RechargeTransaction> = emptyPage(10);
   historyLoading = false;
+  private sort: { sortBy?: string; sortDir?: 'asc' | 'desc' } = {};
   private page = 1;
   private pageSize = 10;
 
@@ -313,12 +315,18 @@ export class WalletRechargeComponent implements OnInit, OnDestroy {
   loadHistory(): void {
     this.historyLoading = true;
     this.recharge
-      .getHistory({ page: this.page, pageSize: this.pageSize })
+      .getHistory({ page: this.page, pageSize: this.pageSize, ...this.sort })
       .pipe(
         finalize(() => (this.historyLoading = false)),
         takeUntil(this.destroy$)
       )
       .subscribe({ next: (page) => (this.history = page), error: () => undefined });
+  }
+
+  onSort(sort: Sort): void {
+    this.sort = sort.direction ? { sortBy: sort.active, sortDir: sort.direction } : {};
+    this.page = 1;
+    this.loadHistory();
   }
 
   onPage(event: PageEvent): void {

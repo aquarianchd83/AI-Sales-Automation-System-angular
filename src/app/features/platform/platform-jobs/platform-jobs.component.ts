@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { Sort } from '@angular/material/sort';
 import { ActivatedRoute } from '@angular/router';
 import { Observable, Subject, of } from 'rxjs';
 import {
@@ -20,6 +21,7 @@ import {
   PAGE_SIZE_OPTIONS,
   PagedResult,
   emptyPage,
+  withSort,
 } from '../../../core/models/paged-result.model';
 import {
   PlatformGlobalJob,
@@ -132,6 +134,12 @@ export class PlatformJobsComponent implements OnInit, OnDestroy {
 
   clearTenantFilter(): void {
     this.applyFilters({ tenantId: undefined });
+  }
+
+  onSort(sort: Sort): void {
+    this.query = withSort(this.query, sort);
+    this.paginator?.firstPage();
+    this.reload$.next();
   }
 
   onPage(event: PageEvent): void {

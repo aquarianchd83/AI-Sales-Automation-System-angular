@@ -280,6 +280,8 @@ export interface TestChatCall {
 export interface QuotaLedgerQuery {
   page?: number;
   pageSize?: number;
+  sortBy?: string;
+  sortDir?: 'asc' | 'desc';
   quotaType?: QuotaType;
   feature?: PlatformFeature;
   /** Only movements of this kind (e.g. Purchase, Consumption). */

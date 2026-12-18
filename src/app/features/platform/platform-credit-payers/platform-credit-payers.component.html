@@ -125,21 +125,21 @@
         <mat-progress-bar mode="indeterminate" *ngIf="usageLoading"></mat-progress-bar>
 
         <div class="table-scroll">
-          <table mat-table [dataSource]="usage.items">
+          <table mat-table matSort (matSortChange)="onUsageSort($event)" [dataSource]="usage.items">
             <ng-container matColumnDef="occurredAt">
-              <th mat-header-cell *matHeaderCellDef>When</th>
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="occurredAt">When</th>
               <td mat-cell *matCellDef="let u">{{ u.occurredAtUtc | zonedDate: 'medium' }}</td>
             </ng-container>
 
             <ng-container matColumnDef="tenant">
-              <th mat-header-cell *matHeaderCellDef>Tenant</th>
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="tenant">Tenant</th>
               <td mat-cell *matCellDef="let u">
                 <a [routerLink]="['/platform/tenants', u.tenantId]">{{ u.tenantName || u.tenantId }}</a>
               </td>
             </ng-container>
 
             <ng-container matColumnDef="scenario">
-              <th mat-header-cell *matHeaderCellDef>Scenario</th>
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="scenario">Scenario</th>
               <td mat-cell *matCellDef="let u">
                 <div>{{ u.scenarioTitle }}</div>
                 <div class="muted small" *ngIf="u.description">{{ u.description }}</div>
@@ -147,12 +147,12 @@
             </ng-container>
 
             <ng-container matColumnDef="units">
-              <th mat-header-cell *matHeaderCellDef>Credits</th>
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="units">Credits</th>
               <td mat-cell *matCellDef="let u">{{ u.units | number: '1.0-4' }} <span class="muted small">{{ quotaLabel(u.quotaType) }}</span></td>
             </ng-container>
 
             <ng-container matColumnDef="paidBy">
-              <th mat-header-cell *matHeaderCellDef>Paid by</th>
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="paidBy">Paid by</th>
               <td mat-cell *matCellDef="let u">
                 <span class="tag" [class.tag-platform]="u.chargedTo === CreditPayer.Platform">{{ payerLabel(u.chargedTo) }}</span>
                 <div
@@ -166,7 +166,7 @@
             </ng-container>
 
             <ng-container matColumnDef="status">
-              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="status">Status</th>
               <td mat-cell *matCellDef="let u">
                 {{ statusLabel(u.status) }}
                 <div class="muted small" *ngIf="u.settledAtUtc">{{ u.settledAtUtc | zonedDate: 'medium' }}</div>
@@ -217,14 +217,14 @@
         <mat-progress-bar mode="indeterminate" *ngIf="ledgerLoading"></mat-progress-bar>
 
         <div class="table-scroll">
-          <table mat-table [dataSource]="ledger.items">
+          <table mat-table matSort (matSortChange)="onLedgerSort($event)" [dataSource]="ledger.items">
             <ng-container matColumnDef="occurredAt">
-              <th mat-header-cell *matHeaderCellDef>When</th>
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="occurredAt">When</th>
               <td mat-cell *matCellDef="let e">{{ e.occurredAtUtc | zonedDate: 'medium' }}</td>
             </ng-container>
 
             <ng-container matColumnDef="type">
-              <th mat-header-cell *matHeaderCellDef>Entry</th>
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="type">Entry</th>
               <td mat-cell *matCellDef="let e">
                 {{ entryLabel(e.entryType) }}
                 <div class="muted small">{{ quotaLabel(e.quotaType) }}</div>
@@ -232,19 +232,19 @@
             </ng-container>
 
             <ng-container matColumnDef="units">
-              <th mat-header-cell *matHeaderCellDef>Credits</th>
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="units">Credits</th>
               <td mat-cell *matCellDef="let e" [class.negative]="e.unitsDelta < 0">
                 {{ e.unitsDelta > 0 ? '+' : '' }}{{ e.unitsDelta | number: '1.0-4' }}
               </td>
             </ng-container>
 
             <ng-container matColumnDef="balance">
-              <th mat-header-cell *matHeaderCellDef>Balance after</th>
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="balance">Balance after</th>
               <td mat-cell *matCellDef="let e">{{ e.balanceAfter | number: '1.0-4' }}</td>
             </ng-container>
 
             <ng-container matColumnDef="tenant">
-              <th mat-header-cell *matHeaderCellDef>For tenant</th>
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="tenant">For tenant</th>
               <td mat-cell *matCellDef="let e">
                 <a *ngIf="e.tenantId" [routerLink]="['/platform/tenants', e.tenantId]">{{ e.tenantName || e.tenantId }}</a>
                 <span class="muted" *ngIf="!e.tenantId">—</span>
@@ -252,7 +252,7 @@
             </ng-container>
 
             <ng-container matColumnDef="note">
-              <th mat-header-cell *matHeaderCellDef>Note</th>
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="note">Note</th>
               <td mat-cell *matCellDef="let e">{{ e.note || '—' }}</td>
             </ng-container>
 

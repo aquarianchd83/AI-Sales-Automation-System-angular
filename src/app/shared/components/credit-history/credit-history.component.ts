@@ -1,3 +1,4 @@
+import { Sort } from '@angular/material/sort';
 import { Component, Input, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { PageEvent } from '@angular/material/paginator';
@@ -50,6 +51,7 @@ export class CreditHistoryComponent implements OnInit {
   readonly featureLabels = PLATFORM_FEATURE_LABELS;
   readonly ledgerColumns = ['processingDate', 'credits', 'unit', 'activity', 'balance'];
   readonly pageSize = 10;
+  private sort: { sortBy?: string; sortDir?: 'asc' | 'desc' } = {};
   readonly chartWidth = 640;
   readonly chartHeight = 150;
 
@@ -208,6 +210,12 @@ export class CreditHistoryComponent implements OnInit {
     this.loadSummary();
   }
 
+  onSort(sort: Sort): void {
+    this.sort = sort.direction ? { sortBy: sort.active, sortDir: sort.direction } : {};
+    this.page = 1;
+    this.loadLedger();
+  }
+
   onPage(event: PageEvent): void {
     this.page = event.pageIndex + 1;
     this.loadLedger();
@@ -256,7 +264,7 @@ export class CreditHistoryComponent implements OnInit {
     }
 
     this.testChat = [];
-    this.fetchLedger({ page: this.page, pageSize: this.pageSize, ...this.kind(), ...this.appliedFilter() })
+    this.fetchLedger({ page: this.page, pageSize: this.pageSize, ...this.sort, ...this.kind(), ...this.appliedFilter() })
       .pipe(finalize(() => (this.loadingLedger = false)))
       .subscribe({
         next: (result) => {

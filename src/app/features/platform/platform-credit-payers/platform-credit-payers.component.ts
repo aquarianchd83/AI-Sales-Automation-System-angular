@@ -1,3 +1,4 @@
+import { Sort } from '@angular/material/sort';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -20,7 +21,7 @@ import {
   PlatformCreditWallet,
   canRedeem,
 } from '../../../core/models/credit-payer.model';
-import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedResult, emptyPage } from '../../../core/models/paged-result.model';
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, PagedResult, emptyPage, withSort } from '../../../core/models/paged-result.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import { PlatformCreditPayerService } from '../../../core/services/platform-credit-payer.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
@@ -67,11 +68,11 @@ export class PlatformCreditPayersComponent implements OnInit, OnDestroy {
   chargedToFilter: CreditPayer | null = null;
   statusFilter: CreditUsageStatus | null = null;
   fallbackOnly = false;
-  private usageQuery = { page: 1, pageSize: DEFAULT_PAGE_SIZE };
+  private usageQuery: { page: number; pageSize: number; sortBy?: string; sortDir?: 'asc' | 'desc' } = { page: 1, pageSize: DEFAULT_PAGE_SIZE };
 
   ledger: PagedResult<PlatformCreditEntry> = emptyPage<PlatformCreditEntry>();
   ledgerLoading = true;
-  private ledgerQuery = { page: 1, pageSize: DEFAULT_PAGE_SIZE };
+  private ledgerQuery: { page: number; pageSize: number; sortBy?: string; sortDir?: 'asc' | 'desc' } = { page: 1, pageSize: DEFAULT_PAGE_SIZE };
 
   private readonly destroy$ = new Subject<void>();
 
@@ -195,8 +196,18 @@ export class PlatformCreditPayersComponent implements OnInit, OnDestroy {
       });
   }
 
+  onLedgerSort(sort: Sort): void {
+    this.ledgerQuery = withSort(this.ledgerQuery, sort);
+    this.loadLedger();
+  }
+
+  onUsageSort(sort: Sort): void {
+    this.usageQuery = withSort(this.usageQuery, sort);
+    this.loadUsage();
+  }
+
   onLedgerPage(event: PageEvent): void {
-    this.ledgerQuery = { page: event.pageIndex + 1, pageSize: event.pageSize };
+    this.ledgerQuery = { ...this.ledgerQuery, page: event.pageIndex + 1, pageSize: event.pageSize };
     this.loadLedger();
   }
 
@@ -226,7 +237,7 @@ export class PlatformCreditPayersComponent implements OnInit, OnDestroy {
   }
 
   onUsagePage(event: PageEvent): void {
-    this.usageQuery = { page: event.pageIndex + 1, pageSize: event.pageSize };
+    this.usageQuery = { ...this.usageQuery, page: event.pageIndex + 1, pageSize: event.pageSize };
     this.loadUsage();
   }
 

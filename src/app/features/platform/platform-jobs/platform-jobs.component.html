@@ -71,9 +71,9 @@
     <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
 
     <div class="table-scroll">
-      <table mat-table [dataSource]="page.items">
+      <table mat-table matSort (matSortChange)="onSort($event)" [dataSource]="page.items">
         <ng-container matColumnDef="tenant">
-          <th mat-header-cell *matHeaderCellDef>Tenant</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="tenant">Tenant</th>
           <td mat-cell *matCellDef="let row">
             <a [routerLink]="['/platform/tenants', row.tenantId]">{{ row.tenantName }}</a>
             <div class="muted sub">{{ statusLabel(row.tenantStatus) }}</div>
@@ -81,14 +81,14 @@
         </ng-container>
 
         <ng-container matColumnDef="job">
-          <th mat-header-cell *matHeaderCellDef>Job</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="job">Job</th>
           <td mat-cell *matCellDef="let row">
             <span [matTooltip]="row.description">{{ row.displayName }}</span>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="schedule">
-          <th mat-header-cell *matHeaderCellDef>Schedule</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="schedule">Schedule</th>
           <td mat-cell *matCellDef="let row">
             <code class="cron">{{ row.cronExpression }}</code>
             <div class="muted sub" *ngIf="row.cronExpression !== row.defaultCron">
@@ -98,7 +98,7 @@
         </ng-container>
 
         <ng-container matColumnDef="state">
-          <th mat-header-cell *matHeaderCellDef>State</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="state">State</th>
           <td mat-cell *matCellDef="let row">
             <ng-container *ngIf="row.isEnabled; else paused">
               <span class="state state-on" *ngIf="row.isRegistered">Running</span>
@@ -124,7 +124,7 @@
         </ng-container>
 
         <ng-container matColumnDef="lastRun">
-          <th mat-header-cell *matHeaderCellDef>Last run</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="lastRun">Last run</th>
           <td mat-cell *matCellDef="let row">
             <ng-container *ngIf="row.lastRunAtUtc; else neverRun">
               <span

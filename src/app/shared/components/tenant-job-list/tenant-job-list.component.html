@@ -26,16 +26,16 @@
     <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
 
     <div class="table-scroll" *ngIf="!loading">
-      <table mat-table [dataSource]="jobs">
+      <table mat-table matSort (matSortChange)="jobSort = $event" [dataSource]="jobs | gridSort: jobSort : jobSortKeys">
         <ng-container matColumnDef="job">
-          <th mat-header-cell *matHeaderCellDef>Job</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="job">Job</th>
           <td mat-cell *matCellDef="let row">
             <span [matTooltip]="row.description">{{ row.displayName }}</span>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="schedule">
-          <th mat-header-cell *matHeaderCellDef>Schedule</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="schedule">Schedule</th>
           <td mat-cell *matCellDef="let row">
             <code class="cron">{{ row.cronExpression }}</code>
             <div class="muted sub" *ngIf="row.cronExpression !== row.defaultCron">
@@ -45,7 +45,7 @@
         </ng-container>
 
         <ng-container matColumnDef="state">
-          <th mat-header-cell *matHeaderCellDef>State</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="state">State</th>
           <td mat-cell *matCellDef="let row">
             <ng-container *ngIf="row.isEnabled; else paused">
               <span class="state state-on" *ngIf="row.isRegistered">{{ isRunning(row) ? 'Running now' : 'Scheduled' }}</span>
@@ -71,7 +71,7 @@
         </ng-container>
 
         <ng-container matColumnDef="lastRun">
-          <th mat-header-cell *matHeaderCellDef>Last run</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="lastRun">Last run</th>
           <td mat-cell *matCellDef="let row">
             <ng-container *ngIf="row.lastRunAtUtc; else neverRun">
               <span
@@ -94,7 +94,7 @@
         </ng-container>
 
         <ng-container matColumnDef="nextRun">
-          <th mat-header-cell *matHeaderCellDef>Next run</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="nextRun">Next run</th>
           <td mat-cell *matCellDef="let row">
             {{ row.nextExecutionUtc ? (row.nextExecutionUtc | zonedDate: 'medium') : '—' }}
           </td>
