@@ -30,6 +30,11 @@ export class PlatformDeliveryTrackingService {
     return this.http.get<DeliveryHistory>(`${this.baseUrl}/${messageId}/history`, { params: toParams({ source: platform ? 'platform' : undefined } as DeliveryTrackingQuery) });
   }
 
+  /** Permanently removes one message record. `platform` is true for the platform-notices and test-message views. */
+  delete(messageId: string, platform: boolean): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${messageId}`, { params: toParams({ source: platform ? 'platform' : undefined } as DeliveryTrackingQuery) });
+  }
+
   campaigns(tenantId?: string): Observable<DeliveryTrackingCampaignOption[]> {
     return this.http.get<DeliveryTrackingCampaignOption[]>(`${this.baseUrl}/campaigns`, { params: toParams({ tenantId }) });
   }
