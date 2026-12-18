@@ -79,13 +79,13 @@
 <ng-container *ngIf="showEntries">
   <p class="muted" *ngIf="loadingLedger">Loading…</p>
   <div class="table-scroll" *ngIf="ledger.length">
-    <table mat-table [dataSource]="ledger" class="ledger-table">
+    <table mat-table matSort (matSortChange)="onSort($event)" [dataSource]="ledger" class="ledger-table">
       <ng-container matColumnDef="processingDate">
-        <th mat-header-cell *matHeaderCellDef>Processing date</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="when">Processing date</th>
         <td mat-cell *matCellDef="let entry">{{ entry.occurredAtUtc | zonedDate: 'medium' : timezone }}</td>
       </ng-container>
       <ng-container matColumnDef="credits">
-        <th mat-header-cell *matHeaderCellDef>Credits</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="units">Credits</th>
         <td mat-cell *matCellDef="let entry">
           <span class="status-chip" [class.status-chip--opted-in]="tone(entry) === 'in'" [class.status-chip--inactive]="tone(entry) === 'out'">
             {{ action(entry) }}
@@ -99,11 +99,11 @@
         </td>
       </ng-container>
       <ng-container matColumnDef="activity">
-        <th mat-header-cell *matHeaderCellDef>Activity</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="what">Activity</th>
         <td mat-cell *matCellDef="let entry">{{ activity(entry) }}</td>
       </ng-container>
       <ng-container matColumnDef="balance">
-        <th mat-header-cell *matHeaderCellDef>Balance after</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="balance">Balance after</th>
         <td mat-cell *matCellDef="let entry">{{ formatUnits(entry.balanceAfter) }}</td>
       </ng-container>
       <tr mat-header-row *matHeaderRowDef="ledgerColumns"></tr>

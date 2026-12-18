@@ -1,11 +1,13 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { Sort } from '@angular/material/sort';
 import { Observable, Subject, of } from 'rxjs';
 import { catchError, filter, finalize, takeUntil } from 'rxjs/operators';
 
 import { TENANT_JOB_RUN_OUTCOME_LABELS, TenantJob, TenantJobRunOutcome } from '../../../core/models/tenant-job.model';
 import { NotificationHubService } from '../../../core/services/notification-hub.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { GridSortKeys } from '../../pipes/grid-sort.pipe';
 import { TenantJobService } from '../../../core/services/tenant-job.service';
 import {
   TenantJobScheduleDialogComponent,
@@ -18,6 +20,9 @@ import {
 /** How long a triggered run is treated as in progress if no finished event ever arrives. */
 const RUN_NOW_FALLBACK_MS = 2 * 60 * 1000;
 
+const utcTime = (value: string | null | undefined): number | null =>
+  value ? new Date(value + (/[zZ]|[+-]\d\d:?\d\d$/.test(value) ? '' : 'Z')).getTime() : null;
+
 @Component({
   selector: 'app-tenant-job-list',
   templateUrl: './tenant-job-list.component.html',
@@ -28,6 +33,17 @@ export class TenantJobListComponent implements OnInit, OnDestroy {
   @Input() jobTypes: readonly string[] | null = null;
   /** Drop the page chrome (header, back link, page padding) so the table can sit inside another page. */
   @Input() embedded = false;
+
+  jobSort: Sort | null = null;
+
+  /** What each sortable column of the jobs table orders by. */
+  readonly jobSortKeys: GridSortKeys<TenantJob> = {
+    job: (j) => j.displayName,
+    schedule: (j) => j.cronExpression,
+    state: (j) => (!j.isEnabled ? 0 : j.isRegistered ? 2 : 1),
+    lastRun: (j) => utcTime(j.lastRunAtUtc),
+    nextRun: (j) => utcTime(j.nextExecutionUtc),
+  };
 
   readonly displayedColumns = ['job', 'schedule', 'state', 'lastRun', 'nextRun', 'actions'];
   readonly outcomeLabels = TENANT_JOB_RUN_OUTCOME_LABELS;

@@ -887,6 +887,8 @@ export interface PlatformJobQuery {
   page?: number;
   pageSize?: number;
   search?: string;
+  sortBy?: string;
+  sortDir?: 'asc' | 'desc';
   tenantId?: string;
   jobType?: string;
   isEnabled?: boolean;

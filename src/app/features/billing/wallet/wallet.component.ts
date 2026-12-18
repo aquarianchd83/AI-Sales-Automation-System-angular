@@ -1,3 +1,5 @@
+import { Sort } from '@angular/material/sort';
+import { GridSortKeys } from '../../../shared/pipes/grid-sort.pipe';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl, NonNullableFormBuilder, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -70,6 +72,14 @@ export class WalletComponent implements OnInit, OnDestroy {
   readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
   readonly formatUnits = formatUnits;
   readonly creditsLabel = creditsLabel;
+  featureSort: Sort | null = null;
+
+  /** What each sortable column of the per-feature table orders by. */
+  readonly featureSortKeys: GridSortKeys<FeatureWallet> = {
+    feature: (f) => f.label,
+    spent: (f) => f.spentThisMonth,
+  };
+
   readonly featureColumns = ['feature', 'cost', 'spent', 'cap', 'history'];
   readonly ledgerColumns = ['when', 'feature', 'what', 'units', 'balance', 'note'];
   readonly aiColumns = ['when', 'source', 'status', 'credits', 'balance', 'details'];
@@ -102,6 +112,8 @@ export class WalletComponent implements OnInit, OnDestroy {
   savingCapFor: PlatformFeature | null = null;
   buyingPackId: string | null = null;
 
+  private ledgerSort: { sortBy?: string; sortDir?: 'asc' | 'desc' } = {};
+  private aiSort: { sortBy?: string; sortDir?: 'asc' | 'desc' } = {};
   private ledgerPage = 1;
   private ledgerPageSize = DEFAULT_PAGE_SIZE;
   private aiPage = 1;
@@ -361,6 +373,18 @@ export class WalletComponent implements OnInit, OnDestroy {
     this.loadLedger();
   }
 
+  onLedgerSort(sort: Sort): void {
+    this.ledgerSort = sort.direction ? { sortBy: sort.active, sortDir: sort.direction } : {};
+    this.ledgerPage = 1;
+    this.loadLedger();
+  }
+
+  onAiSort(sort: Sort): void {
+    this.aiSort = sort.direction ? { sortBy: sort.active, sortDir: sort.direction } : {};
+    this.aiPage = 1;
+    this.loadAiUsage();
+  }
+
   onAiPage(event: PageEvent): void {
     this.aiPage = event.pageIndex + 1;
     this.aiPageSize = event.pageSize;
@@ -370,7 +394,7 @@ export class WalletComponent implements OnInit, OnDestroy {
   private loadAiUsage(): void {
     this.loadingAiUsage = true;
     this.billing
-      .getAiUsage({ page: this.aiPage, pageSize: this.aiPageSize })
+      .getAiUsage({ page: this.aiPage, pageSize: this.aiPageSize, ...this.aiSort })
       .pipe(finalize(() => (this.loadingAiUsage = false)))
       .subscribe({ next: (page) => (this.aiUsage = page) });
   }
@@ -394,7 +418,7 @@ export class WalletComponent implements OnInit, OnDestroy {
   private loadLedger(): void {
     this.loadingLedger = true;
     this.billing
-      .getLedger({ page: this.ledgerPage, pageSize: this.ledgerPageSize, feature: this.ledgerFilter ?? undefined })
+      .getLedger({ page: this.ledgerPage, pageSize: this.ledgerPageSize, feature: this.ledgerFilter ?? undefined, ...this.ledgerSort })
       .pipe(finalize(() => (this.loadingLedger = false)))
       .subscribe({ next: (page) => (this.ledger = page) });
   }

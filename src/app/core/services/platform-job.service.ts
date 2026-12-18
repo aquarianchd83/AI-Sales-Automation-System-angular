@@ -91,6 +91,9 @@ function toJobParams(query: PlatformJobQuery): HttpParams {
   if (query.search) {
     params = params.set('Search', query.search);
   }
+  if (query.sortBy && query.sortDir) {
+    params = params.set('SortBy', query.sortBy).set('SortDir', query.sortDir);
+  }
   if (query.tenantId) {
     params = params.set('TenantId', query.tenantId);
   }

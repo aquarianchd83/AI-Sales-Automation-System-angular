@@ -131,6 +131,8 @@ export interface CreditUsage {
 export interface CreditUsageQuery {
   page?: number;
   pageSize?: number;
+  sortBy?: string;
+  sortDir?: 'asc' | 'desc';
   search?: string;
   scenario?: CreditScenario | null;
   chargedTo?: CreditPayer | null;

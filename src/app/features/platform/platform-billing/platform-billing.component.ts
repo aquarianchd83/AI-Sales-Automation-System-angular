@@ -1,5 +1,6 @@
 import { Component, OnInit, TemplateRef } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { Sort } from '@angular/material/sort';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs/operators';
 
@@ -7,6 +8,7 @@ import { formatUnits } from '../../../core/models/billing.model';
 import { PlatformCreditPack, PlatformPlan } from '../../../core/models/platform.model';
 import { PLATFORM_FEATURE_LABELS } from '../../../core/models/wallet.model';
 import { NotificationService } from '../../../core/services/notification.service';
+import { GridSortKeys } from '../../../shared/pipes/grid-sort.pipe';
 import { PlatformBillingService } from '../../../core/services/platform-billing.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { PlatformCreditPackFormDialogComponent } from '../platform-credit-pack-form-dialog/platform-credit-pack-form-dialog.component';
@@ -26,6 +28,16 @@ export class PlatformBillingComponent implements OnInit {
   reactivatingId: string | null = null;
 
   packs: PlatformCreditPack[] = [];
+
+  packSort: Sort | null = null;
+
+  /** What each sortable column of the credit packs tables orders by. */
+  readonly packSortKeys: GridSortKeys<PlatformCreditPack> = {
+    name: (p) => p.name,
+    units: (p) => p.units,
+    price: (p) => p.priceLocal,
+    status: (p) => (p.isActive ? 1 : 0),
+  };
   loadingPacks = true;
 
   constructor(
