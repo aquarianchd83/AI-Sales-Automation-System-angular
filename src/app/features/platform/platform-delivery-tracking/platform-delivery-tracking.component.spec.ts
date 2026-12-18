@@ -67,6 +67,13 @@ describe('PlatformDeliveryTrackingComponent', () => {
     expect(c.status).toBe('');
   });
 
+  it('works out the badge percentage as a whole share of all messages, 0 when there are none', () => {
+    const c = new PlatformDeliveryTrackingComponent(null as never, null as never, null as never, null as never);
+    expect(c.pct(690, 1240)).toBe(56);
+    expect(c.pct(18, 1240)).toBe(1);
+    expect(c.pct(5, 0)).toBe(0);
+  });
+
   it('deletes a record only after the user confirms, then reloads', () => {
     const tracking = jasmine.createSpyObj('PlatformDeliveryTrackingService', ['delete']);
     tracking.delete.and.returnValue(of(void 0));
