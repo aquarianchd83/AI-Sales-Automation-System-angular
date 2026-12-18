@@ -14,6 +14,8 @@ import {
   DeliveryTrackingSummary,
 } from '../../../core/models/platform-delivery-tracking.model';
 import { PlatformTenantListItem } from '../../../core/models/platform.model';
+import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { NotificationService } from '../../../core/services/notification.service';
 import { PlatformDeliveryTrackingService } from '../../../core/services/platform-delivery-tracking.service';
 import { PlatformTenantService } from '../../../core/services/platform-tenant.service';
 import { PlatformDeliveryHistoryDialogComponent } from '../platform-delivery-history-dialog/platform-delivery-history-dialog.component';
@@ -77,6 +79,7 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
     private readonly tracking: PlatformDeliveryTrackingService,
     private readonly tenantService: PlatformTenantService,
     private readonly dialog: MatDialog,
+    private readonly notify: NotificationService,
   ) {}
 
   ngOnInit(): void {
@@ -186,6 +189,32 @@ export class PlatformDeliveryTrackingComponent implements OnInit, OnDestroy {
   openHistory(row: DeliveryTrackingRow, event?: Event): void {
     event?.stopPropagation(); // do not also expand the row
     this.dialog.open(PlatformDeliveryHistoryDialogComponent, { width: '560px', data: { row, platform: this.isPlatform } });
+  }
+
+  /** Asks first, then removes one message record from Delivery Tracking and refreshes the list and summary boxes. */
+  deleteRecord(row: DeliveryTrackingRow, event?: Event): void {
+    event?.stopPropagation(); // do not also expand the row
+    const data: ConfirmDialogData = {
+      title: 'Delete this record?',
+      message: `The message to ${row.customerName} (${row.maskedPhone}) and its delivery history will be removed from Delivery Tracking. This cannot be undone.`,
+      confirmLabel: 'Delete',
+      destructive: true,
+    };
+    this.dialog
+      .open(ConfirmDialogComponent, { data, width: '440px' })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+        this.tracking.delete(row.id, this.isPlatform).subscribe(() => {
+          this.notify.success('Record deleted.');
+          if (this.expanded?.id === row.id) {
+            this.expanded = null;
+          }
+          this.reload$.next();
+        });
+      });
   }
 
   hasHistory(row: DeliveryTrackingRow): boolean {
