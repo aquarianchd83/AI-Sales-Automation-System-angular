@@ -22,6 +22,11 @@ describe('describeTemplateSyncAll', () => {
     );
   });
 
+  it('says how many templates were imported from WhatsApp', () => {
+    const out = describeTemplateSyncAll(result({ importedCount: 8 }));
+    expect(out.message).toBe('All templates are synced with WhatsApp. 8 templates imported from your WhatsApp account.');
+  });
+
   it('lists each template WhatsApp did not accept and what to do', () => {
     const out = describeTemplateSyncAll(
       result({ pushFailures: [{ templateId: 'x', whatsAppTemplateName: 'promo_1', errorMessage: 'Invalid name' }] })
