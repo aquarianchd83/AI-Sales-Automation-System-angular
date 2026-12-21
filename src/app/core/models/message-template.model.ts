@@ -278,6 +278,8 @@ export interface TemplateSyncResult {
   notConnectedReason?: string | null;
   /** Set when WhatsApp would not give its template list; nothing was changed. */
   readError?: string | null;
+  /** Templates WhatsApp already had that were not in this app; they were brought in. */
+  importedCount?: number;
 }
 
 /** A "Sync all" result in plain words for a non-technical user. */
@@ -303,6 +305,9 @@ export function describeTemplateSyncAll(result: TemplateSyncResult): { kind: 'su
       `${plural(result.missingOnMetaCount)} ${result.missingOnMetaCount === 1 ? 'was' : 'were'} not found in your connected WhatsApp account, so ` +
         `${result.missingOnMetaCount === 1 ? 'it was' : 'they were'} marked "Not on Meta" and sent again for review.`,
     );
+  }
+  if (result.importedCount && result.importedCount > 0) {
+    done.push(`${plural(result.importedCount)} imported from your WhatsApp account.`);
   }
   if (result.createdCount > 0) {
     done.push(`${plural(result.createdCount)} sent to WhatsApp for review.`);
