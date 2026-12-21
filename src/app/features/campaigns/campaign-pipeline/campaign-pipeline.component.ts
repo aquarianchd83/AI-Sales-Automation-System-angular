@@ -4,6 +4,7 @@ import { catchError, finalize, map, switchMap, takeUntil } from 'rxjs/operators'
 
 import {
   CampaignAudienceMember,
+  CampaignCustomerStatus,
   CampaignStep,
   campaignCustomerStatusDescription,
   isAwaitingNextStep,
@@ -46,6 +47,9 @@ export class CampaignPipelineComponent implements OnInit, OnChanges, OnDestroy {
   /** A card's "send next step now" button was clicked. */
   @Output() forceNext = new EventEmitter<CampaignAudienceMember>();
 
+  /** A card's "resend last message" button was clicked. */
+  @Output() resend = new EventEmitter<CampaignAudienceMember>();
+
   stages: PipelineStage[] = [];
   loading = true;
   failed = false;
@@ -64,6 +68,11 @@ export class CampaignPipelineComponent implements OnInit, OnChanges, OnDestroy {
 
   canForceMember(member: CampaignAudienceMember): boolean {
     return this.canForceNext && isAwaitingNextStep(member.status);
+  }
+
+  /** Only customers who already got a message can get it again, and not those who opted out. */
+  canResendMember(member: CampaignAudienceMember): boolean {
+    return this.canForceNext && !!member.lastMessageSentAt && member.status !== CampaignCustomerStatus.OptedOut;
   }
 
   ngOnInit(): void {

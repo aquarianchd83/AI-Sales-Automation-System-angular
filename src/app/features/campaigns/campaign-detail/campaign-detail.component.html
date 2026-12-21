@@ -165,6 +165,7 @@
       [forcingIds]="forcingIds"
       (memberSelected)="showCustomerHistory($event)"
       (forceNext)="forceNextStepFor($event)"
+      (resend)="resendLastMessageTo($event)"
     ></app-campaign-pipeline>
 
     <mat-card class="audience-card" *ngIf="view === 'classic'">

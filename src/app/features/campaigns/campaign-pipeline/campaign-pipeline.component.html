@@ -82,6 +82,18 @@
             <button
               mat-icon-button
               type="button"
+              class="lead-resend"
+              *ngIf="canResendMember(m)"
+              [disabled]="forcingIds.has(m.customerId)"
+              matTooltip="Resend the last message"
+              aria-label="Resend the last message"
+              (click)="resend.emit(m)"
+            >
+              <mat-icon>replay</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
               class="lead-force"
               *ngIf="canForceMember(m)"
               [disabled]="forcingIds.has(m.customerId)"

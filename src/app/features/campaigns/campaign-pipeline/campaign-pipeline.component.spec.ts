@@ -121,6 +121,21 @@ describe('CampaignPipelineComponent', () => {
     expect(forced.map((m) => m.customerId)).toEqual(['c1']);
   });
 
+  it('offers resend only to customers who already got a message, when the campaign allows it', () => {
+    fixture.componentInstance.canForceNext = true;
+    fixture.detectChanges();
+    const sent = { ...member(1, CampaignCustomerStatus.AwaitingResponse, 0), lastMessageSentAt: '2026-12-21T08:31:00Z' };
+    const optedOut = { ...member(3, CampaignCustomerStatus.OptedOut, 0), lastMessageSentAt: '2026-12-21T08:31:00Z' };
+    flushPage([sent, member(2, CampaignCustomerStatus.Pending), optedOut]);
+    const resent: CampaignAudienceMember[] = [];
+    fixture.componentInstance.resend.subscribe((m) => resent.push(m));
+
+    const buttons = fixture.nativeElement.querySelectorAll('.lead-resend') as NodeListOf<HTMLButtonElement>;
+    expect(buttons.length).toBe(1);
+    buttons[0].click();
+    expect(resent.map((m) => m.customerId)).toEqual(['c1']);
+  });
+
   it('hides send-next-step when the campaign does not allow it', () => {
     fixture.detectChanges();
     flushPage([member(1, CampaignCustomerStatus.Pending)]);
