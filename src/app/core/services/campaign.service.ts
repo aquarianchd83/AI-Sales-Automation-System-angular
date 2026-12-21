@@ -219,6 +219,11 @@ export class CampaignService {
     });
   }
 
+  /** Sends the message this customer last received once more, without moving them in the pipeline. The campaign must be Running (409 otherwise). */
+  resendLastMessage(campaignId: string, customerId: string): Observable<ResendFailedResult> {
+    return this.http.post<ResendFailedResult>(`${this.baseUrl}/${campaignId}/customers/${customerId}/resend-last-message`, null);
+  }
+
   /** Resends every Failed message of one step. The campaign must be Running (409 otherwise). */
   resendFailedForStep(campaignId: string, stepNumber: number): Observable<ResendFailedResult> {
     return this.http.post<ResendFailedResult>(`${this.baseUrl}/${campaignId}/steps/${stepNumber}/resend-failed`, null);

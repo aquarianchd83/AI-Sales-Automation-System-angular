@@ -130,4 +130,10 @@ describe('CampaignService', () => {
     everyone.flush({ considered: 0, sent: 0, failed: 0, skipped: 0 });
   });
 
+  it('resends the last message to one customer', () => {
+    service.resendLastMessage('camp-1', 'c1').subscribe();
+    const req = http.expectOne(`${baseUrl}/camp-1/customers/c1/resend-last-message`);
+    expect(req.request.method).toBe('POST');
+    req.flush({ considered: 1, sent: 1, failed: 0, skipped: 0 });
+  });
 });

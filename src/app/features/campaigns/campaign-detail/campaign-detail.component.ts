@@ -518,6 +518,50 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
     this.runForce([member.customerId], member.customerId);
   }
 
+  /** Sends one customer the message they last received once more. Asks first: sending the same message twice can annoy a customer. */
+  resendLastMessageTo(member: CampaignAudienceMember): void {
+    if (!this.campaign) {
+      return;
+    }
+    const campaignId = this.campaign.id;
+    const name = this.audienceDisplayName(member);
+    const data: ConfirmDialogData = {
+      title: `Resend message to ${name}?`,
+      message:
+        `The same message they got last time will be sent again to ${member.phoneNumberE164} right now. ` +
+        'Their follow-up schedule does not change. Sending the same message twice can annoy a customer, ' +
+        'so use this only if they say they did not receive it. It uses your prepaid quota.',
+      confirmLabel: 'Resend message',
+    };
+    this.dialog
+      .open(ConfirmDialogComponent, { data, width: '470px' })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+        this.forcingIds.add(member.customerId);
+        this.campaigns
+          .resendLastMessage(campaignId, member.customerId)
+          .pipe(finalize(() => this.forcingIds.delete(member.customerId)))
+          .subscribe({
+            next: (result) => {
+              if (result.sent > 0) {
+                this.notify.success(`Message sent again to ${name}.`);
+              } else {
+                const why = result.reasons?.[0] ?? 'Please check the customer, the template and your message credits.';
+                this.notify.error(`The message was not sent to ${name}. ${why}`);
+              }
+              this.refreshProgress();
+              this.reloadAudience$.next();
+            },
+            error: () => {
+              // ErrorInterceptor toasts it.
+            },
+          });
+      });
+  }
+
   /** Sends everyone still Pending or awaiting a follow-up their next step now. Asks first: it spends quota
    * on every eligible customer at once. */
   forceNextStepForAll(): void {
