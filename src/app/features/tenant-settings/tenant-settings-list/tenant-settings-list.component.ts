@@ -117,8 +117,8 @@ export class TenantSettingsListComponent implements OnInit {
   readonly paymentFallback =
     'Meta will not send messages until a payment method is added to your WhatsApp Business Account. ' +
     'Open WhatsApp Manager at Meta, go to Payment settings, add a payment method, then try again.';
-  /** False when the platform admin has switched the test message panel off. */
-  testPanelEnabled = true;
+  /** True only when the platform admin has switched the test message panel on. */
+  testPanelEnabled = false;
   verifying = false;
   testing = false;
   verifyResult: DeliveryTestResult | null = null;
@@ -256,7 +256,7 @@ export class TenantSettingsListComponent implements OnInit {
   ngOnInit(): void {
     this.tenantSettings.getWhatsAppTestAvailability().subscribe({
       next: (a) => (this.testPanelEnabled = a.enabled),
-      error: () => (this.testPanelEnabled = true),
+      error: () => (this.testPanelEnabled = false),
     });
     this.bridge.getProvider().subscribe({
       next: (p) => (this.provider = p.effective),

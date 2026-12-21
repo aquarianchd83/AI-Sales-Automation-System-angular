@@ -19,11 +19,11 @@ export class PlatformFeaturesComponent implements OnInit {
   features: PlatformFeatureSwitch[] = [];
   loading = true;
   loadFailed = false;
-  /** The Meta Ads switch: on unless the platform admin has turned it off. */
+  /** The Meta Ads switch: off unless the platform admin has turned it on. */
   metaAds: MetaAdsSwitch = { enabled: true, updatedAtUtc: null };
   savingMetaAds = false;
-  /** The tenants' "Send a test message" panel switch: on unless the platform admin has turned it off. */
-  testPanel: TestMessagePanelSwitch = { enabled: true, updatedAtUtc: null };
+  /** The tenants' "Send a test message" panel switch: off unless the platform admin has turned it on. */
+  testPanel: TestMessagePanelSwitch = { enabled: false, updatedAtUtc: null };
   savingTestPanel = false;
   /** The feature whose switch is being saved: its toggle is disabled meanwhile. */
   saving: PlatformFeature | null = null;
