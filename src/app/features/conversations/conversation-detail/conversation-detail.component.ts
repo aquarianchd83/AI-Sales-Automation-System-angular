@@ -272,7 +272,11 @@ export class ConversationDetailComponent implements OnInit, OnDestroy {
             this.conversation = { ...this.conversation, suggestedReply: null };
           }
           if (message.status === MessageStatus.Failed) {
-            this.notify.error('WhatsApp did not accept the message — see its status in the transcript.');
+            this.notify.error(
+              message.failureReason
+                ? `The message was not sent. ${message.failureReason}`
+                : 'WhatsApp did not accept the message. Please try again in a little while.'
+            );
           }
         },
         error: () => {
