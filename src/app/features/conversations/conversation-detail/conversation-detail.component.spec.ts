@@ -89,6 +89,21 @@ describe('ConversationDetailComponent — the AI draft (Hybrid mode)', () => {
     expect(component.messages.length).toBe(1);
   });
 
+  it('shows why a message failed in the error banner', () => {
+    const failed = { ...sentMessage, status: MessageStatus.Failed, failureReason: 'The display name has not been approved by Meta yet.' };
+    const error = jasmine.createSpy('error');
+    const service = { sendMessage: () => of(failed) } as any;
+    const component = new ConversationDetailComponent(
+      {} as any, {} as any, service, {} as any, {} as any, {} as any, { error } as any, new FormBuilder()
+    );
+    component.conversation = conversation(null);
+    component.composeForm.patchValue({ text: 'Hello' });
+
+    component.send();
+
+    expect(error).toHaveBeenCalledWith('The message was not sent. The display name has not been approved by Meta yet.');
+  });
+
   it('does not send a message whose text fails validation', () => {
     const component = create(null);
     const send = spyOn(component['conversations'], 'sendMessage').and.callThrough();

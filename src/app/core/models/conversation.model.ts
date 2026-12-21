@@ -79,6 +79,8 @@ export interface ConversationMessage {
   deliveredAt: string | null;
   readAt: string | null;
   createdAt: string;
+  /** Plain-words reason, set only on a Failed outbound message. */
+  failureReason?: string | null;
 }
 
 export interface ChangeConversationModeRequest {

@@ -73,6 +73,7 @@
               {{ (m.sentAt || m.createdAt) | zonedDate: 'short' }}
               <span *ngIf="m.direction === MessageDirection.Outbound"> · {{ m.status }}</span>
             </div>
+            <div class="msg-failure" *ngIf="m.status === MessageStatus.Failed && m.failureReason">{{ m.failureReason }}</div>
           </div>
         </div>
       </div>
