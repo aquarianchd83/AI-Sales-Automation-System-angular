@@ -125,7 +125,6 @@
       <mat-form-field class="template-field" subscriptSizing="dynamic" *ngIf="approvedTemplates.length">
         <mat-label>Message to send</mat-label>
         <mat-select [formControl]="testTemplate" data-testid="test-template">
-          <mat-option value="sample">WhatsApp's sample message (hello_world)</mat-option>
           <mat-option *ngFor="let t of approvedTemplates" [value]="t.id">{{ t.name }}</mat-option>
         </mat-select>
         <mat-hint *ngIf="approvedTemplates.length">Only approved templates of your connected WhatsApp account are listed. Variables are filled with sample values.</mat-hint>

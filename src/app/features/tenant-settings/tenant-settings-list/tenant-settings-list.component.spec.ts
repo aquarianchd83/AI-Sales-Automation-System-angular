@@ -386,7 +386,7 @@ describe('TenantSettingsListComponent', () => {
 
       expect(templates.getPaged).toHaveBeenCalledTimes(2);
       expect(fixture.componentInstance.approvedTemplates).toEqual([]);
-      expect(fixture.componentInstance.testTemplate.value).toBe('sample');
+      expect(fixture.componentInstance.testTemplate.value).toBeNull();
     });
 
     it('asks to create a template and disables sending when none is approved', () => {

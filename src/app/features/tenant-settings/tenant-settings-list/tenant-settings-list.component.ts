@@ -60,7 +60,7 @@ export class TenantSettingsListComponent implements OnInit {
     this.config = config;
     if (!this.loadingWhatsApp && !this.embedded && this.connectedAccountId !== before) {
       this.approvedTemplates = [];
-      this.testTemplate.setValue('sample');
+      this.testTemplate.setValue(null);
       this.testResult = null;
       this.loadApprovedTemplates();
     }
@@ -109,8 +109,8 @@ export class TenantSettingsListComponent implements OnInit {
   // ---- Verify and test message --------------------------------------------------------------------------------------------
 
   readonly testTo = this.fb.control('', [Validators.required, Validators.pattern(/^\s*\+[0-9 ()-]{8,20}\s*$/)]);
-  /** 'sample' = WhatsApp's own sample message; otherwise the id of one of the tenant's approved templates. */
-  readonly testTemplate = this.fb.control<string>('sample');
+  /** The id of the approved template to send. WhatsApp's hello_world sample is never offered: many accounts do not have it. */
+  readonly testTemplate = this.fb.control<string | null>(null);
   approvedTemplates: MessageTemplate[] = [];
   /** What Meta shows for the payment method; null until asked (or when nothing is saved to ask about). */
   paymentStatus: WhatsAppPaymentStatus | null = null;
@@ -145,7 +145,7 @@ export class TenantSettingsListComponent implements OnInit {
     });
   }
 
-  /** Only templates WhatsApp has approved can be sent. A failed load leaves just the sample message to choose. */
+  /** Only templates WhatsApp has approved can be sent. The first one is picked by default. */
   private loadApprovedTemplates(): void {
     const accountId = this.connectedAccountId;
     this.templates.getPaged({ page: 1, pageSize: 100 }, TEMPLATE_ACCOUNT_CURRENT).subscribe({
@@ -157,6 +157,10 @@ export class TenantSettingsListComponent implements OnInit {
         this.approvedTemplates = page.items.filter(
           (t) => t.whatsAppTemplateStatus === 'Approved' && t.isActive && !!t.whatsAppBusinessAccountId
         );
+        const picked = this.testTemplate.value;
+        if (!picked || !this.approvedTemplates.some((x) => x.id === picked)) {
+          this.testTemplate.setValue(this.approvedTemplates[0]?.id ?? null);
+        }
       },
       error: () => (this.approvedTemplates = []),
     });
@@ -202,7 +206,7 @@ export class TenantSettingsListComponent implements OnInit {
     this.testing = true;
     this.testResult = null;
     this.tenantSettings
-      .sendWhatsAppTest(to, this.testTemplate.value === 'sample' ? null : this.testTemplate.value)
+      .sendWhatsAppTest(to, this.testTemplate.value)
       .pipe(finalize(() => (this.testing = false)))
       .subscribe({
         next: (result) => (this.testResult = result),
