@@ -6,6 +6,7 @@ import { Observable, Subject, of, timer } from 'rxjs';
 import { filter, finalize, map, shareReplay, switchMap, takeUntil } from 'rxjs/operators';
 
 import { AuthService } from '../../core/services/auth.service';
+import { TextSizeService } from '../../core/services/text-size.service';
 import { LeadFollowUpService } from '../../core/services/lead-follow-up.service';
 import { PlatformMode, PlatformModeStore } from '../../core/services/platform-mode.store';
 import { WhatsAppStatusChangedService } from '../../core/services/whatsapp-status-changed.service';
@@ -642,7 +643,8 @@ export class ShellComponent implements OnInit, OnDestroy {
     private readonly onboardingService: OnboardingService,
     private readonly router: Router,
     private readonly injector: Injector,
-    private readonly dialog: MatDialog
+    private readonly dialog: MatDialog,
+    readonly textSize: TextSizeService
   ) {}
 
   get onboardingActive(): boolean {

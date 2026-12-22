@@ -834,3 +834,51 @@ button.wallet-chip {
   background: #dcfce7;
   color: #166534;
 }
+
+// Text size control (A- / percent / A+) at the start of the right-side icons.
+.text-size {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 10px;
+  border: 1px solid rgba(15, 118, 110, 0.45);
+  border-radius: 999px;
+  overflow: hidden;
+  background: #fff;
+
+  button {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    color: #1f2937;
+    height: 32px;
+    padding: 0 10px;
+
+    &:hover:not(:disabled) {
+      background: rgba(15, 118, 110, 0.08);
+    }
+
+    &:disabled {
+      color: #9ca3af;
+      cursor: default;
+    }
+  }
+
+  .text-size-small {
+    font-size: 12px;
+  }
+
+  .text-size-large {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .text-size-value {
+    min-width: 46px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f766e;
+    border-left: 1px solid #d1d5db;
+    border-right: 1px solid #d1d5db;
+  }
+}
