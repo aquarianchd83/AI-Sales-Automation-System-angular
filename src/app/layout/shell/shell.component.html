@@ -86,6 +86,12 @@
 
       <span class="spacer"></span>
 
+      <div class="text-size" role="group" aria-label="Text size" data-testid="text-size">
+        <button type="button" class="text-size-btn text-size-small" matTooltip="Make text smaller" aria-label="Make text smaller" [disabled]="!textSize.canDecrease" (click)="textSize.decrease()">A−</button>
+        <button type="button" class="text-size-value" matTooltip="Reset text size" aria-label="Reset text size" (click)="textSize.reset()">{{ textSize.percent$ | async }}%</button>
+        <button type="button" class="text-size-btn text-size-large" matTooltip="Make text larger" aria-label="Make text larger" [disabled]="!textSize.canIncrease" (click)="textSize.increase()">A+</button>
+      </div>
+
       <button
         *ngIf="setupInProgress && !onOnboardingPage"
         type="button"
