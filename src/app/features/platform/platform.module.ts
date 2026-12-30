@@ -69,6 +69,7 @@ import { PlatformMessageTemplatesComponent } from './platform-message-templates/
 import { PlatformTemplateEditDialogComponent } from './platform-template-edit-dialog/platform-template-edit-dialog.component';
 import { PlatformTemplateTestDialogComponent } from './platform-template-test-dialog/platform-template-test-dialog.component';
 import { PlatformWhatsAppProviderComponent } from './platform-whatsapp-provider/platform-whatsapp-provider.component';
+import { MetaSetupChecklistComponent } from './meta-setup-checklist/meta-setup-checklist.component';
 import { PlatformWhatsAppSettingsComponent } from './platform-whatsapp-settings/platform-whatsapp-settings.component';
 
 const routes: Routes = [
@@ -185,6 +186,7 @@ const routes: Routes = [
     PlatformAiPolicyComponent,
     PlatformProductSourcesComponent,
     PlatformWhatsAppSettingsComponent,
+    MetaSetupChecklistComponent,
     PlatformWhatsAppProviderComponent,
     PlatformMessageTemplatesComponent,
     PlatformTemplateEditDialogComponent,

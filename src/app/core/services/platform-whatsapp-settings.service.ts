@@ -6,7 +6,7 @@ import { tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { WhatsAppStatusChangedService } from './whatsapp-status-changed.service';
 import { DeliveryTestResult } from '../models/platform.model';
-import { PlatformWhatsAppSettings, UpdatePlatformWhatsAppSettingsRequest, WhatsAppMode } from '../models/platform-whatsapp.model';
+import { MetaSetupChecklist, PlatformWhatsAppSettings, UpdatePlatformWhatsAppSettingsRequest, WhatsAppMode } from '../models/platform-whatsapp.model';
 
 @Injectable({ providedIn: 'root' })
 export class PlatformWhatsAppSettingsService {
@@ -38,5 +38,15 @@ export class PlatformWhatsAppSettingsService {
   /** Sends Meta's sample template from the SAVED number. Always answers 200; the result says whether it worked. */
   test(to: string): Observable<DeliveryTestResult> {
     return this.http.post<DeliveryTestResult>(`${this.baseUrl}/test`, { to });
+  }
+
+  /** What the platform still needs before tenants can use "Connect with Meta", for one Meta app. Asks Meta whether the saved app id and secret work. */
+  getMetaChecklist(mode: WhatsAppMode): Observable<MetaSetupChecklist> {
+    return this.http.get<MetaSetupChecklist>(`${this.baseUrl}/meta-checklist`, { params: { mode } });
+  }
+
+  /** Ticks or unticks a step that is done inside Meta. */
+  setMetaChecklistStep(mode: WhatsAppMode, step: string, done: boolean): Observable<MetaSetupChecklist> {
+    return this.http.put<MetaSetupChecklist>(`${this.baseUrl}/meta-checklist/step`, { mode, step, done });
   }
 }

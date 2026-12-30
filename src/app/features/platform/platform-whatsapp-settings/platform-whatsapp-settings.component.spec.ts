@@ -1,4 +1,5 @@
 import { SecretHealthService } from '../../../core/services/secret-health.service';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
@@ -40,6 +41,7 @@ describe('PlatformWhatsAppSettingsComponent', () => {
     TestBed.configureTestingModule({
       declarations: [PlatformWhatsAppSettingsComponent],
       imports: [SharedModule, NoopAnimationsModule],
+      schemas: [NO_ERRORS_SCHEMA],
       providers: [
         { provide: SecretHealthService, useValue: { get: () => of({ unreadableCount: 0, unreadableKeys: [], keysFolderInsideApp: false, message: '' }) } },
         { provide: PlatformWhatsAppSettingsService, useValue: service },
