@@ -1,0 +1,85 @@
+<mat-card class="check" [class.check--done]="checklist?.allDone">
+  <header class="check__head">
+    <div>
+      <h2>Meta setup checklist</h2>
+      <p class="muted" *ngIf="!checklist?.allDone">What is still needed before tenants can connect WhatsApp with "Connect with Meta".</p>
+      <p class="muted" *ngIf="checklist?.allDone"><strong class="ok-text">Tenants can connect with Meta.</strong> Every step is done.</p>
+    </div>
+    <button mat-flat-button color="primary" type="button" class="check__again" [disabled]="loading" (click)="load()">
+      {{ loading ? 'Checking…' : 'Check again' }}
+    </button>
+  </header>
+
+  <div class="check__tabs" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      *ngFor="let m of modes"
+      class="check__tab"
+      [class.check__tab--on]="mode === m"
+      [attr.aria-selected]="mode === m"
+      [attr.data-mode]="m"
+      (click)="selectMode(m)"
+    >
+      {{ label(m) }}
+    </button>
+    <span class="muted small" *ngIf="checklist">Last checked: {{ checklist.checkedAt | zonedDate: 'dd MMM yyyy, HH:mm' }}</span>
+  </div>
+
+  <mat-progress-bar mode="indeterminate" *ngIf="loading && !checklist"></mat-progress-bar>
+
+  <div class="check__failed" role="alert" *ngIf="failed && !loading">
+    <mat-icon>cloud_off</mat-icon>
+    <span>The checklist could not be loaded. Press Check again to try once more.</span>
+  </div>
+
+  <ng-container *ngIf="checklist">
+    <div class="check__bar" role="progressbar" [attr.aria-valuenow]="checklist.doneCount" aria-valuemin="0" [attr.aria-valuemax]="checklist.totalCount">
+      <i [style.width.%]="percent"></i>
+    </div>
+    <p class="muted small check__count">{{ checklist.doneCount }} of {{ checklist.totalCount }} steps done</p>
+
+    <h3 class="check__group">Saved in AiSaarthi (checked automatically)</h3>
+    <div class="check__row" *ngFor="let s of autoSteps; trackBy: trackById" [attr.data-step]="s.id">
+      <span class="check__icon" [class.check__icon--ok]="s.status === 'done'" [class.check__icon--bad]="s.status !== 'done'">
+        <mat-icon>{{ s.status === 'done' ? 'check' : 'priority_high' }}</mat-icon>
+      </span>
+      <div class="check__text">
+        <strong>{{ s.title }}</strong>
+        <span class="muted">
+          {{ s.detail }}
+          <ng-container *ngIf="s.at"> {{ s.at | zonedDate: 'dd MMM yyyy, HH:mm' }}</ng-container>
+        </span>
+      </div>
+      <span class="chip chip--ok" *ngIf="s.status === 'done'">Done</span>
+      <a mat-stroked-button color="primary" *ngIf="s.status !== 'done' && s.metaUrl" [href]="s.metaUrl" target="_blank" rel="noopener noreferrer">Open Meta</a>
+    </div>
+
+    <h3 class="check__group">Done inside Meta (cannot be checked from here - tick once you have done it)</h3>
+    <div class="check__row" *ngFor="let s of manualSteps; trackBy: trackById" [attr.data-step]="s.id">
+      <span class="check__icon" [class.check__icon--ok]="s.status === 'done'" [class.check__icon--ask]="s.status !== 'done'">
+        <mat-icon>{{ s.status === 'done' ? 'check' : 'help_outline' }}</mat-icon>
+      </span>
+      <div class="check__text">
+        <strong>{{ s.title }}</strong>
+        <span class="muted">{{ s.detail }}</span>
+      </div>
+      <a mat-stroked-button color="primary" *ngIf="s.metaUrl" [href]="s.metaUrl" target="_blank" rel="noopener noreferrer">Open Meta</a>
+      <button
+        type="button"
+        class="chip chip--btn"
+        [class.chip--ok]="s.status === 'done'"
+        [disabled]="saving !== null"
+        [attr.data-tick]="s.id"
+        [attr.aria-pressed]="s.status === 'done'"
+        (click)="toggle(s)"
+      >
+        {{ s.status === 'done' ? '✓ Marked done' : 'Mark as done' }}
+      </button>
+    </div>
+
+    <p class="muted small check__foot">
+      When all {{ checklist.totalCount }} steps are done, this card turns green. It does not switch "Connect with Meta" on or off by itself - that stays with the switch in the Meta app card.
+    </p>
+  </ng-container>
+</mat-card>

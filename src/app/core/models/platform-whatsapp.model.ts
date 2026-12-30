@@ -198,3 +198,26 @@ export interface SecretHealth {
   message: string;
   items?: SecretHealthItem[];
 }
+
+/** One line of the Meta setup checklist. group: 'auto' is read from what is saved (or from Meta); 'manual' is done inside Meta and ticked by the admin. */
+export interface MetaSetupStep {
+  id: string;
+  group: 'auto' | 'manual';
+  title: string;
+  detail: string;
+  status: 'done' | 'todo';
+  metaUrl: string | null;
+  canMarkDone: boolean;
+  /** UTC time the line refers to (when Meta last called the webhook). */
+  at: string | null;
+}
+
+export interface MetaSetupChecklist {
+  mode: WhatsAppMode;
+  /** UTC. */
+  checkedAt: string;
+  doneCount: number;
+  totalCount: number;
+  allDone: boolean;
+  steps: MetaSetupStep[];
+}
