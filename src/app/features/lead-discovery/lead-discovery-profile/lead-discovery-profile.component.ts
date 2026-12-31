@@ -65,6 +65,7 @@ export class LeadDiscoveryProfileComponent implements OnInit {
     independentBusiness: [false],
     // Off by default, matching the backend: nothing is checked unless the tenant turns it on.
     dndCheckEnabled: [false],
+    acceptsAyushmanBharat: [false],
     // Off by default, matching the backend: no SMS is sent unless the tenant turns it on.
     consentSmsEnabled: [false],
     // Off by default: no reminder is sent unless the tenant turns it on. Days are counted from the invitation.
@@ -527,6 +528,7 @@ export class LeadDiscoveryProfileComponent implements OnInit {
       emailRequired: v.emailRequired,
       independentBusiness: v.independentBusiness,
       dndCheckEnabled: v.dndCheckEnabled,
+      acceptsAyushmanBharat: v.acceptsAyushmanBharat,
       consentSmsEnabled: v.consentSmsEnabled,
       consentReminderEnabled: v.consentReminderEnabled,
       consentReminderFirstDays: v.consentReminderFirstDays,
@@ -580,6 +582,7 @@ export class LeadDiscoveryProfileComponent implements OnInit {
       emailRequired: profile.emailRequired || required('Email'),
       independentBusiness: profile.independentBusiness,
       dndCheckEnabled: profile.dndCheckEnabled ?? false,
+      acceptsAyushmanBharat: profile.acceptsAyushmanBharat ?? false,
       consentSmsEnabled: profile.consentSmsEnabled ?? false,
       consentReminderEnabled: profile.consentReminderEnabled ?? false,
       consentReminderFirstDays: profile.consentReminderFirstDays ?? 3,

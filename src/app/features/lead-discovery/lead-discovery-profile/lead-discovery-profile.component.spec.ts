@@ -35,6 +35,7 @@ const profile: LeadDiscoveryProfile = {
   autoCampaignStartMode: 'Immediate',
   autoCampaignStartTime: null,
   dndCheckEnabled: false,
+  acceptsAyushmanBharat: false,
   consentSmsEnabled: false,
   updatedAt: '2026-09-15T10:00:00Z',
 };
@@ -153,6 +154,7 @@ describe('LeadDiscoveryProfileComponent', () => {
       autoCampaignStartMode: 'Immediate',
       autoCampaignStartTime: null,
       dndCheckEnabled: false,
+      acceptsAyushmanBharat: false,
       consentSmsEnabled: false,
       consentReminderEnabled: false,
       consentReminderFirstDays: 3,
@@ -302,6 +304,17 @@ describe('LeadDiscoveryProfileComponent', () => {
 
       expect(service.saveProfile).toHaveBeenCalledWith(jasmine.objectContaining({ consentSmsEnabled: true, autoCampaignEnabled: false }));
     });
+  });
+
+  it('saves the Ayushman Bharat switch', () => {
+    create(profile);
+    expect(fixture.nativeElement.querySelector('mat-slide-toggle[formControlName="acceptsAyushmanBharat"]')).not.toBeNull();
+    expect(component.form.controls.acceptsAyushmanBharat.value).toBeFalse();
+
+    component.form.controls.acceptsAyushmanBharat.setValue(true);
+    component.save();
+
+    expect(service.saveProfile).toHaveBeenCalledWith(jasmine.objectContaining({ acceptsAyushmanBharat: true }));
   });
 
   it('saves the DND check switch', () => {
