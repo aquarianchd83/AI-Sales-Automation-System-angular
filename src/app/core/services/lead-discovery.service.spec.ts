@@ -41,6 +41,7 @@ describe('LeadDiscoveryService', () => {
       autoCampaignStartMode: 'Immediate',
       autoCampaignStartTime: null,
       dndCheckEnabled: false,
+      acceptsAyushmanBharat: false,
       consentSmsEnabled: false,
       consentReminderEnabled: false,
       consentReminderFirstDays: 3,

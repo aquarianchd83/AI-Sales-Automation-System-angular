@@ -33,6 +33,8 @@ export interface LeadDiscoveryProfile {
   autoCampaignStartTime: string | null;
   /** Whether each number is checked against DND-like restrictions before a customer is created. False by default. */
   dndCheckEnabled: boolean;
+  /** Whether only businesses whose page clearly mentions Ayushman Bharat are kept. False by default. */
+  acceptsAyushmanBharat: boolean;
   /** Whether each customer the auto-campaign takes is sent an SMS inviting them to start a WhatsApp conversation (their consent). False by default. */
   consentSmsEnabled: boolean;
   /** Whether a customer who has not answered the consent SMS is sent up to two reminders. False by default. */
@@ -68,6 +70,7 @@ export interface SaveLeadDiscoveryProfileRequest {
   autoCampaignStartMode: string;
   autoCampaignStartTime: string | null;
   dndCheckEnabled: boolean;
+  acceptsAyushmanBharat: boolean;
   consentSmsEnabled: boolean;
   consentReminderEnabled: boolean;
   consentReminderFirstDays: number;
