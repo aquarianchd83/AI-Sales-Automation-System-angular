@@ -151,3 +151,13 @@ export interface WhatsAppPaymentStatus {
   status: 'Confirmed' | 'NotConfirmed';
   message: string;
 }
+
+/** GET/POST .../whatsapp/display-name - the business name customers see on WhatsApp and where Meta's approval stands. */
+export interface WhatsAppDisplayName {
+  state: 'Approved' | 'Pending' | 'Declined' | 'NotSet' | 'Unavailable';
+  displayPhoneNumber: string | null;
+  currentName: string | null;
+  requestedName: string | null;
+  message: string;
+  canRequest: boolean;
+}

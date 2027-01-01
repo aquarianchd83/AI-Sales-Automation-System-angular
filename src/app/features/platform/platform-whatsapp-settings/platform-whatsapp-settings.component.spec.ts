@@ -33,8 +33,9 @@ describe('PlatformWhatsAppSettingsComponent', () => {
     ({ key, isSecret: false, hasValue: false, value: '', ...over } as SettingItem);
 
   const create = (settings: PlatformWhatsAppSettings, appItems: SettingItem[] = []) => {
-    service = jasmine.createSpyObj('PlatformWhatsAppSettingsService', ['get', 'save', 'test', 'setActiveMode']);
+    service = jasmine.createSpyObj('PlatformWhatsAppSettingsService', ['get', 'save', 'test', 'setActiveMode', 'getDisplayName']);
     service.get.and.returnValue(of(settings));
+    service.getDisplayName.and.returnValue(of({ state: 'Unavailable', displayPhoneNumber: null, currentName: null, requestedName: null, message: '', canRequest: false }));
     service.save.and.callFake(() => of(settings));
     notify = jasmine.createSpyObj('NotificationService', ['success', 'error', 'info']);
 

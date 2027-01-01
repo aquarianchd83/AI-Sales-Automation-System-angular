@@ -28,8 +28,10 @@ import { QuestionnaireFormComponent } from './components/questionnaire-form/ques
 import { PlatformWalletTopUpDialogComponent } from './components/platform-wallet-top-up-dialog/platform-wallet-top-up-dialog.component';
 import { CreditHistoryComponent } from './components/credit-history/credit-history.component';
 import { WhatsAppConnectionFormComponent } from './components/whatsapp-connection-form/whatsapp-connection-form.component';
+import { WhatsAppDisplayNameComponent } from './components/whatsapp-display-name/whatsapp-display-name.component';
 
 const DECLARATIONS = [
+  WhatsAppDisplayNameComponent,
   SecretHealthComponent,
   ConfirmDialogComponent,
   CreditCostComponent,
