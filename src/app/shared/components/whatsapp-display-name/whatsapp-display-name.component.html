@@ -11,7 +11,14 @@
       </p>
     </div>
     <span class="dn-chip" *ngIf="info" [ngClass]="'dn-chip--' + info.state.toLowerCase()" data-testid="display-name-chip">{{ chipText }}</span>
+    <button mat-icon-button type="button" class="dn-toggle" [attr.aria-expanded]="isOpen" aria-label="Show or hide the display name details" data-testid="display-name-toggle" (click)="toggleOpen()">
+      <mat-icon>{{ isOpen ? 'expand_less' : 'expand_more' }}</mat-icon>
+    </button>
   </header>
+  <p class="dn-summary" *ngIf="!isOpen && info?.currentName" data-testid="display-name-summary">
+    {{ info?.currentName }}<ng-container *ngIf="info?.displayPhoneNumber"> · {{ info?.displayPhoneNumber }}</ng-container>
+  </p>
+  <ng-container *ngIf="isOpen">
 
   <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
 
@@ -48,5 +55,6 @@
         {{ requesting ? 'Sending…' : 'Request change' }}
       </button>
     </div>
+  </ng-container>
   </ng-container>
 </mat-card>

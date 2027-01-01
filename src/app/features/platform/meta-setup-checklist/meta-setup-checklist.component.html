@@ -5,10 +5,16 @@
       <p class="muted" *ngIf="!checklist?.allDone">What is still needed before tenants can connect WhatsApp with "Connect with Meta".</p>
       <p class="muted" *ngIf="checklist?.allDone"><strong class="ok-text">Tenants can connect with Meta.</strong> Every step is done.</p>
     </div>
+    <span class="check__summary" *ngIf="!isOpen && checklist" data-testid="checklist-summary">{{ checklist.doneCount }} of {{ checklist.totalCount }} steps done</span>
     <button mat-flat-button color="primary" type="button" class="check__again" [disabled]="loading" (click)="load()">
       {{ loading ? 'Checking…' : 'Check again' }}
     </button>
+    <button mat-icon-button type="button" class="check__toggle" [attr.aria-expanded]="isOpen" aria-label="Show or hide the checklist" data-testid="checklist-toggle" (click)="toggleOpen()">
+      <mat-icon>{{ isOpen ? 'expand_less' : 'expand_more' }}</mat-icon>
+    </button>
   </header>
+
+  <ng-container *ngIf="isOpen">
 
   <div class="check__tabs" role="tablist">
     <button
@@ -81,5 +87,6 @@
     <p class="muted small check__foot">
       When all {{ checklist.totalCount }} steps are done, this card turns green. It does not switch "Connect with Meta" on or off by itself - that stays with the switch in the Meta app card.
     </p>
+  </ng-container>
   </ng-container>
 </mat-card>
