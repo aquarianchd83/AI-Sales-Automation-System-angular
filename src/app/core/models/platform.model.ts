@@ -1672,3 +1672,36 @@ export interface ErrorLogQuery {
   /** ISO timestamp (UTC). */
   from?: string;
 }
+
+/** A model the provider no longer offers, removed by Refresh models. */
+export interface AiModelRefreshRemoved {
+  provider: string;
+  displayName: string;
+  modelId: string;
+}
+
+/** A model the provider no longer offers but that is still chosen somewhere, so it was kept. `usedIn` says where, in plain words. */
+export interface AiModelRefreshKept extends AiModelRefreshRemoved {
+  usedIn: string[];
+}
+
+/** Whether a provider could be asked; when `checked` is false its models were left as they were and `message` says why. */
+export interface AiModelRefreshProvider {
+  provider: string;
+  checked: boolean;
+  message: string;
+}
+
+export interface AiModelRefreshResult {
+  ranAtUtc: string;
+  removed: AiModelRefreshRemoved[];
+  kept: AiModelRefreshKept[];
+  providers: AiModelRefreshProvider[];
+}
+
+export interface AiModelRefreshStatus {
+  autoEnabled: boolean;
+  everyDays: number;
+  lastRefreshedAtUtc: string | null;
+  lastSource: 'Manual' | 'Automatic' | null;
+}

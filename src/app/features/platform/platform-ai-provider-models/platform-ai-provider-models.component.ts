@@ -3,7 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 
-import { AI_MODEL_TYPES, AiProviderModel } from '../../../core/models/platform.model';
+import { AI_MODEL_TYPES, AiModelRefreshResult, AiModelRefreshStatus, AiProviderModel } from '../../../core/models/platform.model';
 import { AiProviderModelService } from '../../../core/services/ai-provider-model.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
@@ -21,6 +21,14 @@ export class PlatformAiProviderModelsComponent implements OnInit {
 
   models: AiProviderModel[] = [];
   loading = true;
+
+  refreshing = false;
+  /** What the last Refresh models click found; stays on the page until closed. */
+  refreshResult: AiModelRefreshResult | null = null;
+  refreshStatus: AiModelRefreshStatus | null = null;
+  autoEnabled = true;
+  everyDays = 7;
+  savingAuto = false;
 
   search = '';
   providerFilter = '';
@@ -51,6 +59,91 @@ export class PlatformAiProviderModelsComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    this.loadRefreshStatus();
+  }
+
+  /** Asks for a confirmation first, then refreshes the list against what each provider still offers. */
+  refresh(): void {
+    const data: ConfirmDialogData = {
+      title: 'Refresh models?',
+      message:
+        'We will ask each AI provider which models it still offers. Models a provider no longer lists will be removed from this page. ' +
+        'A model that is still chosen in AI Providers or Model by task is never removed; we will only tell you about it.',
+      confirmLabel: 'Refresh',
+    };
+    this.dialog
+      .open(ConfirmDialogComponent, { data, width: '520px' })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+        this.refreshing = true;
+        this.modelService.refresh().subscribe({
+          next: (result) => {
+            this.refreshing = false;
+            this.refreshResult = result;
+            this.load();
+            this.loadRefreshStatus();
+          },
+          error: () => (this.refreshing = false),
+        });
+      });
+  }
+
+  closeRefreshResult(): void {
+    this.refreshResult = null;
+  }
+
+  /** Headline of the result box, in plain words. */
+  get refreshHeadline(): string {
+    const r = this.refreshResult;
+    if (!r) {
+      return '';
+    }
+    const removed = r.removed.length === 1 ? '1 model removed' : `${r.removed.length} models removed`;
+    const kept = r.kept.length ? `, ${r.kept.length} kept because ${r.kept.length === 1 ? 'it is' : 'they are'} in use` : '';
+    return r.removed.length || r.kept.length ? `Refresh done: ${removed}${kept}.` : 'Refresh done: every model is still offered, nothing was removed.';
+  }
+
+  /** Providers that could be asked and lost models, as "Google: removed a, b". */
+  removedByProvider(): { provider: string; models: string[] }[] {
+    const groups = new Map<string, string[]>();
+    for (const m of this.refreshResult?.removed ?? []) {
+      groups.set(m.provider, [...(groups.get(m.provider) ?? []), m.modelId]);
+    }
+    return Array.from(groups, ([provider, models]) => ({ provider, models }));
+  }
+
+  get notChecked() {
+    return (this.refreshResult?.providers ?? []).filter((p) => !p.checked);
+  }
+
+  saveAuto(): void {
+    const days = Math.round(Number(this.everyDays));
+    if (!Number.isFinite(days) || days < 1 || days > 90) {
+      this.notify.error('Choose between 1 and 90 days.');
+      return;
+    }
+    this.savingAuto = true;
+    this.modelService.saveRefreshSettings(this.autoEnabled, days).subscribe({
+      next: (status) => {
+        this.savingAuto = false;
+        this.applyStatus(status);
+        this.notify.success(status.autoEnabled ? `Automatic refresh is on, every ${status.everyDays} days.` : 'Automatic refresh is off.');
+      },
+      error: () => (this.savingAuto = false),
+    });
+  }
+
+  private loadRefreshStatus(): void {
+    this.modelService.getRefreshStatus().subscribe((status) => this.applyStatus(status));
+  }
+
+  private applyStatus(status: AiModelRefreshStatus): void {
+    this.refreshStatus = status;
+    this.autoEnabled = status.autoEnabled;
+    this.everyDays = status.everyDays;
   }
 
   /** Providers present in the catalogue, for the filter dropdown. */
