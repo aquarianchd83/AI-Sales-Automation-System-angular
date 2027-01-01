@@ -55,6 +55,17 @@ export class MetaSetupChecklistComponent implements OnInit, OnChanges {
     return (this.checklist?.steps ?? []).filter((s) => s.group === 'manual');
   }
 
+  /** null = not chosen yet: open while steps are missing, closed once everything is done. */
+  private openChoice: boolean | null = null;
+
+  get isOpen(): boolean {
+    return this.openChoice ?? !this.checklist?.allDone;
+  }
+
+  toggleOpen(): void {
+    this.openChoice = !this.isOpen;
+  }
+
   get percent(): number {
     const c = this.checklist;
     return c && c.totalCount ? Math.round((c.doneCount / c.totalCount) * 100) : 0;

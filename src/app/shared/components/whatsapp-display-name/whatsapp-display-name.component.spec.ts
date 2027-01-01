@@ -38,6 +38,11 @@ describe('WhatsAppDisplayNameComponent', () => {
     const { fixture } = create('tenant', approved);
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('[data-testid="display-name-chip"]')?.textContent).toContain('Approved');
+    // An approved name starts collapsed: the summary shows the name, the details open on click.
+    expect(el.querySelector('[data-testid="display-name-summary"]')?.textContent).toContain('AiSaarthi');
+    expect(el.querySelector('[data-testid="display-name-current"]')).toBeNull();
+    (el.querySelector('[data-testid="display-name-toggle"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
     expect(el.querySelector('[data-testid="display-name-current"]')?.textContent).toContain('AiSaarthi');
   });
 

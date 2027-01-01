@@ -165,3 +165,14 @@ $line: rgba(0, 0, 0, 0.09);
 .ok-text {
   color: $ok;
 }
+
+.check__summary {
+  align-self: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.check__toggle {
+  align-self: center;
+}

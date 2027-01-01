@@ -48,6 +48,17 @@ export class WhatsAppDisplayNameComponent implements OnInit, OnChanges {
     if ((changes['refreshKey'] || changes['modeLabel']) && !this.loading) this.load();
   }
 
+  /** null = not chosen yet: open unless the name is already approved. */
+  private openChoice: boolean | null = null;
+
+  get isOpen(): boolean {
+    return this.openChoice ?? this.info?.state !== 'Approved';
+  }
+
+  toggleOpen(): void {
+    this.openChoice = !this.isOpen;
+  }
+
   get chipText(): string {
     switch (this.info?.state) {
       case 'Approved':
