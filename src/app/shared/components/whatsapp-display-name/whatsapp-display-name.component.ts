@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit } from '@angular/core';
+import { Component, Injector, Input, OnChanges, OnInit } from '@angular/core';
 
 import { WhatsAppDisplayName } from '../../../core/models/tenant-settings.model';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -27,10 +27,18 @@ export class WhatsAppDisplayNameComponent implements OnInit, OnChanges {
   newName = '';
 
   constructor(
-    private readonly tenantSettings: TenantSettingsService,
-    private readonly platformSettings: PlatformWhatsAppSettingsService,
+    private readonly injector: Injector,
     private readonly notify: NotificationService,
   ) {}
+
+  // Only the service for this card's scope is created, so a page that never shows the other scope needs no provider for it.
+  private get tenantSettings(): TenantSettingsService {
+    return this.injector.get(TenantSettingsService);
+  }
+
+  private get platformSettings(): PlatformWhatsAppSettingsService {
+    return this.injector.get(PlatformWhatsAppSettingsService);
+  }
 
   ngOnInit(): void {
     this.load();
