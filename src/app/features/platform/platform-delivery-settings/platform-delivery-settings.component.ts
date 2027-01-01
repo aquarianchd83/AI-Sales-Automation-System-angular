@@ -70,6 +70,10 @@ export class PlatformDeliverySettingsComponent implements OnInit {
   /** Passed to the eye icon: fetches the saved SMTP password when the box is empty. */
   readonly revealSmtpPassword = () => this.delivery.revealSmtpPassword();
 
+  get isGmailHost(): boolean {
+    return /gmail\.com|googlemail\.com/i.test(this.form.controls.smtpHost.value || '');
+  }
+
   storedHint(kind: 'smtpPassword' | 'smsAuthKey'): string | null {
     if (!this.current) {
       return null;

@@ -84,6 +84,18 @@
         </mat-form-field>
       </div>
 
+      <details class="gmail-hint" [open]="isGmailHost">
+        <summary>Using Gmail? Use an App password</summary>
+        <p>A normal Gmail password will not work. Create an App password instead:</p>
+        <ol>
+          <li>Turn on 2-Step Verification in your Google Account &gt; Security.</li>
+          <li>Open <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">myaccount.google.com/apppasswords</a> and create one named, for example, "AiSaarthi".</li>
+          <li>Copy the 16-letter password without spaces.</li>
+          <li>Paste it in the Password field above and click Save.</li>
+        </ol>
+        <p>Use host <strong>smtp.gmail.com</strong>, port <strong>587</strong>, and keep SSL/TLS on.</p>
+      </details>
+
       <mat-checkbox formControlName="smtpEnableSsl">Use SSL/TLS</mat-checkbox>
       <mat-checkbox formControlName="removeSmtpPassword" *ngIf="current?.hasSmtpPassword">Remove the stored password</mat-checkbox>
 
