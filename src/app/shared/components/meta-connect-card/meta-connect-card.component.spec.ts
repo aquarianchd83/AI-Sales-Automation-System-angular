@@ -69,8 +69,20 @@ describe('MetaConnectCardComponent', () => {
 
     expect(button('Connect with Meta')!.hasAttribute('disabled')).toBeFalse();
     expect(el().textContent).toContain('Sign in and pick your number');
-    expect(el().querySelector('input')).toBeNull();
+    expect(el().querySelector('input:not([type=checkbox])')).toBeNull();
     expect(service.getStatus).not.toHaveBeenCalled();
+  });
+
+  it('starts Meta sign-in in coexistence mode when the number is also on the WhatsApp Business app', () => {
+    create(null);
+    service.launch.and.returnValue(new Promise(() => undefined));
+
+    (el().querySelector('input[type=checkbox]') as HTMLInputElement).click();
+    fixture.detectChanges();
+    expect(el().textContent).toContain('earlier chats are copied here');
+    button('Connect with Meta')!.click();
+
+    expect(service.launch).toHaveBeenCalledWith(jasmine.anything(), true);
   });
 
   it('tells the tenant plainly, with no dead button, when the platform has not set Meta up', () => {

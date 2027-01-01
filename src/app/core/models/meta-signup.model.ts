@@ -75,4 +75,6 @@ export interface CompleteMetaSignupRequest {
   clientEvent: 'FINISH' | 'CANCEL' | 'ERROR' | null;
   clientStep: string | null;
   clientErrorMessage: string | null;
+  /** True when the number stays on the WhatsApp Business app (Meta coexistence), so contacts and chat history are synced. */
+  coexistence?: boolean;
 }

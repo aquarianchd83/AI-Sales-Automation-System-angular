@@ -48,6 +48,8 @@ export class MetaConnectCardComponent implements OnInit, OnChanges {
   result: MetaSignupResult | null = null;
   /** Set when the card itself cannot talk to Meta (the sign-in script did not load). */
   localIssue: MetaIssue | null = null;
+  /** The number is also used on the WhatsApp Business app on the phone (Meta coexistence). */
+  useBusinessApp = false;
   working: 'connect' | 'resume' | 'status' | null = null;
   /**
    * A new sign-in that was closed or stopped before anything was saved. The connection that already works is untouched, so this is
@@ -248,7 +250,7 @@ export class MetaConnectCardComponent implements OnInit, OnChanges {
     this.working = 'connect';
     const hadWorkingConnection = this.connected;
     this.signup
-      .launch(this.clientConfig)
+      .launch(this.clientConfig, this.useBusinessApp)
       .then(
         (outcome) => {
           this.signup

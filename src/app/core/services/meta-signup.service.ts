@@ -66,7 +66,7 @@ export class MetaSignupService {
    * Opens Meta's sign-up popup and resolves when it closes. Never rejects for something the tenant did (closing the popup, saying no):
    * that resolves as a CANCEL/ERROR for the API to explain. Rejects only when the SDK itself cannot be loaded.
    */
-  launch(config: MetaSignupClientConfig): Promise<CompleteMetaSignupRequest> {
+  launch(config: MetaSignupClientConfig, coexistence = false): Promise<CompleteMetaSignupRequest> {
     return this.loadSdk(config).then(
       (fb) =>
         new Promise<CompleteMetaSignupRequest>((resolve) => {
@@ -77,6 +77,7 @@ export class MetaSignupService {
             clientEvent: null,
             clientStep: null,
             clientErrorMessage: null,
+            coexistence,
           };
           let loginDone = false;
           let finished = false;
@@ -145,7 +146,7 @@ export class MetaSignupService {
               config_id: config.configurationId,
               response_type: 'code',
               override_default_response_type: true,
-              extras: { setup: {}, featureType: '', sessionInfoVersion: '3' },
+              extras: { setup: {}, featureType: coexistence ? 'whatsapp_business_app_onboarding' : '', sessionInfoVersion: '3' },
             }
           );
         })
