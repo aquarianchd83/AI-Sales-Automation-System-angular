@@ -32,6 +32,7 @@ import { PLATFORM_FEATURES } from '../../core/models/wallet.model';
 import { UnlockCard, UnlockSuggestion } from './unlock-more/unlock-more.component';
 import { AuthService } from '../../core/services/auth.service';
 import { BillingService } from '../../core/services/billing.service';
+import { ProviderAlert, ProviderAlertService } from '../../core/services/provider-alert.service';
 import { CampaignService } from '../../core/services/campaign.service';
 import { ConversationService } from '../../core/services/conversation.service';
 import { DashboardCounts, DashboardService } from '../../core/services/dashboard.service';
@@ -105,6 +106,8 @@ interface Account {
   usage: TenantMessageUsage | null;
   whatsApp: TenantWhatsAppConfig | null;
   subscription: BillingSubscription | null;
+  /** The tenant's own account problems, such as its WhatsApp payment at Meta. */
+  providerAlerts: ProviderAlert[] | null;
 }
 
 const STAGE_TONES: Record<string, Tone> = {
@@ -208,7 +211,8 @@ export class DashboardComponent implements OnInit {
     private readonly publishedKnowledge: PublishedKnowledgeService,
     private readonly tenantSettings: TenantSettingsService,
     private readonly billing: BillingService,
-    private readonly entitlements: EntitlementsStore
+    private readonly entitlements: EntitlementsStore,
+    private readonly providerAlertService: ProviderAlertService
   ) {}
 
   ngOnInit(): void {
@@ -375,6 +379,7 @@ export class DashboardComponent implements OnInit {
       usage: this.safe(this.tenantSettings.getUsage()),
       whatsApp: this.safe(this.tenantSettings.getWhatsAppConfig()),
       subscription: this.safe(this.billing.getSubscription()),
+      providerAlerts: this.safe(this.providerAlertService.getMine()),
     }).subscribe((account) => {
       this.account = account;
       const usage = account.usage;
@@ -480,6 +485,18 @@ export class DashboardComponent implements OnInit {
       });
     }
     if (this.account) {
+      // Meta refused to send because the tenant's own WhatsApp payment is not set up: only the tenant can fix it, so it comes first.
+      for (const alert of this.account.providerAlerts ?? []) {
+        alerts.unshift({
+          icon: 'warning_amber',
+          tone: 'warn',
+          text: `${alert.title}. Your campaign and inbox messages are not going out until this is fixed. First seen ${new Date(
+            alert.firstSeenUtc.endsWith('Z') ? alert.firstSeenUtc : alert.firstSeenUtc + 'Z'
+          ).toLocaleString()}.`,
+          action: 'See how to fix',
+          route: '/tenant-settings',
+        });
+      }
       if (!this.account.whatsApp?.isConnected) {
         alerts.push({
           icon: 'link_off',

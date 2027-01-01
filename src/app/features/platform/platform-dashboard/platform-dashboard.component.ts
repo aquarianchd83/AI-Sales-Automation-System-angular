@@ -6,6 +6,7 @@ import { RefundRequest, RefundStatus } from '../../../core/models/billing.model'
 import { PlatformDashboard, TenantStatus } from '../../../core/models/platform.model';
 import { PlatformDashboardService } from '../../../core/services/platform-dashboard.service';
 import { PlatformRefundService } from '../../../core/services/platform-refund.service';
+import { ProviderAlert, ProviderAlertService } from '../../../core/services/provider-alert.service';
 
 type Tone = 'teal' | 'indigo' | 'amber' | 'violet' | 'rose' | 'sky';
 
@@ -73,13 +74,18 @@ export class PlatformDashboardComponent implements OnInit {
   /** Refund requests waiting for a decision, newest first (just the latest few — the full queue is on /platform/refunds). */
   pendingRefunds: RefundRequest[] = [];
   pendingRefundCount = 0;
+  /** Services we pay for that have run out of credit, shown as banners the moment the admin signs in. */
+  openProviderAlerts: ProviderAlert[] = [];
+  /** Alerts the admin closed with the cross; they come back on the next sign-in if the problem is still there. */
+  private dismissedAlertIds = new Set<string>();
   /** False when the refund queue couldn't be fetched, so the card says so instead of claiming "nothing waiting". */
   refundsLoaded = true;
   readonly refundPreviewSize = 5;
 
   constructor(
     private readonly dashboardService: PlatformDashboardService,
-    private readonly refundService: PlatformRefundService
+    private readonly refundService: PlatformRefundService,
+    private readonly providerAlerts: ProviderAlertService
   ) {}
 
   ngOnInit(): void {
@@ -95,8 +101,11 @@ export class PlatformDashboardComponent implements OnInit {
       refunds: this.refundService
         .getPaged({ page: 1, pageSize: this.refundPreviewSize, status: RefundStatus.Requested })
         .pipe(catchError(() => of(null))),
+      // An alert-list failure shouldn't blank the dashboard either.
+      alerts: this.providerAlerts.getOpen().pipe(catchError(() => of(null))),
     }).subscribe({
-      next: ({ dashboard, refunds }) => {
+      next: ({ dashboard, refunds, alerts }) => {
+        this.openProviderAlerts = alerts?.open ?? [];
         this.dashboard = dashboard;
         this.refundsLoaded = refunds !== null;
         this.pendingRefunds = refunds?.items ?? [];
@@ -111,6 +120,19 @@ export class PlatformDashboardComponent implements OnInit {
         this.loading = false;
       },
     });
+  }
+
+  get visibleProviderAlerts(): ProviderAlert[] {
+    return this.openProviderAlerts.filter((a) => !this.dismissedAlertIds.has(a.id));
+  }
+
+  /** The status pill says "Needs attention" while any provider alert is open, so it never says all is well next to a red banner. */
+  get needsAttention(): boolean {
+    return !!this.dashboard && (!this.dashboard.systemHealthy || this.openProviderAlerts.length > 0);
+  }
+
+  dismissAlert(alert: ProviderAlert): void {
+    this.dismissedAlertIds.add(alert.id);
   }
 
   private buildKpis(d: PlatformDashboard): Kpi[] {

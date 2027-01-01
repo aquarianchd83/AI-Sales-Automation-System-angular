@@ -74,6 +74,16 @@
   }
 }
 
+.alert-banner.alert-banner--warn {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.provider-alert {
+  margin-bottom: 10px;
+}
+
 .alert-banner {
   display: flex;
   align-items: center;

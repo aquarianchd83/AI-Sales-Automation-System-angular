@@ -307,6 +307,7 @@ export class ShellComponent implements OnInit, OnDestroy {
         { label: 'Logs', icon: 'receipt_long', route: '/platform/logs', roles: [] },
         { label: 'Error Logs', icon: 'bug_report', route: '/platform/error-logs', roles: [] },
         { label: 'Send Issues', icon: 'report_problem', route: '/platform/send-issues', roles: [] },
+        { label: 'Provider Alerts', icon: 'account_balance_wallet', route: '/platform/provider-alerts', roles: [] },
         { label: 'Audit Log', icon: 'history', route: '/platform/audit-log', roles: [] },
         { label: 'Database Size', icon: 'storage', route: '/platform/database-size', roles: [] },
       ],

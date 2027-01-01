@@ -365,6 +365,7 @@ describe('ShellComponent sidenav', () => {
       'receipt_longLogs',
       'bug_reportError Logs',
       'report_problemSend Issues',
+      'account_balance_walletProvider Alerts',
       'historyAudit Log',
       'storageDatabase Size',
       'personMy Profile',
