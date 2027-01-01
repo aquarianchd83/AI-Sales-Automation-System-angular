@@ -6,9 +6,9 @@
     </div>
 
     <div class="dash-actions">
-      <span class="status-pill" *ngIf="dashboard" [class.status-pill--bad]="!dashboard.systemHealthy">
+      <span class="status-pill" *ngIf="dashboard" [class.status-pill--bad]="needsAttention">
         <span class="status-dot"></span>
-        {{ dashboard.systemHealthy ? 'All systems operational' : 'Needs attention' }}
+        {{ needsAttention ? 'Needs attention' : 'All systems operational' }}
       </span>
       <span class="updated muted" *ngIf="updatedAt">Updated {{ updatedAt | zonedDate: 'time' }}</span>
       <button mat-stroked-button type="button" (click)="load(true)" [disabled]="loading">
@@ -17,6 +17,27 @@
       </button>
     </div>
   </header>
+
+  <!-- A service we pay for has run out of credit: shown first, with a link to the page that explains what to do. -->
+  <div
+    *ngFor="let alert of visibleProviderAlerts"
+    class="alert-banner provider-alert"
+    [class.alert-banner--warn]="alert.tenantId"
+    role="alert"
+    data-testid="provider-alert-banner"
+  >
+    <mat-icon>{{ alert.tenantId ? 'warning_amber' : 'error_outline' }}</mat-icon>
+    <div>
+      <strong>{{ alert.title }}</strong>
+      <span>
+        {{ alert.tenantName ? alert.tenantName + ': ' : '' }}{{ alert.tenantId ? 'Campaign and inbox messages are not going out.' : 'Customers are getting a fallback reply and chats are moving to your team.' }}
+        First seen {{ alert.firstSeenUtc | zonedDate: 'medium' }}.
+      </span>
+    </div>
+    <a mat-button routerLink="/platform/provider-alerts">View details →</a>
+    <button mat-icon-button type="button" aria-label="Hide this alert for now" (click)="dismissAlert(alert)"><mat-icon>close</mat-icon></button>
+  </div>
+
   <app-secret-health></app-secret-health>
 
   <div class="alert-banner" role="alert" *ngIf="dashboard && !dashboard.systemHealthy">

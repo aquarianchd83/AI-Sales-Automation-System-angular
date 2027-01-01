@@ -15,6 +15,7 @@ import { HandoffService } from '../../core/services/handoff.service';
 import { PublishedKnowledgeService } from '../../core/services/published-knowledge.service';
 import { LeadService } from '../../core/services/lead.service';
 import { TenantSettingsService } from '../../core/services/tenant-settings.service';
+import { ProviderAlertService } from '../../core/services/provider-alert.service';
 import { SharedModule } from '../../shared/shared.module';
 import { DashboardComponent } from './dashboard.component';
 import { UnlockMoreComponent } from './unlock-more/unlock-more.component';
@@ -70,6 +71,7 @@ interface Setup {
   admin?: boolean;
   fail?: boolean;
   empty?: boolean;
+  providerAlerts?: unknown[];
 }
 
 describe('DashboardComponent', () => {
@@ -77,7 +79,7 @@ describe('DashboardComponent', () => {
   let tenantSettings: jasmine.SpyObj<TenantSettingsService>;
   let dashboard: { getCounts: jasmine.Spy };
 
-  function create({ admin = true, fail = false, empty = false }: Setup = {}): string {
+  function create({ admin = true, fail = false, empty = false, providerAlerts = [] }: Setup = {}): string {
     const err = () => throwError(() => new Error('boom'));
     const pick = <T>(value: Observable<T>) => (fail ? err() : value);
 
@@ -127,6 +129,7 @@ describe('DashboardComponent', () => {
         { provide: PublishedKnowledgeService, useValue: publishedKnowledge },
         { provide: TenantSettingsService, useValue: tenantSettings },
         { provide: BillingService, useValue: billing },
+        { provide: ProviderAlertService, useValue: { getMine: () => pick(of(providerAlerts)) } },
       ],
     });
 
@@ -145,6 +148,16 @@ describe('DashboardComponent', () => {
     expect(tile.getAttribute('href')).toBe('/bookings');
     // Every count on the screen comes from the one counts request (the API leaves out tests and Done bookings).
     expect(dashboard.getCounts).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells a tenant admin when Meta cannot send because its WhatsApp payment is not set up', () => {
+    const text = create({
+      providerAlerts: [
+        { id: 'p1', provider: 'Meta WhatsApp', title: 'Meta cannot send WhatsApp messages: payment method is missing', firstSeenUtc: '2027-01-01T05:10:00' },
+      ],
+    });
+    expect(text).toContain('Meta cannot send WhatsApp messages: payment method is missing');
+    expect(text).toContain('See how to fix');
   });
 
   it('greets the user and renders every widget with data', () => {
