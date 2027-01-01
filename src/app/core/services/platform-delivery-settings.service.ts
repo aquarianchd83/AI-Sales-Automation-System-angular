@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import {
@@ -18,6 +19,11 @@ export class PlatformDeliverySettingsService {
 
   get(): Observable<PlatformDeliverySettings> {
     return this.http.get<PlatformDeliverySettings>(this.baseUrl);
+  }
+
+  /** The saved SMTP password in plain text, for the eye icon (super-admin only; the server audits each call). */
+  revealSmtpPassword(): Observable<string> {
+    return this.http.get<{ value: string }>(`${this.baseUrl}/smtp-password`).pipe(map((r) => r.value));
   }
 
   /** Takes effect on the next request, no restart. Secrets: null keeps, '' clears, text replaces. */

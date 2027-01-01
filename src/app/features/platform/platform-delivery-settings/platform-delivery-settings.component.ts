@@ -67,6 +67,9 @@ export class PlatformDeliverySettingsComponent implements OnInit {
   }
 
   /** The last four characters of a stored secret, never the value. */
+  /** Passed to the eye icon: fetches the saved SMTP password when the box is empty. */
+  readonly revealSmtpPassword = () => this.delivery.revealSmtpPassword();
+
   storedHint(kind: 'smtpPassword' | 'smsAuthKey'): string | null {
     if (!this.current) {
       return null;

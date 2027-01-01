@@ -79,7 +79,7 @@
         <mat-form-field class="field">
           <mat-label>Password</mat-label>
           <input #smtpPw matInput type="password" autocomplete="new-password" formControlName="smtpPassword" [readonly]="form.controls.removeSmtpPassword.value" />
-          <app-secret-eye matSuffix [target]="smtpPw"></app-secret-eye>
+          <app-secret-eye matSuffix [target]="smtpPw" [control]="form.controls.smtpPassword" [loader]="revealSmtpPassword"></app-secret-eye>
           <mat-hint>{{ storedHint('smtpPassword') ? 'Stored: ' + storedHint('smtpPassword') + ' - leave blank to keep' : 'None stored' }}</mat-hint>
         </mat-form-field>
       </div>
