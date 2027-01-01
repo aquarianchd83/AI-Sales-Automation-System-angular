@@ -10,6 +10,12 @@
         Connect your WhatsApp number through Meta. You sign in to Meta and choose or add your number there - nothing to type or copy here.
       </p>
       <p class="muted" *ngIf="active">Customers can message you and your campaigns can send on WhatsApp.</p>
+      <div class="business-app-option" *ngIf="!unavailable">
+        <mat-checkbox [(ngModel)]="useBusinessApp" [disabled]="busy">My number is also used on the WhatsApp Business app on my phone</mat-checkbox>
+        <p class="muted" *ngIf="useBusinessApp">
+          You can keep using the WhatsApp Business app. Messages you type there will also show in AiSaarthi, and your earlier chats are copied here so you can read the full conversation history.
+        </p>
+      </div>
     </div>
     <button mat-flat-button color="primary" type="button" class="connect-button" (click)="connect()" [disabled]="!canConnect" *ngIf="!unavailable">
       <mat-icon>link</mat-icon>
