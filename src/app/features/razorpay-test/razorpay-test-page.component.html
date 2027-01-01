@@ -89,14 +89,16 @@
 
           <mat-form-field class="field">
             <mat-label>Key secret</mat-label>
-            <input matInput type="password" autocomplete="new-password" formControlName="keySecret" [readonly]="keysForm.controls.removeKeySecret.value" />
+            <input #pw1 matInput type="password" autocomplete="new-password" formControlName="keySecret" [readonly]="keysForm.controls.removeKeySecret.value" />
+<app-secret-eye matSuffix [target]="pw1"></app-secret-eye>
             <mat-hint>{{ hint('key') ? 'Stored: ' + hint('key') + ' - leave blank to keep' : 'None stored' }}</mat-hint>
           </mat-form-field>
           <mat-checkbox formControlName="removeKeySecret" *ngIf="slot(editingMode)?.hasKeySecret">Remove the stored key secret</mat-checkbox>
 
           <mat-form-field class="field">
             <mat-label>Webhook secret</mat-label>
-            <input matInput type="password" autocomplete="new-password" formControlName="webhookSecret" [readonly]="keysForm.controls.removeWebhookSecret.value" />
+            <input #pw2 matInput type="password" autocomplete="new-password" formControlName="webhookSecret" [readonly]="keysForm.controls.removeWebhookSecret.value" />
+<app-secret-eye matSuffix [target]="pw2"></app-secret-eye>
             <mat-hint>{{ hint('webhook') ? 'Stored: ' + hint('webhook') + ' - leave blank to keep' : 'The secret you set on the ' + (editingMode === 'live' ? 'Live' : 'Test') + '-mode webhook' }}</mat-hint>
           </mat-form-field>
           <mat-checkbox formControlName="removeWebhookSecret" *ngIf="slot(editingMode)?.hasWebhookSecret">Remove the stored webhook secret</mat-checkbox>

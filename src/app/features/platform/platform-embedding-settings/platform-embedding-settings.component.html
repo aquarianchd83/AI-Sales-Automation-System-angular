@@ -41,7 +41,8 @@
         </mat-form-field>
         <mat-form-field class="field">
           <mat-label>OpenAI API key</mat-label>
-          <input matInput type="password" autocomplete="off" formControlName="openAiKey" />
+          <input #pw1 matInput type="password" autocomplete="off" formControlName="openAiKey" />
+<app-secret-eye matSuffix [target]="pw1"></app-secret-eye>
           <mat-hint>{{ keyHint('AiProviders:OpenAI:ApiKey') ? 'Stored: ' + keyHint('AiProviders:OpenAI:ApiKey') + ' - leave blank to keep' : 'No key stored' }}</mat-hint>
         </mat-form-field>
 
@@ -55,7 +56,8 @@
         </mat-form-field>
         <mat-form-field class="field">
           <mat-label>Google API key</mat-label>
-          <input matInput type="password" autocomplete="off" formControlName="googleKey" />
+          <input #pw2 matInput type="password" autocomplete="off" formControlName="googleKey" />
+<app-secret-eye matSuffix [target]="pw2"></app-secret-eye>
           <mat-hint>{{ keyHint('AiProviders:Google:ApiKey') ? 'Stored: ' + keyHint('AiProviders:Google:ApiKey') + ' - leave blank to keep' : 'No key stored' }}</mat-hint>
         </mat-form-field>
       </div>

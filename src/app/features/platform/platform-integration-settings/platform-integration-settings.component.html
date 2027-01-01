@@ -99,7 +99,8 @@
             <div class="field-grid">
               <mat-form-field class="field">
                 <mat-label>Auth key</mat-label>
-                <input matInput type="password" autocomplete="new-password" formControlName="apiKey" [readonly]="removingKey(channel.key)" />
+                <input #pw1 matInput type="password" autocomplete="new-password" formControlName="apiKey" [readonly]="removingKey(channel.key)" />
+<app-secret-eye matSuffix [target]="pw1"></app-secret-eye>
                 <mat-hint>{{ storedHint(channel.key) ? 'Stored: ' + storedHint(channel.key) + ' - leave blank to keep' : 'None stored' }}</mat-hint>
               </mat-form-field>
 
@@ -138,7 +139,8 @@
 
               <mat-form-field class="field">
                 <mat-label>API key</mat-label>
-                <input matInput type="password" autocomplete="new-password" formControlName="apiKey" [readonly]="removingKey(channel.key)" />
+                <input #pw2 matInput type="password" autocomplete="new-password" formControlName="apiKey" [readonly]="removingKey(channel.key)" />
+<app-secret-eye matSuffix [target]="pw2"></app-secret-eye>
                 <mat-hint>{{ storedHint(channel.key) ? 'Stored: ' + storedHint(channel.key) + ' - leave blank to keep' : 'None stored' }}</mat-hint>
               </mat-form-field>
 

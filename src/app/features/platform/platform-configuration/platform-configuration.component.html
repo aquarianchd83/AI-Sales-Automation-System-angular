@@ -381,7 +381,8 @@
       </div>
       <mat-form-field subscriptSizing="dynamic" class="system-input">
         <mat-label>Value</mat-label>
-        <input matInput [type]="item.isSecret ? 'password' : 'text'" [formControlName]="item.key" autocomplete="off" />
+        <input #cfgPw matInput [type]="item.isSecret ? 'password' : 'text'" [formControlName]="item.key" autocomplete="off" />
+        <app-secret-eye matSuffix *ngIf="item.isSecret" [target]="cfgPw"></app-secret-eye>
         <mat-hint *ngIf="systemHint(item)">{{ systemHint(item) }}</mat-hint>
       </mat-form-field>
     </div>
