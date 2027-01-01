@@ -132,3 +132,15 @@
 .toggle-row {
   margin: 4px 0 16px;
 }
+
+.gmail-hint {
+  margin: 8px 0 12px;
+  padding: 8px 12px;
+  border: 1px solid #c7d7f5;
+  background: #f3f7ff;
+  border-radius: 8px;
+  font-size: 13px;
+  summary { cursor: pointer; font-weight: 600; }
+  ol { margin: 6px 0 6px 18px; padding: 0; }
+  p { margin: 6px 0; }
+}
