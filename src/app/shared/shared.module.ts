@@ -12,6 +12,7 @@ import { JobStatusBannerComponent } from './components/job-status-banner/job-sta
 import { AiTaskModelsComponent } from './components/ai-task-models/ai-task-models.component';
 import { ModuleFlowsButtonComponent } from './components/module-flows/module-flows-button.component';
 import { ModuleFlowsDialogComponent } from './components/module-flows/module-flows-dialog.component';
+import { SecretEyeComponent } from './components/secret-eye/secret-eye.component';
 import { HasRoleDirective } from './directives/has-role.directive';
 import { InViewportDirective } from './directives/in-viewport.directive';
 import { MaterialModule } from './material.module';
@@ -31,6 +32,7 @@ import { WhatsAppConnectionFormComponent } from './components/whatsapp-connectio
 
 const DECLARATIONS = [
   SecretHealthComponent,
+  SecretEyeComponent,
   ConfirmDialogComponent,
   CreditCostComponent,
   PageHeaderComponent,

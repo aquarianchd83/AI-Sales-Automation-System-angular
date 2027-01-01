@@ -78,12 +78,8 @@
 
         <mat-form-field class="field">
           <mat-label>Password</mat-label>
-          <input matInput [type]="showSmtpPassword ? 'text' : 'password'" autocomplete="new-password" formControlName="smtpPassword" [readonly]="form.controls.removeSmtpPassword.value" />
-          <button mat-icon-button matSuffix type="button" (click)="showSmtpPassword = !showSmtpPassword"
-            [attr.aria-label]="showSmtpPassword ? 'Hide password' : 'Show password'"
-            [matTooltip]="showSmtpPassword ? 'Hide what you typed' : 'Show what you typed'">
-            <mat-icon>{{ showSmtpPassword ? 'visibility' : 'visibility_off' }}</mat-icon>
-          </button>
+          <input #smtpPw matInput type="password" autocomplete="new-password" formControlName="smtpPassword" [readonly]="form.controls.removeSmtpPassword.value" />
+          <app-secret-eye matSuffix [target]="smtpPw"></app-secret-eye>
           <mat-hint>{{ storedHint('smtpPassword') ? 'Stored: ' + storedHint('smtpPassword') + ' - leave blank to keep' : 'None stored' }}</mat-hint>
         </mat-form-field>
       </div>
@@ -122,7 +118,8 @@
       <div class="field-grid">
         <mat-form-field class="field">
           <mat-label>Auth key</mat-label>
-          <input matInput type="password" autocomplete="new-password" formControlName="smsAuthKey" [readonly]="form.controls.removeSmsAuthKey.value" />
+          <input #pw1 matInput type="password" autocomplete="new-password" formControlName="smsAuthKey" [readonly]="form.controls.removeSmsAuthKey.value" />
+<app-secret-eye matSuffix [target]="pw1"></app-secret-eye>
           <mat-hint>{{ storedHint('smsAuthKey') ? 'Stored: ' + storedHint('smsAuthKey') + ' - leave blank to keep' : 'None stored' }}</mat-hint>
         </mat-form-field>
 

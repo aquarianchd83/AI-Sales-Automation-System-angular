@@ -87,13 +87,15 @@
       <div class="field-grid">
         <mat-form-field class="field">
           <mat-label>Access key ID</mat-label>
-          <input matInput type="password" autocomplete="off" formControlName="accessKeyId" [readonly]="form.controls.removeKeys.value" />
+          <input #pw1 matInput type="password" autocomplete="off" formControlName="accessKeyId" [readonly]="form.controls.removeKeys.value" />
+<app-secret-eye matSuffix [target]="pw1"></app-secret-eye>
           <mat-hint>{{ storedHint('accessKeyId') ? 'Stored: ' + storedHint('accessKeyId') + ' - leave blank to keep' : 'None stored' }}</mat-hint>
         </mat-form-field>
 
         <mat-form-field class="field">
           <mat-label>Secret access key</mat-label>
-          <input matInput type="password" autocomplete="off" formControlName="secretAccessKey" [readonly]="form.controls.removeKeys.value" />
+          <input #pw2 matInput type="password" autocomplete="off" formControlName="secretAccessKey" [readonly]="form.controls.removeKeys.value" />
+<app-secret-eye matSuffix [target]="pw2"></app-secret-eye>
           <mat-hint>{{ storedHint('secretAccessKey') ? 'Stored: ' + storedHint('secretAccessKey') + ' - leave blank to keep' : 'None stored' }}</mat-hint>
         </mat-form-field>
       </div>
