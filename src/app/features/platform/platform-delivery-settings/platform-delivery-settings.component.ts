@@ -22,6 +22,9 @@ import { PlatformDeliverySettingsService } from '../../../core/services/platform
   styleUrls: ['./platform-delivery-settings.component.scss'],
 })
 export class PlatformDeliverySettingsComponent implements OnInit {
+  /** Reveals only what is typed in the box; a stored password is never sent to the browser. */
+  showSmtpPassword = false;
+
   readonly form = this.fb.group({
     publicUrl: ['', [Validators.pattern(/^https?:\/\/\S+$/i)]],
     smtpHost: '',
