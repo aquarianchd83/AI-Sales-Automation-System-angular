@@ -5,6 +5,10 @@
   </button>
 
   <app-page-header title="AI Provider Models" subtitle="Models offered by Google, Anthropic, OpenAI and other AI providers.">
+    <button mat-stroked-button color="primary" type="button" (click)="refresh()" [disabled]="refreshing || loading" data-testid="refresh-models">
+      <mat-icon>sync</mat-icon>
+      {{ refreshing ? 'Refreshing…' : 'Refresh models' }}
+    </button>
     <button mat-stroked-button type="button" (click)="compare()" [disabled]="!models.length">
       <mat-icon>compare_arrows</mat-icon>
       Compare
@@ -15,7 +19,43 @@
     </button>
   </app-page-header>
 
-  <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+  <mat-progress-bar mode="indeterminate" *ngIf="loading || refreshing"></mat-progress-bar>
+
+  <mat-card class="auto-card" *ngIf="refreshStatus">
+    <div class="auto-row">
+      <mat-slide-toggle [(ngModel)]="autoEnabled" data-testid="auto-refresh-toggle">Automatic refresh</mat-slide-toggle>
+      <span>every</span>
+      <mat-form-field class="days-field">
+        <mat-label>Days</mat-label>
+        <input matInput type="number" min="1" max="90" [(ngModel)]="everyDays" [disabled]="!autoEnabled" data-testid="auto-refresh-days" />
+      </mat-form-field>
+      <button mat-stroked-button type="button" (click)="saveAuto()" [disabled]="savingAuto" data-testid="auto-refresh-save">Save</button>
+    </div>
+    <div class="muted auto-note">
+      Runs once a day in the background and acts only when the days are up. It follows the same rules as the button.
+      <ng-container *ngIf="refreshStatus.lastRefreshedAtUtc">
+        Last refreshed: {{ refreshStatus.lastRefreshedAtUtc | zonedDate: 'medium' }} ({{ refreshStatus.lastSource === 'Automatic' ? 'automatic' : 'by hand' }}).
+      </ng-container>
+      <ng-container *ngIf="!refreshStatus.lastRefreshedAtUtc">Not refreshed yet.</ng-container>
+    </div>
+  </mat-card>
+
+  <div class="refresh-result" *ngIf="refreshResult" data-testid="refresh-result">
+    <button mat-icon-button type="button" class="result-close" matTooltip="Close" (click)="closeRefreshResult()"><mat-icon>close</mat-icon></button>
+    <strong>{{ refreshHeadline }}</strong>
+    <div class="result-line" *ngFor="let g of removedByProvider()">{{ g.provider }}: removed {{ g.models.join(', ') }}.</div>
+    <div class="result-warn" *ngFor="let k of refreshResult.kept">
+      <mat-icon>warning</mat-icon>
+      <span>
+        {{ k.provider }} {{ k.modelId }} is no longer offered by {{ k.provider }} but is still chosen in {{ k.usedIn.join(' and ') }}. It was kept.
+        Please pick another model there, then refresh again.
+      </span>
+    </div>
+    <div class="result-error" *ngFor="let p of notChecked">
+      <mat-icon>error_outline</mat-icon>
+      <span>Could not check {{ p.provider }}: {{ p.message }}</span>
+    </div>
+  </div>
 
   <mat-card *ngIf="!loading">
     <div class="filters">

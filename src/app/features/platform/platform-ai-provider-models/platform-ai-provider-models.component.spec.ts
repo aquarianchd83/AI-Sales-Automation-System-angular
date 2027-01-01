@@ -4,6 +4,9 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
+
+import { AiModelRefreshResult } from '../../../core/models/platform.model';
 
 import { AiProviderModelService } from '../../../core/services/ai-provider-model.service';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -11,13 +14,27 @@ import { SharedModule } from '../../../shared/shared.module';
 import { PlatformAiProviderModelsComponent } from './platform-ai-provider-models.component';
 
 describe('PlatformAiProviderModelsComponent', () => {
+  const status = { autoEnabled: true, everyDays: 7, lastRefreshedAtUtc: null, lastSource: null };
+  const service = {
+    getAll: () => of([]),
+    getRefreshStatus: () => of(status),
+    refresh: () => of(result),
+    saveRefreshSettings: (autoEnabled: boolean, everyDays: number) => of({ ...status, autoEnabled, everyDays }),
+  };
+  const result: AiModelRefreshResult = {
+    ranAtUtc: '2027-01-01T10:00:00Z',
+    removed: [{ provider: 'Google', displayName: 'Old', modelId: 'gemini-1.5-pro' }],
+    kept: [{ provider: 'Google', displayName: 'Mid', modelId: 'gemini-2.0-flash', usedIn: ['Model by task (Customer replies)'] }],
+    providers: [{ provider: 'OpenAI', checked: false, message: 'No API key is saved for OpenAI, so its models were left as they are.' }],
+  };
+
   function render() {
     TestBed.configureTestingModule({
       declarations: [PlatformAiProviderModelsComponent],
       imports: [SharedModule, NoopAnimationsModule, RouterTestingModule],
       providers: [
-        { provide: AiProviderModelService, useValue: { getAll: () => of([]) } },
-        { provide: NotificationService, useValue: { success: () => undefined } },
+        { provide: AiProviderModelService, useValue: service },
+        { provide: NotificationService, useValue: { success: () => undefined, error: () => undefined } },
       ],
     });
     const fixture = TestBed.createComponent(PlatformAiProviderModelsComponent);
@@ -43,5 +60,40 @@ describe('PlatformAiProviderModelsComponent', () => {
     component.goBack();
 
     expect(navigate).toHaveBeenCalledWith('/settings/ai-providers');
+  });
+
+  it('Refresh models asks to confirm, then shows what was removed, kept and not checked', () => {
+    const { component, root, fixture } = render();
+    spyOn(TestBed.inject(MatDialog), 'open').and.returnValue({ afterClosed: () => of(true) } as never);
+
+    (root.querySelector('[data-testid="refresh-models"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(component.refreshHeadline).toBe('Refresh done: 1 model removed, 1 kept because it is in use.');
+    const text = (root.querySelector('[data-testid="refresh-result"]') as HTMLElement).textContent ?? '';
+    expect(text).toContain('Google: removed gemini-1.5-pro.');
+    expect(text).toContain('gemini-2.0-flash is no longer offered by Google but is still chosen in Model by task (Customer replies). It was kept.');
+    expect(text).toContain('Could not check OpenAI');
+  });
+
+  it('does nothing when the confirmation is cancelled', () => {
+    const { root, fixture, component } = render();
+    spyOn(TestBed.inject(MatDialog), 'open').and.returnValue({ afterClosed: () => of(false) } as never);
+
+    (root.querySelector('[data-testid="refresh-models"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(component.refreshResult).toBeNull();
+  });
+
+  it('saves the automatic refresh switch and days', () => {
+    const { component } = render();
+    const save = spyOn(service, 'saveRefreshSettings').and.callThrough();
+    component.autoEnabled = false;
+    component.everyDays = 14;
+
+    component.saveAuto();
+
+    expect(save).toHaveBeenCalledWith(false, 14);
   });
 });

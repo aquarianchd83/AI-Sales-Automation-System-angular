@@ -81,3 +81,65 @@
 .back-link {
   margin-bottom: 8px;
 }
+
+.auto-card {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+}
+
+.auto-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.days-field {
+  width: 90px;
+  margin-bottom: -1.25em;
+}
+
+.auto-note {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.refresh-result {
+  position: relative;
+  margin-bottom: 16px;
+  padding: 14px 44px 14px 18px;
+  background: #fff;
+  border-left: 4px solid #1e7e34;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.result-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+.result-line {
+  margin-top: 8px;
+}
+
+.result-warn,
+.result-error {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.result-warn {
+  background: #fff4e5;
+  color: #8a4b00;
+}
+
+.result-error {
+  background: #fdecea;
+  color: #b71c1c;
+}

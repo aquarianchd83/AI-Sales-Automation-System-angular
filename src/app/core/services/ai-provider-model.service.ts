@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { AiProviderModel, SaveAiProviderModelRequest } from '../models/platform.model';
+import { AiModelRefreshResult, AiModelRefreshStatus, AiProviderModel, SaveAiProviderModelRequest } from '../models/platform.model';
 
 /** Platform Admin Console's AI Provider Models screen (PlatformSuperAdmin only). */
 @Injectable({ providedIn: 'root' })
@@ -33,5 +33,19 @@ export class AiProviderModelService {
 
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
+  /** When the list was last refreshed and the automatic refresh setting. */
+  getRefreshStatus(): Observable<AiModelRefreshStatus> {
+    return this.http.get<AiModelRefreshStatus>(`${this.baseUrl}/refresh-status`);
+  }
+
+  /** Asks each provider which models it still offers and removes the ones it no longer does (never one that is still chosen). */
+  refresh(): Observable<AiModelRefreshResult> {
+    return this.http.post<AiModelRefreshResult>(`${this.baseUrl}/refresh`, {});
+  }
+
+  saveRefreshSettings(autoEnabled: boolean, everyDays: number): Observable<AiModelRefreshStatus> {
+    return this.http.put<AiModelRefreshStatus>(`${this.baseUrl}/refresh-settings`, { autoEnabled, everyDays });
   }
 }
