@@ -47,8 +47,9 @@ describe('TenantSettingsListComponent', () => {
 
   beforeEach(() => {
     service = jasmine.createSpyObj('TenantSettingsService', [
-      'getWhatsAppConfig', 'getUsage', 'getCharges', 'getWhatsAppNumber', 'setWhatsAppConnectionMode', 'verifyWhatsAppConfig', 'sendWhatsAppTest', 'getWhatsAppPaymentStatus', 'getWhatsAppTestAvailability',
+      'getWhatsAppConfig', 'getUsage', 'getCharges', 'getWhatsAppNumber', 'setWhatsAppConnectionMode', 'verifyWhatsAppConfig', 'sendWhatsAppTest', 'getWhatsAppPaymentStatus', 'getWhatsAppTestAvailability', 'getWhatsAppDisplayName',
     ]);
+    service.getWhatsAppDisplayName.and.returnValue(of({ state: 'Unavailable', displayPhoneNumber: null, currentName: null, requestedName: null, message: '', canRequest: false }));
     service.getWhatsAppConfig.and.returnValue(of(null));
     service.getWhatsAppTestAvailability.and.returnValue(of({ enabled: true }));
     service.getWhatsAppPaymentStatus.and.returnValue(of({ status: 'NotConfirmed', message: 'No payment method yet. Add one at Meta.' }));
