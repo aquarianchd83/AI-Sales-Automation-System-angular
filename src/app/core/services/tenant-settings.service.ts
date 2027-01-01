@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { WhatsAppDisplayName } from '../models/tenant-settings.model';
 import { tap } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
@@ -57,6 +58,16 @@ export class TenantSettingsService {
   /** Asks Meta whether the saved credentials reach the phone number; the answer comes back on the config. */
   verifyWhatsAppConfig(): Observable<TenantWhatsAppConfig> {
     return this.http.post<TenantWhatsAppConfig>(`${this.baseUrl}/whatsapp/verify`, {}).pipe(tap(() => this.statusChanged.notify()));
+  }
+
+  /** The business name customers see on WhatsApp and where Meta's approval stands. Always answers 200. */
+  getWhatsAppDisplayName(): Observable<WhatsAppDisplayName> {
+    return this.http.get<WhatsAppDisplayName>(`${this.baseUrl}/whatsapp/display-name`);
+  }
+
+  /** Asks Meta to change the display name; Meta reviews it. Always answers 200; the message says what happened. */
+  requestWhatsAppDisplayName(displayName: string): Observable<WhatsAppDisplayName> {
+    return this.http.post<WhatsAppDisplayName>(`${this.baseUrl}/whatsapp/display-name`, { displayName });
   }
 
   /** Asks Meta whether a payment method is attached to the WhatsApp Business Account (Meta refuses to send without one). */

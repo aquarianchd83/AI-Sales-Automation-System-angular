@@ -73,6 +73,8 @@
     </div>
   </div>
 
+  <app-whatsapp-display-name scope="tenant" *ngIf="!embedded && !loadingWhatsApp && !usesQr && canCheck" [refreshKey]="whatsAppConfig"></app-whatsapp-display-name>
+
   <div class="check-grid" *ngIf="!embedded && !loadingWhatsApp && !usesQr" data-testid="check-and-test">
     <mat-card class="check-card">
       <header class="card-head">

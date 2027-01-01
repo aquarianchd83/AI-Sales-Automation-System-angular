@@ -273,6 +273,9 @@
       <mat-checkbox formControlName="removeAppSecret" *ngIf="editingSlot?.hasAppSecret">Remove the stored app secret (use the Meta app secret above)</mat-checkbox>
     </mat-card>
 
+    <!-- Display name: the business name customers see; changes are requested from Meta -->
+    <app-whatsapp-display-name scope="platform" [modeLabel]="label(activeMode)" [refreshKey]="current"></app-whatsapp-display-name>
+
     <!-- 3. Advanced -->
     <mat-expansion-panel class="wa-card wa-panel" [formGroup]="appForm">
       <mat-expansion-panel-header>

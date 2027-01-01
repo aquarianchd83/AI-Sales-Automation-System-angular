@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { WhatsAppDisplayName } from '../models/tenant-settings.model';
 import { tap } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
@@ -33,6 +34,16 @@ export class PlatformWhatsAppSettingsService {
   /** Asks Meta about the SAVED number, token and Business Account id without sending any message. Always answers 200. */
   verify(): Observable<DeliveryTestResult> {
     return this.http.post<DeliveryTestResult>(`${this.baseUrl}/verify`, {}).pipe(tap(() => this.statusChanged.notify()));
+  }
+
+  /** The business name shown for the platform number and where Meta's approval stands. Always answers 200. */
+  getDisplayName(): Observable<WhatsAppDisplayName> {
+    return this.http.get<WhatsAppDisplayName>(`${this.baseUrl}/display-name`);
+  }
+
+  /** Asks Meta to change the platform number's display name. Always answers 200; the message says what happened. */
+  requestDisplayName(displayName: string): Observable<WhatsAppDisplayName> {
+    return this.http.post<WhatsAppDisplayName>(`${this.baseUrl}/display-name`, { displayName });
   }
 
   /** Sends Meta's sample template from the SAVED number. Always answers 200; the result says whether it worked. */

@@ -1,0 +1,52 @@
+<mat-card class="dn-card" data-testid="display-name-card">
+  <header class="dn-head">
+    <span class="dn-icon"><mat-icon>badge</mat-icon></span>
+    <div class="dn-title">
+      <h2>
+        WhatsApp display name
+        <span class="dn-mode" *ngIf="modeLabel">{{ modeLabel }} number</span>
+      </h2>
+      <p class="muted">
+        {{ scope === 'platform' ? 'The name tenants and customers see when AiSaarthi sends notices.' : 'The business name your customers see instead of your phone number.' }}
+      </p>
+    </div>
+    <span class="dn-chip" *ngIf="info" [ngClass]="'dn-chip--' + info.state.toLowerCase()" data-testid="display-name-chip">{{ chipText }}</span>
+  </header>
+
+  <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+  <ng-container *ngIf="!loading && !info">
+    <p class="dn-note">The display name could not be loaded right now.</p>
+    <button mat-stroked-button type="button" (click)="load()">Try again</button>
+  </ng-container>
+
+  <ng-container *ngIf="!loading && info">
+    <dl class="dn-grid" *ngIf="info.displayPhoneNumber || info.currentName || info.requestedName">
+      <ng-container *ngIf="info.displayPhoneNumber">
+        <dt>Number</dt>
+        <dd>{{ info.displayPhoneNumber }}</dd>
+      </ng-container>
+      <ng-container *ngIf="info.currentName">
+        <dt>Name shown to customers</dt>
+        <dd data-testid="display-name-current">{{ info.currentName }}</dd>
+      </ng-container>
+      <ng-container *ngIf="info.requestedName && info.state !== 'Approved'">
+        <dt>Name you asked for</dt>
+        <dd data-testid="display-name-requested">{{ info.requestedName }}</dd>
+      </ng-container>
+    </dl>
+
+    <p class="dn-note" [class.dn-note--bad]="info.state === 'Declined'" data-testid="display-name-message">{{ info.message }}</p>
+
+    <div class="dn-form" *ngIf="info.canRequest">
+      <mat-form-field appearance="outline" class="dn-field">
+        <mat-label>New display name</mat-label>
+        <input matInput maxlength="75" [(ngModel)]="newName" (keyup.enter)="request()" data-testid="display-name-input" />
+        <mat-hint>Use your real business name. No emojis, extra symbols, or words like "official". Meta can reject names that do not match your business.</mat-hint>
+      </mat-form-field>
+      <button mat-flat-button color="primary" type="button" [disabled]="!canSend" (click)="request()" data-testid="display-name-request">
+        {{ requesting ? 'Sending…' : 'Request change' }}
+      </button>
+    </div>
+  </ng-container>
+</mat-card>
