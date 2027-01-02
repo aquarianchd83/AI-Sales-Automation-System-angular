@@ -68,7 +68,7 @@ export class PlatformAiProviderModelsComponent implements OnInit {
       title: 'Refresh models?',
       message:
         'We will ask each AI provider which models it still offers. Models a provider no longer lists will be removed from this page. ' +
-        'A model that is still chosen in AI Providers or Model by task is never removed; we will only tell you about it.',
+        'A model that is still chosen in AI Providers or Model by task is replaced there by the closest available model, and we will tell you what changed.',
       confirmLabel: 'Refresh',
     };
     this.dialog
@@ -102,8 +102,10 @@ export class PlatformAiProviderModelsComponent implements OnInit {
       return '';
     }
     const removed = r.removed.length === 1 ? '1 model removed' : `${r.removed.length} models removed`;
-    const kept = r.kept.length ? `, ${r.kept.length} kept because ${r.kept.length === 1 ? 'it is' : 'they are'} in use` : '';
-    return r.removed.length || r.kept.length ? `Refresh done: ${removed}${kept}.` : 'Refresh done: every model is still offered, nothing was removed.';
+    const moved = (r.replaced ?? []).reduce((n, x) => n + x.usedIn.length, 0);
+    const movedText = moved ? `, ${moved} ${moved === 1 ? 'setting' : 'settings'} moved to a newer model` : '';
+    const kept = r.kept.length ? `, ${r.kept.length} kept because no replacement was available` : '';
+    return r.removed.length || r.kept.length ? `Refresh done: ${removed}${movedText}${kept}.` : 'Refresh done: every model is still offered, nothing was removed.';
   }
 
   /** Providers that could be asked and lost models, as "Google: removed a, b". */

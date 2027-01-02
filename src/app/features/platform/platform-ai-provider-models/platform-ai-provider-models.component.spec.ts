@@ -25,6 +25,7 @@ describe('PlatformAiProviderModelsComponent', () => {
     ranAtUtc: '2027-01-01T10:00:00Z',
     removed: [{ provider: 'Google', displayName: 'Old', modelId: 'gemini-1.5-pro' }],
     kept: [{ provider: 'Google', displayName: 'Mid', modelId: 'gemini-2.0-flash', usedIn: ['Model by task (Customer replies)'] }],
+    replaced: [{ provider: 'OpenAI', displayName: 'Mini', modelId: 'gpt-5-mini', replacedWithModelId: 'gpt-5.4-mini', usedIn: ['Model by task (Lead discovery)', 'Model by task (Copilot)'] }],
     providers: [{ provider: 'OpenAI', checked: false, message: 'No API key is saved for OpenAI, so its models were left as they are.' }],
   };
 
@@ -69,10 +70,11 @@ describe('PlatformAiProviderModelsComponent', () => {
     (root.querySelector('[data-testid="refresh-models"]') as HTMLButtonElement).click();
     fixture.detectChanges();
 
-    expect(component.refreshHeadline).toBe('Refresh done: 1 model removed, 1 kept because it is in use.');
+    expect(component.refreshHeadline).toBe('Refresh done: 1 model removed, 2 settings moved to a newer model, 1 kept because no replacement was available.');
     const text = (root.querySelector('[data-testid="refresh-result"]') as HTMLElement).textContent ?? '';
     expect(text).toContain('Google: removed gemini-1.5-pro.');
-    expect(text).toContain('gemini-2.0-flash is no longer offered by Google but is still chosen in Model by task (Customer replies). It was kept.');
+    expect(text).toContain('gemini-2.0-flash is no longer offered by Google but is still chosen in Model by task (Customer replies), and no other Google model of the same kind is available, so it was left as it is.');
+    expect(text).toContain('gpt-5-mini is no longer offered by OpenAI. Model by task (Lead discovery) and Model by task (Copilot) now use gpt-5.4-mini.');
     expect(text).toContain('Could not check OpenAI');
   });
 

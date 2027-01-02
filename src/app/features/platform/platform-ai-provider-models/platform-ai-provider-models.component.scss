@@ -124,6 +124,7 @@
   margin-top: 8px;
 }
 
+.result-ok,
 .result-warn,
 .result-error {
   display: flex;
@@ -132,6 +133,11 @@
   margin-top: 8px;
   padding: 8px 12px;
   border-radius: 6px;
+}
+
+.result-ok {
+  background: #e8f5e9;
+  color: #1b5e20;
 }
 
 .result-warn {
