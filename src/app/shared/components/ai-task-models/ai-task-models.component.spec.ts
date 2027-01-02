@@ -135,6 +135,41 @@ describe('AiTaskModelsComponent', () => {
     expect(el().querySelector('[data-testid="task-models-unpriced"]')?.textContent ?? '').not.toContain('Claude  ');
   });
 
+  it('quick setup "Lowest cost" fills the dropdowns without saving, and skips providers with no suitable model', () => {
+    const data = page();
+    data.groups.push({ key: 'Copilot', title: 'Copilot', description: 'Chat.', tasks: ['Copilot'], defaultLabel: 'Same as chat model', allowDefault: true, providers: [cell('Anthropic'), cell('OpenAI', { options: [priced('gpt-5-nano', 0.05, 0.4), priced('gpt-5-mini', 0.25, 2), priced('gpt-5', 1.25, 10)] }), cell('Google', { available: false })] });
+    create(data);
+
+    el().querySelector<HTMLButtonElement>('[data-preset="lowest"]')!.click();
+    fixture.detectChanges();
+
+    expect(select('CustomerReplies', 'OpenAI').value).toBe('gpt-5-nano');
+    expect(select('Copilot', 'OpenAI').value).toBe('gpt-5-mini');
+    expect(select('CustomerReplies', 'Anthropic').value).toBe('claude-haiku-4-5');
+    // Gemini only offers an unmatched model here, so it is left alone.
+    expect(select('CustomerReplies', 'Google').value).toBe('gemini-flash-lite-latest');
+    expect(api.updateTaskModels).not.toHaveBeenCalled();
+    expect(save().disabled).toBeFalse();
+    expect(el().querySelector('[data-testid="preset-about"]')).not.toBeNull();
+    expect(el().querySelector('[data-group="CustomerReplies"] [data-provider="OpenAI"]')!.classList).toContain('changed');
+  });
+
+  it('quick setup "Best quality" picks the strongest models and Discard undoes it', () => {
+    const data = page();
+    data.groups[1].providers[1].options = [priced('gpt-5-nano', 0.05, 0.4), priced('gpt-5-mini', 0.25, 2), priced('gpt-5', 1.25, 10)];
+    create(data);
+
+    el().querySelector<HTMLButtonElement>('[data-preset="best"]')!.click();
+    fixture.detectChanges();
+    expect(select('ProductKnowledge', 'OpenAI').value).toBe('gpt-5');
+    expect(select('ProductKnowledge', 'Anthropic').value).toBe('claude-sonnet-5');
+
+    el().querySelector<HTMLButtonElement>('[data-testid="task-models-discard"]')!.click();
+    fixture.detectChanges();
+    expect(select('ProductKnowledge', 'OpenAI').value).toBe('');
+    expect(save().disabled).toBeTrue();
+  });
+
   it('shows the saved choice and its price', () => {
     create(page({ Anthropic: { selected: 'claude-sonnet-5', effectiveModel: 'claude-sonnet-5' } }));
 
