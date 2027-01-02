@@ -123,3 +123,16 @@
   margin: 0 0 12px;
   font-size: 13px;
 }
+
+.presets {
+  background: #f0f6ff;
+  border: 1px solid #c9dcf7;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+.presets-title { font-weight: 600; margin-bottom: 8px; }
+.preset-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.preset-buttons .active { background: #1565c0; color: #fff; }
+.preset-about { margin: 8px 0 0; }
+.model-cell.changed .model-select { background: #e6f4ea; border-color: #1e7e34; }

@@ -7,6 +7,50 @@ import { PlatformAiProvidersService } from '../../../core/services/platform-ai-p
 /** The value of the "Same as chat model" entry: a blank model puts the group back on the provider's chat model. */
 export const SAME_AS_CHAT = '';
 
+export type ModelPreset = 'lowest' | 'balanced' | 'best';
+
+/** Which models each quick-setup preset prefers, in order, by provider. Only models in the provider's own option list can be chosen. */
+type Prefs = Partial<Record<AiProviderId, RegExp[]>>;
+const HAIKU = /haiku/i;
+const SONNET = /sonnet/i;
+const GPT_MINI = /mini/i;
+const GPT_NANO = /nano/i;
+const GPT_TOP = /^gpt-5(\.\d+)?$/i;
+const FLASH_LITE = /flash-lite/i;
+const FLASH = /flash(?!-lite)/i;
+const PRO = /pro/i;
+
+const SIMPLE_LOW: Prefs = { Anthropic: [HAIKU], OpenAI: [GPT_NANO, GPT_MINI], Google: [FLASH_LITE, FLASH] };
+const SMART_LOW: Prefs = { Anthropic: [HAIKU], OpenAI: [GPT_MINI, GPT_NANO], Google: [FLASH_LITE, FLASH] };
+const MIDDLE: Prefs = { Anthropic: [HAIKU], OpenAI: [GPT_MINI, GPT_NANO], Google: [FLASH, FLASH_LITE] };
+const TOP: Prefs = { Anthropic: [SONNET, HAIKU], OpenAI: [GPT_TOP, GPT_MINI], Google: [PRO, FLASH] };
+
+/** Simple text jobs never need more than a small model, so even "Best quality" keeps them on a mid-size one. */
+const SIMPLE_GROUPS = ['CustomerReplies', 'KeywordsAndRewrites'];
+const PRESETS: Record<ModelPreset, { simple: Prefs; smart: Prefs; copilot: Prefs; label: string; about: string }> = {
+  lowest: {
+    simple: SIMPLE_LOW,
+    smart: SMART_LOW,
+    copilot: MIDDLE,
+    label: 'Lowest cost',
+    about: 'The cheapest model that can do each job. Lead discovery uses only models that can search the web; scanned pages only models that read images.',
+  },
+  balanced: {
+    simple: SIMPLE_LOW,
+    smart: MIDDLE,
+    copilot: MIDDLE,
+    label: 'Balanced',
+    about: 'Cheap models for replies and keywords, mid-size models for documents, lead discovery and Copilot.',
+  },
+  best: {
+    simple: MIDDLE,
+    smart: TOP,
+    copilot: TOP,
+    label: 'Best quality',
+    about: 'The strongest model for documents, lead discovery and Copilot. Expect a much higher cost.',
+  },
+};
+
 /**
  * "Model by task" on the AI Providers page. Each group of tasks (customer replies, product knowledge, keywords and rewrites) can run on its own
  * model, per provider: a fast cheap one for replies, an accurate one for documents, the cheapest for keywords. Nothing chosen means the provider's
@@ -25,6 +69,14 @@ export class AiTaskModelsComponent implements OnInit {
   loading = true;
   failed = false;
   saving = false;
+
+  readonly presets: { key: ModelPreset; label: string; icon: string }[] = [
+    { key: 'lowest', label: PRESETS.lowest.label, icon: 'savings' },
+    { key: 'balanced', label: PRESETS.balanced.label, icon: 'balance' },
+    { key: 'best', label: PRESETS.best.label, icon: 'star' },
+  ];
+  /** The quick setup last used, so its description stays visible. Cleared when the draft is discarded or saved. */
+  activePreset: ModelPreset | null = null;
 
   /** What the operator has picked but not saved yet, by "group/provider". */
   private readonly draft = new Map<string, string>();
@@ -87,8 +139,33 @@ export class AiTaskModelsComponent implements OnInit {
     return [...missing];
   }
 
+  get presetAbout(): string {
+    return this.activePreset ? PRESETS[this.activePreset].about : '';
+  }
+
+  /** Fills every dropdown from a quick setup. Nothing is saved until "Save model choices". */
+  applyPreset(preset: ModelPreset): void {
+    this.activePreset = preset;
+    const def = PRESETS[preset];
+    for (const group of this.groups) {
+      const prefs = group.key === 'Copilot' ? def.copilot : SIMPLE_GROUPS.includes(group.key) ? def.simple : def.smart;
+      for (const cell of group.providers) {
+        const model = this.chooseModel(cell, prefs[cell.provider] ?? []);
+        if (model) {
+          this.pick(group, cell, model);
+        }
+      }
+    }
+  }
+
+  /** True when this dropdown holds an unsaved pick - shown in green so the operator sees what the quick setup changed. */
+  changed(group: AiTaskModelGroup, cell: AiTaskModelCell): boolean {
+    return this.draft.has(this.keyOf(group, cell));
+  }
+
   discard(): void {
     this.draft.clear();
+    this.activePreset = null;
   }
 
   save(): void {
@@ -105,6 +182,7 @@ export class AiTaskModelsComponent implements OnInit {
       next: (result) => {
         this.apply(result);
         this.draft.clear();
+        this.activePreset = null;
         this.saving = false;
         this.notify.success('Model choices saved. They apply from the next request.');
       },
@@ -133,6 +211,18 @@ export class AiTaskModelsComponent implements OnInit {
 
   private apply(result: AiTaskModels): void {
     this.groups = result.groups;
+  }
+
+  /** The first preferred kind that has a model; among several of that kind, the cheapest priced one. */
+  private chooseModel(cell: AiTaskModelCell, prefs: RegExp[]): string | null {
+    for (const pattern of prefs) {
+      const found = cell.options.filter((o) => pattern.test(o.model));
+      if (found.length) {
+        found.sort((a, b) => (a.hasPrice === b.hasPrice ? (a.inputPer1M ?? 0) - (b.inputPer1M ?? 0) : a.hasPrice ? -1 : 1));
+        return found[0].model;
+      }
+    }
+    return null;
   }
 
   private keyOf(group: AiTaskModelGroup, cell: AiTaskModelCell): string {

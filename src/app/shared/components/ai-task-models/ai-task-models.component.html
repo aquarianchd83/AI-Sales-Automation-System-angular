@@ -17,6 +17,26 @@
     lead discovery is priced in its own table there.
   </p>
 
+  <div class="presets" *ngIf="!loading && !failed" data-testid="task-presets">
+    <div class="presets-title">Quick setup <span class="muted small">One click fills every task for every provider. Nothing is saved until you press "Save model choices".</span></div>
+    <div class="preset-buttons">
+      <button
+        *ngFor="let p of presets"
+        type="button"
+        mat-stroked-button
+        color="primary"
+        [class.active]="activePreset === p.key"
+        [attr.data-preset]="p.key"
+        [disabled]="saving"
+        (click)="applyPreset(p.key)"
+      >
+        <mat-icon>{{ p.icon }}</mat-icon>
+        {{ p.label }}
+      </button>
+    </div>
+    <p class="muted small preset-about" *ngIf="presetAbout" data-testid="preset-about">{{ presetAbout }}</p>
+  </div>
+
   <p class="muted" *ngIf="loading">Loading…</p>
   <p class="error" *ngIf="failed" data-testid="task-models-failed">The model choices could not be loaded.</p>
 
@@ -37,7 +57,7 @@
               <span class="tag" *ngFor="let task of group.tasks">{{ task }}</span>
             </div>
           </td>
-          <td *ngFor="let cell of group.providers; trackBy: trackCell" class="model-cell" [class.unavailable]="!cell.available" [attr.data-provider]="cell.provider">
+          <td *ngFor="let cell of group.providers; trackBy: trackCell" class="model-cell" [class.unavailable]="!cell.available" [class.changed]="changed(group, cell)" [attr.data-provider]="cell.provider">
             <select
               class="model-select"
               [attr.aria-label]="group.title + ' on ' + cell.providerLabel"
