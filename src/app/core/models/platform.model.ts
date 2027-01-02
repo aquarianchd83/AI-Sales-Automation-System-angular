@@ -1680,8 +1680,14 @@ export interface AiModelRefreshRemoved {
   modelId: string;
 }
 
-/** A model the provider no longer offers but that is still chosen somewhere, so it was kept. `usedIn` says where, in plain words. */
+/** A model the provider no longer offers but that is still chosen somewhere, and no replacement exists, so it was kept. `usedIn` says where, in plain words. */
 export interface AiModelRefreshKept extends AiModelRefreshRemoved {
+  usedIn: string[];
+}
+
+/** A retired model that was still chosen somewhere: it was removed and those places now use `replacedWithModelId`. */
+export interface AiModelRefreshReplaced extends AiModelRefreshRemoved {
+  replacedWithModelId: string;
   usedIn: string[];
 }
 
@@ -1696,6 +1702,7 @@ export interface AiModelRefreshResult {
   ranAtUtc: string;
   removed: AiModelRefreshRemoved[];
   kept: AiModelRefreshKept[];
+  replaced: AiModelRefreshReplaced[];
   providers: AiModelRefreshProvider[];
 }
 

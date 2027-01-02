@@ -44,11 +44,17 @@
     <button mat-icon-button type="button" class="result-close" matTooltip="Close" (click)="closeRefreshResult()"><mat-icon>close</mat-icon></button>
     <strong>{{ refreshHeadline }}</strong>
     <div class="result-line" *ngFor="let g of removedByProvider()">{{ g.provider }}: removed {{ g.models.join(', ') }}.</div>
+    <div class="result-ok" *ngFor="let x of refreshResult.replaced">
+      <mat-icon>check_circle</mat-icon>
+      <span>
+        {{ x.provider }} {{ x.modelId }} is no longer offered by {{ x.provider }}. {{ x.usedIn.join(' and ') }} now use{{ x.usedIn.length === 1 ? 's' : '' }} <strong>{{ x.replacedWithModelId }}</strong>.
+      </span>
+    </div>
     <div class="result-warn" *ngFor="let k of refreshResult.kept">
       <mat-icon>warning</mat-icon>
       <span>
-        {{ k.provider }} {{ k.modelId }} is no longer offered by {{ k.provider }} but is still chosen in {{ k.usedIn.join(' and ') }}. It was kept.
-        Please pick another model there, then refresh again.
+        {{ k.provider }} {{ k.modelId }} is no longer offered by {{ k.provider }} but is still chosen in {{ k.usedIn.join(' and ') }}, and no other {{ k.provider }} model of the same kind is available, so it was left as it is.
+        Please pick a model there yourself.
       </span>
     </div>
     <div class="result-error" *ngFor="let p of notChecked">
